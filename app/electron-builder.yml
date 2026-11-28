@@ -74,6 +74,10 @@ linux:
   # electron-builder derives the executable name from the scoped package name (@rivertide/app →
   # "@rivertideapp"); AppImage rejects the @, so name it explicitly.
   executableName: leafy
+deb:
+  # The scoped package name would make the .deb "@rivertide/app_<version>_amd64.deb", which fpm
+  # cannot place; use a plain Debian package name.
+  packageName: leafy
   # Debian metadata needs a maintainer; app/package.json's author has no email, so name one here.
   maintainer: Code the Cure <CodeTheCure@users.noreply.github.com>
 nsis:
