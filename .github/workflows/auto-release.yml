@@ -1,0 +1,131 @@
+# Every push to main makes a release — unless the commit says otherwise.
+#
+#   1. bump the patch version in app/package.json (2.0.0 → 2.0.1)
+#   2. commit it back to main as "chore(release): v2.0.1 [skip release]"
+#   3. create and push the tag v2.0.1
+#   4. call release.yml, which builds macOS, Windows and Linux and publishes the release
+#
+# Opt out for one commit by putting `[skip release]` (or `[skip ci]`) in the commit message, or
+# pause it entirely with the repository variable AUTO_RELEASE=false (Settings → Variables).
+#
+# The bump commit and the tag are pushed with RELEASE_TOKEN when it exists, otherwise with the
+# built-in GITHUB_TOKEN. The workflow calls release.yml directly, so it works either way: events
+# created with GITHUB_TOKEN would not start another workflow by themselves.
+name: Auto release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Bump version and tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: >-
+      vars.AUTO_RELEASE != 'false' &&
+      !contains(github.event.head_commit.message, '[skip release]') &&
+      !contains(github.event.head_commit.message, '[skip ci]')
+    outputs:
+      tag: ${{ steps.bump.outputs.tag }}
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      - name: Check out main with push access
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          # A PAT is only needed if branch protection blocks GITHUB_TOKEN.
+          token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Preflight
+        run: |
+          set -euo pipefail
+          if [[ "$(git rev-parse --abbrev-ref HEAD)" != "main" ]]; then
+            echo "::error::Expected main, checked out $(git rev-parse --abbrev-ref HEAD)."
+            exit 1
+          fi
+          if [[ ! -f app/package.json ]]; then
+            echo "::error::app/package.json is missing."
+            exit 1
+          fi
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "::error::The workspace is not clean:"
+            git status --porcelain
+            exit 1
+          fi
+          git fetch --tags --force origin main >/dev/null
+
+      - name: Bump, commit, tag and push
+        id: bump
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          current="$(node -p "require('./app/package.json').version")"
+          next="$(node scripts/bump-version.mjs)"
+          tag="v$next"
+
+          # A previous run can leave a tag behind without a release; keep going until both are free.
+          attempts=0
+          while git rev-parse -q --verify "refs/tags/$tag" >/dev/null ||
+                git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; do
+            attempts=$((attempts + 1))
+            if [[ $attempts -gt 20 ]]; then
+              echo "::error::Could not find a free version after 20 tries (starting at v$next)."
+              exit 1
+            fi
+            next="$(node scripts/bump-version.mjs)"
+            tag="v$next"
+          done
+
+          echo "Bumping $current → $next"
+          git add app/package.json
+          changed="$(git diff --cached --name-only)"
+          if [[ "$changed" != "app/package.json" ]]; then
+            echo "::error::The bump touched unexpected files: ${changed:-none}"
+            exit 1
+          fi
+
+          # The marker makes the bumped commit itself a no-op for this workflow.
+          git commit -m "chore(release): $tag [skip release]"
+          if [[ "$(git diff --name-only HEAD^ HEAD)" != "app/package.json" ]]; then
+            echo "::error::The release commit changed more than app/package.json."
+            exit 1
+          fi
+
+          git tag -a "$tag" -m "Leafy $next"
+          if ! git push origin HEAD:main; then
+            echo "::error::Could not push the version bump to main. If main is protected, allow this workflow to push (or set RELEASE_TOKEN)."
+            exit 1
+          fi
+          if ! git push origin "$tag"; then
+            echo "::error::Pushed the version bump but not the tag $tag. Push the tag manually once the problem is fixed."
+            exit 1
+          fi
+
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "::error::Tag $tag is not on the remote after pushing it."
+            exit 1
+          fi
+
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Build and release
+    needs: bump
+    if: needs.bump.outputs.tag != ''
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.bump.outputs.tag }}
+      publish: true
+    secrets: inherit

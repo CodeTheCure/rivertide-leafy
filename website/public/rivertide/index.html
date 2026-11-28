@@ -10,6 +10,7 @@
 <link href="logo.png" rel="apple-touch-icon">
 <script defer src="ui.js"></script>
 <script defer src="island.js"></script>
+<script defer src="download.js"></script>
 <!-- Animation Libraries -->
 <script id="tailwind-config">
       tailwind.config = {
@@ -557,7 +558,7 @@ body { background-color: #fcf9f8; font-family: 'Manrope', sans-serif; color: #1c
 <li><a class="leafy-island__link" href="/privacy/"><span>Privacy</span><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" width="15"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
 <li><a class="leafy-island__link" href="/download/"><span>Install guide</span><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" width="15"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
 </ul>
-<a class="leafy-island__cta" href="https://github.com/2028badivi/rivertide-leafy"><svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" width="16"><path d="M12 3v11m-4-4 4 4 4-4M5 19h14"/></svg>Download Leafy for Mac</a>
+<a class="leafy-island__cta" href="https://github.com/CodeTheCure/rivertide-leafy"><svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" width="16"><path d="M12 3v11m-4-4 4 4 4-4M5 19h14"/></svg>Download Leafy for Mac</a>
 </div>
 </div>
 <div class="header-actions">
@@ -577,7 +578,7 @@ body { background-color: #fcf9f8; font-family: 'Manrope', sans-serif; color: #1c
 </h1>
 <p class="font-body-lg text-[22px] text-on-surface-variant max-w-xl mb-10 leading-relaxed">You fight cancer. We do the rest.</p>
 <div class="flex flex-wrap justify-center gap-5 mb-12">
-<a id="download-btn" href="https://github.com/CodeTheCure/rivertide-electron/releases/tag/v1.4.5" class="tx-btn tx-btn--primary tx-btn--lg"><span class="tx-btn__inner"><span id="os-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg></span><span id="download-label">Download for macOS</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v13m-5-5l5 5 5-5"/><path d="M5 19h14" opacity=".6"/></svg></span></a>
+<a id="download-btn" href="download/index.html" data-rivertide-download class="tx-btn tx-btn--primary tx-btn--lg"><span class="tx-btn__inner"><span id="os-icon" data-rivertide-icon><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg></span><span id="download-label" data-rivertide-label>Download Rivertide</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v13m-5-5l5 5 5-5"/><path d="M5 19h14" opacity=".6"/></svg></span></a>
 <a href="#walkthrough" class="tx-btn tx-btn--secondary tx-btn--lg"><span class="tx-btn__inner"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.8v6.4l5.4-3.2z" fill="currentColor" stroke="none"/></svg>Watch how it works</span></a>
 </div>
 	<!-- fn keyboard shortcuts -->
@@ -1056,7 +1057,7 @@ body { background-color: #fcf9f8; font-family: 'Manrope', sans-serif; color: #1c
         </p>
 <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
 <a href="https://www.codethecure.app/" target="_blank" rel="noopener noreferrer" class="tx-btn tx-btn--primary tx-btn--lg"><span class="tx-btn__inner">Start Your 14-Day Calm</span></a>
-<a id="download-btn-footer" href="https://github.com/CodeTheCure/rivertide-electron/releases/tag/v1.4.5" class="tx-btn tx-btn--accent tx-btn--lg"><span class="tx-btn__inner"><span id="os-icon-footer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg></span><span id="download-label-footer">Download for macOS</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v13m-5-5l5 5 5-5"/><path d="M5 19h14" opacity=".6"/></svg></span></a>
+<a id="download-btn-footer" href="download/index.html" data-rivertide-download class="tx-btn tx-btn--accent tx-btn--lg"><span class="tx-btn__inner"><span id="os-icon-footer" data-rivertide-icon><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg></span><span id="download-label-footer" data-rivertide-label>Download Rivertide</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v13m-5-5l5 5 5-5"/><path d="M5 19h14" opacity=".6"/></svg></span></a>
 <a href="#walkthrough" class="tx-btn tx-btn--secondary tx-btn--lg"><span class="tx-btn__inner">View Demo</span></a>
 </div>
 </div>

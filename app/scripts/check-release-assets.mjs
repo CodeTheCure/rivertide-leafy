@@ -4,9 +4,10 @@
  * size as the local copy. `electron-builder publish` logs upload errors but still exits 0, so the
  * release workflow runs this right after publishing.
  *
- * Usage: node scripts/check-release-assets.mjs <releases.json> <tag> <file>...
- *   releases.json  output of `gh api repos/CodeTheCure/leafy-electron/releases` (drafts are
- *                  only listed for a token with access to the repository)
+ * Usage: node scripts/check-release-assets.mjs <release.json> <tag> <file>...
+ *   release.json  output of `gh api repos/CodeTheCure/rivertide-leafy/releases/tags/<tag>`
+ *                 (a single release object) or `.../releases` (a list); drafts are only listed
+ *                 for a token with access to the repository
  */
 import { readFileSync, statSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -27,9 +28,12 @@ try {
 } catch (error) {
   fail(`could not read ${releasesFile}: ${error instanceof Error ? error.message : String(error)}`);
 }
-if (!Array.isArray(releases)) fail(`${releasesFile} is not a list of releases (${JSON.stringify(releases).slice(0, 200)})`);
+const candidates = Array.isArray(releases) ? releases : releases ? [releases] : [];
+if (candidates.length === 0 || candidates.some((candidate) => !candidate || typeof candidate.tag_name !== 'string')) {
+  fail(`${releasesFile} is not a release or a list of releases (${JSON.stringify(releases).slice(0, 200)})`);
+}
 
-const release = releases.find((candidate) => candidate.tag_name === tag);
+const release = candidates.find((candidate) => candidate.tag_name === tag);
 if (!release) fail(`no release for ${tag} on GitHub; publishing did not create it`);
 
 const assets = new Map((release.assets ?? []).map((asset) => [asset.name, asset]));

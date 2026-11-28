@@ -28,6 +28,7 @@ plain `npm install` while other workspaces are being worked on.
 | Path | What it holds |
 |---|---|
 | `app/` | Routes: `/`, `/leafy/`, `/privacy/`, `/download/`, plus `sitemap.ts`, `robots.ts`, icons and the Open Graph image |
+| `public/rivertide/` | The standalone Rivertide page, its OS-aware download resolver and the download picker |
 | `components/island/` | The navigation, built on `@rivertide/island`: rest pill, chapter + progress, menu card, and live activities the demos play |
 | `components/home/` | One component per home chapter |
 | `components/leafy/` | Mood playground, the 100-pose grid and the Leafy palette |
@@ -40,6 +41,15 @@ The island is the site navigation. Sections opt in to the chapter readout with
 
 Everything that moves has a `prefers-reduced-motion` branch: reveals become fades, the scroll
 story becomes static text, the island changes size instantly.
+
+## Rivertide downloads
+
+`public/rivertide/download.js` powers both the Rivertide page's download buttons and
+`public/rivertide/download/` (the picker). It works out the visitor's OS (and, on a Mac, the chip),
+asks GitHub for the newest **published** release of `CodeTheCure/rivertide-electron`, and links the
+matching asset. No version is hardcoded: a new release shows up without a site deploy. When the OS
+or chip is unclear, or GitHub cannot be reached, the buttons fall back to the picker and the release
+page. That repository must stay public, or visitors only ever see the fallback.
 
 ## Brand assets
 

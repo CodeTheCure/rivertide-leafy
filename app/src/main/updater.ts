@@ -1,5 +1,5 @@
 /**
- * Automatic updates from GitHub releases (CodeTheCure/leafy-electron) with electron-updater.
+ * Automatic updates from GitHub releases (CodeTheCure/rivertide-leafy) with electron-updater.
  *
  * Packaged builds only: electron-builder writes `Contents/Resources/app-update.yml` from the
  * `publish` block in electron-builder.yml, and only published (not draft) releases are offered.
