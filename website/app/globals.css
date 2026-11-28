@@ -15,6 +15,7 @@
 @import '../styles/sections-end.css' layer(components);
 @import '../styles/pages.css' layer(components);
 @import '../styles/pages-docs.css' layer(components);
+@import '../styles/downloads.css' layer(components);
 
 /* Tokens as Tailwind utilities (bg-surface-1, text-ink-muted, font-display, ...). */
 @theme inline {

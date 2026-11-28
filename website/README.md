@@ -27,7 +27,7 @@ plain `npm install` while other workspaces are being worked on.
 
 | Path | What it holds |
 |---|---|
-| `app/` | Routes: `/`, `/leafy/`, `/privacy/`, `/download/`, plus `sitemap.ts`, `robots.ts`, icons and the Open Graph image |
+| `app/` | Routes: `/`, `/leafy/`, `/privacy/`, `/downloads/` (latest files by OS), `/download/` (install guide), plus `sitemap.ts`, `robots.ts`, icons and the Open Graph image |
 | `public/rivertide/` | The standalone Rivertide page, its OS-aware download resolver and the download picker |
 | `components/island/` | The navigation, built on `@rivertide/island`: rest pill, chapter + progress, menu card, and live activities the demos play |
 | `components/home/` | One component per home chapter |
@@ -42,14 +42,29 @@ The island is the site navigation. Sections opt in to the chapter readout with
 Everything that moves has a `prefers-reduced-motion` branch: reveals become fades, the scroll
 story becomes static text, the island changes size instantly.
 
-## Rivertide downloads
+## Downloads
 
-`public/rivertide/download.js` powers both the Rivertide page's download buttons and
-`public/rivertide/download/` (the picker). It works out the visitor's OS, asks GitHub for the newest
-**published** release of `CodeTheCure/rivertide-leafy`, and links the matching asset (the macOS build
-is one universal DMG). No version is hardcoded: a new release shows up without a site deploy. When
-the OS is unclear, or GitHub cannot be reached, the buttons fall back to the picker and the release
-page. That repository must stay public, or visitors only ever see the fallback.
+Two apps, two repositories, two resolvers. Do not point one at the other's releases.
+
+**Leafy** (`/downloads/`) is a Next route. `lib/leafyDownloads.ts` holds the pure helpers (OS and
+chip detection, asset matching, cache), `components/downloads/LeafyDownloads.tsx` runs them in the
+browser, and `__tests__/leafyDownload.test.ts` covers both. It asks GitHub for the newest
+**published** release of `CodeTheCure/rivertide-leafy` and links the matching file: one universal
+DMG for Mac (Apple silicon and Intel), plus the experimental `.exe`, AppImage and `.deb`. The site's
+main “Download for Mac” buttons go to `/downloads/` (`DOWNLOAD_URL` in `lib/site.ts`), which always
+has a working fallback link to the release page. The install guide at `/download/` uses
+`components/downloads/MacDownloadButton.tsx`, which links the newest DMG itself and falls back to
+`/downloads/` until the release resolves.
+
+**Rivertide** (`public/rivertide/`) is a standalone page with its own repository,
+`CodeTheCure/rivertide-electron`. `public/rivertide/download.js` powers the page's download buttons
+and `public/rivertide/download/` (the picker). It links the newest Rivertide DMG by chip (Apple
+silicon or Intel) and the Windows, AppImage and `.deb` files. When the OS — or, on a Mac, the chip —
+is unclear, or GitHub cannot be reached, the buttons stay on the picker and fall back to the release
+page.
+
+Neither version is hardcoded: a new release shows up without a site deploy. Both repositories must
+stay public, or visitors only ever see the fallbacks.
 
 ## Brand assets
 

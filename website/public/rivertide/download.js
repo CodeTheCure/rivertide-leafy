@@ -1,6 +1,10 @@
 /* Rivertide downloads — works out the visitor's operating system, then links the download
    buttons straight at the matching file in the newest published GitHub release.
 
+   Rivertide is built and released from `rivertide-electron` — a different repository from Leafy
+   (`rivertide-leafy`). Do not point these buttons at the Leafy releases: its assets are named
+   Leafy-* and are a different app.
+
    The release tag is never hardcoded: the page asks GitHub for `releases/latest` and picks the
    asset by file-name pattern, so a new release is picked up as soon as it is published. If the
    OS (or, on a Mac, the chip) cannot be identified, the buttons stay on `download/`, the page
@@ -9,22 +13,30 @@
 (function (global) {
   'use strict';
 
-  var REPO = 'CodeTheCure/rivertide-leafy';
+  var REPO = 'CodeTheCure/rivertide-electron';
   var RELEASES_LATEST = 'https://github.com/' + REPO + '/releases/latest';
   var API_LATEST = 'https://api.github.com/repos/' + REPO + '/releases/latest';
-  var CACHE_KEY = 'rivertide.latest-release.v1';
+  var CACHE_KEY = 'rivertide.latest-release.v2';
   var CACHE_TTL_MS = 30 * 60 * 1000;
   var REQUEST_TIMEOUT_MS = 8000;
 
   /* One entry per downloadable file, matched against the release's asset names. The patterns
      are loose on purpose so a change of version or arch spelling does not break the site. */
   var TARGETS = {
-    'mac-universal': {
+    'mac-arm64': {
       os: 'mac',
       label: 'Download for macOS',
-      detail: 'Universal',
+      detail: 'Apple silicon',
       match: function (name) {
-        return /\.dmg$/i.test(name);
+        return /\.dmg$/i.test(name) && /(arm64|aarch64|apple[-_ ]?silicon)/i.test(name);
+      }
+    },
+    'mac-x64': {
+      os: 'mac',
+      label: 'Download for macOS',
+      detail: 'Intel',
+      match: function (name) {
+        return /\.dmg$/i.test(name) && !/(arm64|aarch64|apple[-_ ]?silicon)/i.test(name);
       }
     },
     'windows-x64': {
@@ -118,8 +130,13 @@
   /** Pure: the asset rows to feature for a detected platform, most specific first. */
   function targetsFor(platform) {
     var os = platform && platform.os;
-    // One universal DMG runs on both Apple silicon and Intel, so the Mac chip never matters.
-    if (os === 'mac') return ['mac-universal'];
+    // Rivertide ships two DMGs, so a Mac with an unknown chip keeps the picker rather than
+    // guessing and downloading the wrong binary.
+    if (os === 'mac') {
+      if (platform.arch === 'arm64') return ['mac-arm64'];
+      if (platform.arch === 'x64') return ['mac-x64'];
+      return [];
+    }
 
     if (os === 'windows') return ['windows-x64'];
     if (os === 'linux') return ['linux-appimage', 'linux-deb'];

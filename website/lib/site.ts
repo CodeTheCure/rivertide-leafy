@@ -15,12 +15,8 @@ export const SITE_DESCRIPTION =
   'A free, open-source voice companion for Mac from Code the Cure. Hold one key and talk; Leafy types the sentence you meant. Made for chemo brain and brain fog.';
 
 export const REPO_URL = 'https://github.com/CodeTheCure/rivertide-leafy';
-/**
- * Temporary: the repository stands in for a release until there is a .dmg to link to. When the
- * installer exists, resolve it the way `/rivertide/download.js` does (newest release, by OS)
- * instead of pointing at a fixed tag.
- */
-export const DOWNLOAD_URL = REPO_URL;
+/** The site's own downloads page, which resolves the newest release and files by OS. */
+export const DOWNLOAD_URL = `${BASE_PATH}/downloads/`;
 export const CTC_URL = 'https://codethecure.app';
 
 /**
@@ -47,5 +43,6 @@ export const NAV_LINKS: readonly NavLink[] = [
   // is what works in `next dev` too.
   { href: '/rivertide/index.html', label: 'Rivertide', plain: true },
   { href: '/privacy/', label: 'Privacy' },
+  { href: '/downloads/', label: 'Download' },
   { href: '/download/', label: 'Install guide' },
 ];

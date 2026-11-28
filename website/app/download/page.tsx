@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { DownloadButton } from '@/components/site/Buttons';
+import { MacDownloadButton } from '@/components/downloads/MacDownloadButton';
 import { CodeBlock } from '@/components/site/CodeBlock';
 import { Keys } from '@/components/site/Keys';
 import { PERMISSIONS } from '@/content/privacy';
@@ -25,7 +25,7 @@ const SOURCE_COMMANDS = [
 const STEPS = [
   {
     title: 'Download',
-    body: 'Get Leafy from the project on GitHub. It is free, with no account and no trial.',
+    body: 'Click Download for Mac above. Leafy is free, with no account and no trial.',
   },
   {
     title: 'Install',
@@ -63,7 +63,7 @@ export default function DownloadPage() {
           </h1>
           <p className="rt-lede download-intro__lede">You need macOS 13 Ventura or later and a microphone. The app walks you through the rest.</p>
           <div className="hero__actions">
-            <DownloadButton />
+            <MacDownloadButton />
           </div>
         </div>
       </section>
