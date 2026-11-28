@@ -9,7 +9,7 @@
 (function (global) {
   'use strict';
 
-  var REPO = 'CodeTheCure/rivertide-electron';
+  var REPO = 'CodeTheCure/rivertide-leafy';
   var RELEASES_LATEST = 'https://github.com/' + REPO + '/releases/latest';
   var API_LATEST = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   var CACHE_KEY = 'rivertide.latest-release.v1';
@@ -19,20 +19,12 @@
   /* One entry per downloadable file, matched against the release's asset names. The patterns
      are loose on purpose so a change of version or arch spelling does not break the site. */
   var TARGETS = {
-    'mac-arm64': {
+    'mac-universal': {
       os: 'mac',
       label: 'Download for macOS',
-      detail: 'Apple silicon',
+      detail: 'Universal',
       match: function (name) {
-        return /\.dmg$/i.test(name) && /(arm64|aarch64|apple[-_ ]?silicon)/i.test(name);
-      }
-    },
-    'mac-x64': {
-      os: 'mac',
-      label: 'Download for macOS',
-      detail: 'Intel',
-      match: function (name) {
-        return /\.dmg$/i.test(name) && !/(arm64|aarch64|apple[-_ ]?silicon)/i.test(name);
+        return /\.dmg$/i.test(name);
       }
     },
     'windows-x64': {
@@ -40,7 +32,7 @@
       label: 'Download for Windows',
       detail: 'Installer',
       match: function (name) {
-        return /\.exe$/i.test(name) && /setup|install/i.test(name);
+        return /\.exe$/i.test(name);
       }
     },
     'linux-appimage': {
@@ -126,11 +118,9 @@
   /** Pure: the asset rows to feature for a detected platform, most specific first. */
   function targetsFor(platform) {
     var os = platform && platform.os;
-    if (os === 'mac') {
-      if (platform.arch === 'arm64') return ['mac-arm64'];
-      if (platform.arch === 'x64') return ['mac-x64'];
-      return []; // Two Mac builds; ask instead of guessing.
-    }
+    // One universal DMG runs on both Apple silicon and Intel, so the Mac chip never matters.
+    if (os === 'mac') return ['mac-universal'];
+
     if (os === 'windows') return ['windows-x64'];
     if (os === 'linux') return ['linux-appimage', 'linux-deb'];
     return [];
@@ -334,7 +324,7 @@
       card.setAttribute('data-recommended', 'true');
       var badge = card.querySelector('[data-rivertide-badge]');
       if (badge) badge.hidden = false;
-      // Mark the exact row we would send this visitor to (on a Mac, the detected chip).
+      // Mark the exact row we would send this visitor to.
       var primary = targetsFor(platform)[0];
       var row = primary ? card.querySelector('[data-rivertide-target="' + primary + '"]') : null;
       if (row) row.setAttribute('data-recommended-row', 'true');
@@ -344,11 +334,17 @@
   function boot(win, doc) {
     var buttons = doc.querySelectorAll('[data-rivertide-download]');
     var cards = doc.querySelectorAll('[data-rivertide-target]');
-    if (!buttons.length && !cards.length) return;
+    var githubLink = doc.querySelector('[data-rivertide-github-link]');
+    if (!buttons.length && !cards.length && !githubLink) return;
 
     highEntropyArch(win).then(function (uaArch) {
       var platform = currentPlatform(win, doc, uaArch);
       var targetIds = targetsFor(platform);
+
+      // Phones and tablets cannot install the desktop build, so they get the longer, clearer label.
+      if (githubLink && platform.mobile) {
+        githubLink.textContent = 'See every downloadable version on GitHub';
+      }
 
       markRecommended(doc, platform);
 
@@ -370,7 +366,6 @@
           );
           return;
         }
-        setText(doc, '[data-rivertide-version]', release.tag);
         if (cards.length) applyToCards(doc, release);
         if (!targetIds.length) return;
 

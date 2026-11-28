@@ -45,10 +45,10 @@ story becomes static text, the island changes size instantly.
 ## Rivertide downloads
 
 `public/rivertide/download.js` powers both the Rivertide page's download buttons and
-`public/rivertide/download/` (the picker). It works out the visitor's OS (and, on a Mac, the chip),
-asks GitHub for the newest **published** release of `CodeTheCure/rivertide-electron`, and links the
-matching asset. No version is hardcoded: a new release shows up without a site deploy. When the OS
-or chip is unclear, or GitHub cannot be reached, the buttons fall back to the picker and the release
+`public/rivertide/download/` (the picker). It works out the visitor's OS, asks GitHub for the newest
+**published** release of `CodeTheCure/rivertide-leafy`, and links the matching asset (the macOS build
+is one universal DMG). No version is hardcoded: a new release shows up without a site deploy. When
+the OS is unclear, or GitHub cannot be reached, the buttons fall back to the picker and the release
 page. That repository must stay public, or visitors only ever see the fallback.
 
 ## Brand assets

@@ -35,31 +35,31 @@ interface DownloadsApi {
 
 const downloads = require('../public/rivertide/download.js') as DownloadsApi;
 
-/** The asset list GitHub reports for CodeTheCure/rivertide-electron v1.4.7. */
-const V147_ASSETS = [
+/** The asset list GitHub reports for a release built by .github/workflows/release.yml. */
+const V206_ASSETS = [
   'latest-linux.yml',
   'latest-mac.yml',
   'latest.yml',
-  'Rivertide-1.4.7-arm64.dmg',
-  'Rivertide-1.4.7-arm64.dmg.blockmap',
-  'Rivertide-1.4.7.AppImage',
-  'Rivertide-1.4.7.dmg',
-  'Rivertide-1.4.7.dmg.blockmap',
-  'Rivertide.Setup.1.4.7.exe',
-  'Rivertide.Setup.1.4.7.exe.blockmap',
-  'rivertide_1.4.7_amd64.deb',
+  'Leafy-2.0.6-mac-universal.dmg',
+  'Leafy-2.0.6-mac-universal.dmg.blockmap',
+  'Leafy-2.0.6-mac-universal.zip',
+  'Leafy-2.0.6-mac-universal.zip.blockmap',
+  'Leafy-2.0.6-win-x64.exe',
+  'Leafy-2.0.6-win-x64.exe.blockmap',
+  'Leafy-2.0.6.AppImage',
+  'leafy_2.0.6_amd64.deb',
   'builder-debug.yml'
 ];
 
 function release(assets: readonly string[]): Release {
   const parsed = downloads.parseRelease({
-    tag_name: 'v1.4.7',
-    html_url: 'https://github.com/CodeTheCure/rivertide-electron/releases/tag/v1.4.7',
+    tag_name: 'v2.0.6',
+    html_url: 'https://github.com/CodeTheCure/rivertide-leafy/releases/tag/v2.0.6',
     assets: assets.map((name) => ({
       name,
       state: 'uploaded',
       size: 184_000_000,
-      browser_download_url: `https://github.com/CodeTheCure/rivertide-electron/releases/download/v1.4.7/${name}`
+      browser_download_url: `https://github.com/CodeTheCure/rivertide-leafy/releases/download/v2.0.6/${name}`
     }))
   });
   if (!parsed) throw new Error('fixture did not parse');
@@ -154,42 +154,41 @@ describe('targetsFor', () => {
       'linux-appimage',
       'linux-deb'
     ]);
-    expect(downloads.targetsFor({ os: 'mac', arch: 'arm64' } as Platform)).toEqual(['mac-arm64']);
-    expect(downloads.targetsFor({ os: 'mac', arch: 'x64' } as Platform)).toEqual(['mac-x64']);
+    expect(downloads.targetsFor({ os: 'mac', arch: 'arm64' } as Platform)).toEqual(['mac-universal']);
+    expect(downloads.targetsFor({ os: 'mac', arch: 'x64' } as Platform)).toEqual(['mac-universal']);
   });
 
-  it('sends a Mac with an unknown chip to the picker page instead of the wrong DMG', () => {
-    expect(downloads.targetsFor({ os: 'mac', arch: null } as Platform)).toEqual([]);
+  it('picks the universal DMG even when the Mac chip is unknown', () => {
+    expect(downloads.targetsFor({ os: 'mac', arch: null } as Platform)).toEqual(['mac-universal']);
     expect(downloads.targetsFor({ os: null, arch: null } as Platform)).toEqual([]);
   });
 });
 
 describe('release assets', () => {
-  const parsed = release(V147_ASSETS);
+  const parsed = release(V206_ASSETS);
 
-  it('parses the real v1.4.7 asset list', () => {
-    expect(parsed.tag).toBe('v1.4.7');
-    expect(parsed.assets).toHaveLength(V147_ASSETS.length);
+  it('parses the real asset list', () => {
+    expect(parsed.tag).toBe('v2.0.6');
+    expect(parsed.assets).toHaveLength(V206_ASSETS.length);
   });
 
   it('matches every OS to the file electron-builder uploaded, never a blockmap or metadata file', () => {
-    expect(downloads.pickAsset(parsed, 'mac-arm64')?.name).toBe('Rivertide-1.4.7-arm64.dmg');
-    expect(downloads.pickAsset(parsed, 'mac-x64')?.name).toBe('Rivertide-1.4.7.dmg');
-    expect(downloads.pickAsset(parsed, 'windows-x64')?.name).toBe('Rivertide.Setup.1.4.7.exe');
-    expect(downloads.pickAsset(parsed, 'linux-appimage')?.name).toBe('Rivertide-1.4.7.AppImage');
-    expect(downloads.pickAsset(parsed, 'linux-deb')?.name).toBe('rivertide_1.4.7_amd64.deb');
+    expect(downloads.pickAsset(parsed, 'mac-universal')?.name).toBe('Leafy-2.0.6-mac-universal.dmg');
+    expect(downloads.pickAsset(parsed, 'windows-x64')?.name).toBe('Leafy-2.0.6-win-x64.exe');
+    expect(downloads.pickAsset(parsed, 'linux-appimage')?.name).toBe('Leafy-2.0.6.AppImage');
+    expect(downloads.pickAsset(parsed, 'linux-deb')?.name).toBe('leafy_2.0.6_amd64.deb');
   });
 
   it('builds the download URL from the release the API returned, not a hardcoded tag', () => {
     expect(downloads.pickAsset(parsed, 'windows-x64')?.url).toBe(
-      'https://github.com/CodeTheCure/rivertide-electron/releases/download/v1.4.7/Rivertide.Setup.1.4.7.exe'
+      'https://github.com/CodeTheCure/rivertide-leafy/releases/download/v2.0.6/Leafy-2.0.6-win-x64.exe'
     );
   });
 
   it('returns null when a release does not carry that build', () => {
     const old = release(['Rivertide-1.3.1.dmg', 'latest-mac.yml']);
     expect(downloads.pickAsset(old, 'windows-x64')).toBeNull();
-    expect(downloads.pickAsset(old, 'mac-x64')?.name).toBe('Rivertide-1.3.1.dmg');
+    expect(downloads.pickAsset(old, 'mac-universal')?.name).toBe('Rivertide-1.3.1.dmg');
   });
 
   it('rejects malformed API payloads and unfinished uploads', () => {
