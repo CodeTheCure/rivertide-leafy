@@ -7,26 +7,26 @@ import {
 } from '../../../src/main/security';
 import { pageUrl } from '../../../src/main/windows/common';
 
-const DIST = '/opt/rivertide/dist';
+const DIST = '/opt/leafy/dist';
 
 describe('app:// file resolution', () => {
   it('maps pages and assets inside dist', () => {
-    expect(resolveAppFile(DIST, 'app://rivertide/main.html')).toBe(`${DIST}/main.html`);
-    expect(resolveAppFile(DIST, 'app://rivertide/assets/index-abc.js')).toBe(`${DIST}/assets/index-abc.js`);
-    expect(resolveAppFile(DIST, 'app://rivertide/')).toBe(`${DIST}/main.html`);
-    expect(resolveAppFile(DIST, 'app://rivertide/fonts/Inter%20Var.woff2')).toBe(`${DIST}/fonts/Inter Var.woff2`);
+    expect(resolveAppFile(DIST, 'app://leafy/main.html')).toBe(`${DIST}/main.html`);
+    expect(resolveAppFile(DIST, 'app://leafy/assets/index-abc.js')).toBe(`${DIST}/assets/index-abc.js`);
+    expect(resolveAppFile(DIST, 'app://leafy/')).toBe(`${DIST}/main.html`);
+    expect(resolveAppFile(DIST, 'app://leafy/fonts/Inter%20Var.woff2')).toBe(`${DIST}/fonts/Inter Var.woff2`);
   });
 
   it('rejects traversal, other hosts, other schemes and malformed input', () => {
     // The URL parser folds ".." and "%2e%2e" segments, so these stay inside dist.
-    expect(resolveAppFile(DIST, 'app://rivertide/../secrets.json')).toBe(`${DIST}/secrets.json`);
-    expect(resolveAppFile(DIST, 'app://rivertide/%2e%2e/%2e%2e/etc/passwd')).toBe(`${DIST}/etc/passwd`);
+    expect(resolveAppFile(DIST, 'app://leafy/../secrets.json')).toBe(`${DIST}/secrets.json`);
+    expect(resolveAppFile(DIST, 'app://leafy/%2e%2e/%2e%2e/etc/passwd')).toBe(`${DIST}/etc/passwd`);
     // Encoded slashes are not folded by the parser; the containment check catches them.
-    expect(resolveAppFile(DIST, 'app://rivertide/assets/%2e%2e%2f%2e%2e%2fsecret')).toBeNull();
-    expect(resolveAppFile(DIST, 'app://rivertide/a%00b.html')).toBeNull();
-    expect(resolveAppFile(DIST, 'app://rivertide/%E0%A4%A')).toBeNull();
+    expect(resolveAppFile(DIST, 'app://leafy/assets/%2e%2e%2f%2e%2e%2fsecret')).toBeNull();
+    expect(resolveAppFile(DIST, 'app://leafy/a%00b.html')).toBeNull();
+    expect(resolveAppFile(DIST, 'app://leafy/%E0%A4%A')).toBeNull();
     expect(resolveAppFile(DIST, 'app://evil/main.html')).toBeNull();
-    expect(resolveAppFile(DIST, 'file:///opt/rivertide/dist/main.html')).toBeNull();
+    expect(resolveAppFile(DIST, 'file:///opt/leafy/dist/main.html')).toBeNull();
     expect(resolveAppFile(DIST, 'not a url')).toBeNull();
   });
 });
@@ -53,16 +53,16 @@ describe('content security policy', () => {
 
 describe('origins and URLs', () => {
   it('computes origins for custom and http schemes', () => {
-    expect(originOf('app://rivertide/main.html')).toBe('app://rivertide');
+    expect(originOf('app://leafy/main.html')).toBe('app://leafy');
     expect(originOf('http://localhost:5317/palette.html')).toBe('http://localhost:5317');
     expect(originOf('nonsense')).toBeNull();
-    expect(appOrigin(null)).toBe('app://rivertide');
+    expect(appOrigin(null)).toBe('app://leafy');
     expect(appOrigin('http://localhost:5317')).toBe('http://localhost:5317');
   });
 
   it('compares origins strictly', () => {
-    expect(isSameOrigin('app://rivertide/x.html', 'app://rivertide')).toBe(true);
-    expect(isSameOrigin('app://rivertide.evil/x.html', 'app://rivertide')).toBe(false);
+    expect(isSameOrigin('app://leafy/x.html', 'app://leafy')).toBe(true);
+    expect(isSameOrigin('app://leafy.evil/x.html', 'app://leafy')).toBe(false);
     expect(isSameOrigin('http://localhost:5318/', 'http://localhost:5317')).toBe(false);
   });
 
@@ -73,7 +73,7 @@ describe('origins and URLs', () => {
   });
 
   it('builds page URLs for production and development', () => {
-    expect(pageUrl('palette', null)).toBe('app://rivertide/palette.html');
+    expect(pageUrl('palette', null)).toBe('app://leafy/palette.html');
     expect(pageUrl('main', 'http://localhost:5317/')).toBe('http://localhost:5317/main.html');
   });
 
@@ -86,7 +86,7 @@ describe('origins and URLs', () => {
 });
 
 describe('permission policy', () => {
-  const base = { permission: 'media', kind: 'engine' as const, origin: 'app://rivertide', allowedOrigin: 'app://rivertide', mediaTypes: ['audio'], isCheck: false };
+  const base = { permission: 'media', kind: 'engine' as const, origin: 'app://leafy', allowedOrigin: 'app://leafy', mediaTypes: ['audio'], isCheck: false };
 
   it('grants audio to the engine window on our origin', () => {
     expect(shouldGrantPermission(base)).toBe(true);

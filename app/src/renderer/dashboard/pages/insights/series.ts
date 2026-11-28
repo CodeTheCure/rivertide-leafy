@@ -162,7 +162,7 @@ const SENTENCE_STATE: Readonly<Record<FogLabel, { readonly today: string; readon
 /** The gentle one-line reading, e.g. "Your speech looks steady today." */
 export function fogSentence(label: FogLabel, isToday: boolean): string {
   const state = SENTENCE_STATE[label];
-  const when = isToday ? `${state.today} today` : `${state.earlier} the last time you talked with Rivertide`;
+  const when = isToday ? `${state.today} today` : `${state.earlier} the last time you talked with Leafy`;
   return `Your speech ${when}${state.tail}.`;
 }
 

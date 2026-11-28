@@ -31,7 +31,7 @@ export interface IpcMainLike {
 
 export interface IpcRouterOptions {
   readonly ipcMain: IpcMainLike;
-  /** Origin our pages load from (app://rivertide, or the dev server). */
+  /** Origin our pages load from (app://leafy, or the dev server). */
   readonly allowedOrigin: string;
   readonly now?: () => number;
 }
@@ -46,10 +46,24 @@ export interface IpcRouter {
   missingChannels(): readonly InvokeChannel[];
 }
 
+/**
+ * Channels that expose personal data (dictations, health facts, documents, chats) or change
+ * keys/settings/destructive state belong to the dashboard alone. The overlays are tiny and never
+ * need them, so a compromised overlay cannot read or wipe the person's data.
+ */
+const DASHBOARD_ONLY_PREFIXES = [
+  'secrets:', 'settings:update', 'history:', 'knowledge:', 'dictionary:', 'documents:', 'chat:',
+  'notes:', 'reminders:', 'insights:', 'data:', 'providers:', 'hotkeys:', 'permissions:', 'app:info',
+] as const;
+
+const isDashboardOnly = (channel: string): boolean =>
+  DASHBOARD_ONLY_PREFIXES.some((prefix) => channel === prefix || (prefix.endsWith(':') && channel.startsWith(prefix)));
+
 export function defaultAllow(channel: InvokeChannel): readonly WindowKind[] {
   if (channel.startsWith('engine:')) return ['engine'];
   if (channel.startsWith('leafy:')) return ['leafy'];
   if (channel === 'island:pointer') return ['island'];
+  if (isDashboardOnly(channel)) return ['dashboard'];
   return RENDERER_WINDOWS;
 }
 

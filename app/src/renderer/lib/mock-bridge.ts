@@ -5,7 +5,7 @@
  * All sample content is invented — no real people or records.
  */
 import type { EventChannel, InvokeChannel } from '@shared/ipc-channels';
-import { invokeSchemas, type EventPayload, type InvokeRequest, type InvokeResult, type RivertideBridge } from '@shared/ipc';
+import { invokeSchemas, type EventPayload, type InvokeRequest, type InvokeResult, type LeafyBridge } from '@shared/ipc';
 import { installMockBridge, isElectron } from './ipc';
 import { seedState, type MockState } from './mock/data';
 import type { MockContext, MockHandler, MockHandlers } from './mock/context';
@@ -22,7 +22,7 @@ export interface MockBridgeOptions {
   readonly state?: MockState;
 }
 
-export interface MockBridge extends RivertideBridge {
+export interface MockBridge extends LeafyBridge {
   /** The clock the seeded state was built against (tests fix this; dev uses real time). */
   readonly now: () => Date;
   readonly getState: () => MockState;
@@ -83,7 +83,7 @@ export function createMockBridge(options: MockBridgeOptions = {}): MockBridge {
     const schema = invokeSchemas[channel];
     const parsed = schema.safeParse(request);
     if (!parsed.success) {
-      throw new Error(`Rivertide couldn’t handle that request (${channel}). ${parsed.error.issues[0]?.message ?? ''}`.trim());
+      throw new Error(`Leafy couldn’t handle that request (${channel}). ${parsed.error.issues[0]?.message ?? ''}`.trim());
     }
     await wait();
     const handler = handlers[channel] as unknown as MockHandler<C>;

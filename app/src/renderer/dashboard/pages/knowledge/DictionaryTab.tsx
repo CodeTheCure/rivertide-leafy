@@ -75,7 +75,7 @@ function DictionaryTable({ entries, onEdit, onDelete }: Omit<RowProps, 'entry'> 
   );
 }
 
-/** "Dictionary" tab: words Rivertide should spell your way, with what it tends to hear instead. */
+/** "Dictionary" tab: words Leafy should spell your way, with what it tends to hear instead. */
 export function DictionaryTab() {
   const entries = useIpcQuery(loadEntries, [], ['dictionary']);
   const { hidden, remove } = useUndoableDelete(deleteEntry);
@@ -91,7 +91,7 @@ export function DictionaryTab() {
     if (visible.length === 0) {
       return (
         <EmptyState pose="writing-notes" title="No words yet." action={<Button variant="primary" icon={Plus} onClick={add}>Add a word</Button>}>
-          Add a word and what Rivertide hears instead, and it will use your spelling.
+          Add a word and what Leafy hears instead, and it will use your spelling.
         </EmptyState>
       );
     }
@@ -101,7 +101,7 @@ export function DictionaryTab() {
   return (
     <div className="knowledge-dictionary">
       <div className="knowledge-toolbar">
-        <p className="knowledge-toolbar__intro">Add names and medicines Rivertide mishears.</p>
+        <p className="knowledge-toolbar__intro">Add names and medicines Leafy mishears.</p>
         <Button variant="primary" icon={Plus} onClick={add}>Add a word</Button>
       </div>
       {body}

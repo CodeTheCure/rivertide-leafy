@@ -81,7 +81,7 @@ describe('SettingsPage', () => {
     renderSettings('/settings/general');
 
     // Act
-    fireEvent.click(screen.getByRole('switch', { name: /Open Rivertide when you log in/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /Open Leafy when you log in/ }));
 
     // Assert
     await waitFor(() => expect(bridge.getState().settings.system.launchAtLogin).toBe(true));
@@ -141,7 +141,7 @@ describe('SettingsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Export my data/ }));
 
     // Assert
-    await waitFor(() => expect(useToastStore.getState().toasts.map((t) => t.message).join(' ')).toMatch(/copied to ~\/Downloads\/Rivertide export/));
+    await waitFor(() => expect(useToastStore.getState().toasts.map((t) => t.message).join(' ')).toMatch(/copied to ~\/Downloads\/Leafy export/));
   });
 
   it('saves a key, then empties the field and shows it as saved', async () => {

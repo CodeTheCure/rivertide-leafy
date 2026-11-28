@@ -35,7 +35,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       const settings = await invoke('settings:get', undefined);
       set({ settings, loadError: null });
     } catch (error) {
-      set({ loadError: `Rivertide couldn’t load your settings. ${errorMessage(error)}` });
+      set({ loadError: `Leafy couldn’t load your settings. ${errorMessage(error)}` });
     }
   },
   receive: (settings) => {

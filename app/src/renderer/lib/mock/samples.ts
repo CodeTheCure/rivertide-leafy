@@ -126,7 +126,7 @@ export const SAMPLE_DOCUMENTS = [
   {
     name: 'Chemo side effects handout.txt',
     kind: 'text' as const,
-    text: 'Common side effects during chemotherapy\n\nTiredness: plan rest between activities. Short walks can help.\n\nNausea: take anti-nausea medicine as prescribed. Eat small meals.\n\nTingling in hands or feet: tell your care team. Avoid very cold drinks and surfaces for a few days after treatment.\n\nCall your care team straight away if you have a temperature of 38°C (100.4°F) or higher.\n\n(Sample document for the Rivertide preview. Not medical advice.)',
+    text: 'Common side effects during chemotherapy\n\nTiredness: plan rest between activities. Short walks can help.\n\nNausea: take anti-nausea medicine as prescribed. Eat small meals.\n\nTingling in hands or feet: tell your care team. Avoid very cold drinks and surfaces for a few days after treatment.\n\nCall your care team straight away if you have a temperature of 38°C (100.4°F) or higher.\n\n(Sample document for the Leafy preview. Not medical advice.)',
   },
   {
     name: 'Questions for Monday.md',

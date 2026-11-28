@@ -60,7 +60,7 @@ export interface VoiceSnapshot {
   /** Hands-free lock (double-press fn) is on. */
   readonly locked: boolean;
   readonly startedAt: IsoDate | null;
-  /** What Rivertide heard (raw transcript). */
+  /** What Leafy heard (raw transcript). */
   readonly transcript: string;
   /** Polished text, answer, or agent reply. */
   readonly output: string;

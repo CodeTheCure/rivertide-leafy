@@ -1,7 +1,7 @@
-# Rivertide — architecture & build spec
+# Leafy — architecture & build spec
 
-Rivertide is Code the Cure's voice-first desktop companion for people whose words don't come as
-easily as they used to (chemo brain, brain fog, fatigue). You speak naturally; Rivertide writes
+Leafy is Code the Cure's voice-first desktop companion for people whose words don't come as
+easily as they used to (chemo brain, brain fog, fatigue). You speak naturally; Leafy writes
 clearly, answers questions, remembers what matters, and operates the computer for you. Leafy, the
 pixel-art sprout, is its face.
 
@@ -13,14 +13,14 @@ document disagree, fix one of them in the same change.
 ## 1. Repository layout (npm workspaces)
 
 ```
-Rivertide/
+Leafy/
   package.json            workspaces: packages/*, app, website
   tsconfig.base.json
   docs/                   ARCHITECTURE.md (this), DESIGN.md
   assets/leafy/           original Leafy pose pack (source of truth for art)
   packages/leafy/         @rivertide/leafy  — pose data, canvas renderer, moods, <LeafySprite/>
   packages/island/        @rivertide/island — <DynamicIsland/> (port of jhaemin/dynamic-island to motion)
-  app/                    Electron desktop app ("Rivertide")
+  app/                    Electron desktop app ("Leafy")
   website/                Next.js marketing site (static export)
   reference/              the four cloned upstream repos — read-only, never imported, gitignored
 ```
@@ -49,14 +49,14 @@ in flight.
 ### 3.1 Stack
 Electron 44 · TypeScript 5.9 · React 19 · Vite 8 (renderer, multi-page) · esbuild (main + preload →
 CJS) · Tailwind CSS 4 · Zustand 5 · motion 14 · zod 4 · @anthropic-ai/sdk · Vitest 5 ·
-electron-builder 26. Native macOS helper in Swift (`app/native/rivertide-helper.swift`).
+electron-builder 26. Native macOS helper in Swift (`app/native/leafy-helper.swift`).
 
 ### 3.2 Folder ownership
 ```
 app/
   package.json, tsconfig*.json, vite.config.ts, vitest.config.ts, electron-builder.yml
   scripts/            build-main.mjs, dev.mjs, build-native.sh, make-icons.mjs
-  native/             rivertide-helper.swift (+ compiled binary, gitignored)
+  native/             leafy-helper.swift (+ compiled binary, gitignored)
   resources/          icons, tray template images (generated from Leafy)
   src/shared/         pure TS, no Node/DOM APIs: domain types, settings schema, IPC contract, text utils
   src/main/           Electron main process (Node)
@@ -77,7 +77,7 @@ app/
     input/              hotkeys (globalShortcut), fn/keys via helper, clap → session bridge
     wake/               "Hey Leafy": service (utility process lifecycle), worker + ONNX chain (§3.13)
     tray.ts, permissions.ts, logger.ts
-  src/preload/        index.ts — exposes `window.rivertide` (typed invoke/on over an allowlist)
+  src/preload/        index.ts — exposes `window.leafy` (typed invoke/on over an allowlist)
   src/renderer/
     main.html island.html leafy.html palette.html engine.html
     lib/                ipc client, browser mock (for `npm run dev:web`), hooks, formatters
@@ -93,7 +93,7 @@ app/
 ### 3.3 Process model & windows
 - **Main** owns all state, all network calls, all OS access, all secrets.
 - **Renderers never call the network** (CSP `connect-src 'self'`), never see API keys, and talk to
-  main only through `window.rivertide.invoke(channel, payload)` / `window.rivertide.on(event, cb)`.
+  main only through `window.leafy.invoke(channel, payload)` / `window.leafy.on(event, cb)`.
 - Every window: `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`,
   `webSecurity: true`, navigation and `window.open` denied, permission handler grants `media`
   only to our own `engine` window. A strict CSP is sent as a response header by the `app://` protocol handler (a meta tag would block Vite's React-refresh preamble in dev).
@@ -103,7 +103,7 @@ app/
 | dashboard | 1180×780, min 900×620 | `titleBarStyle: 'hiddenInset'` (mac), hide-on-close, restore last route |
 | island | 460×260 transparent | top-center of the display under the cursor, `type: 'panel'` (mac), `focusable: false`, `setAlwaysOnTop(true, 'screen-saver')`, `setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })`, click-through via `setIgnoreMouseEvents(true, { forward: true })` except while the pointer is over interactive island content. Shown/hidden with `showInactive()` / `hide()`; never steals focus. |
 | leafy | 240×280 transparent | bottom-right by default, position persisted, same always-on-top/click-through rules as island, manual drag via IPC |
-| palette | 720×560 transparent, rounded via CSS | centered on cursor display at 22% height, takes focus, hides on blur/Esc, returns focus to the previous app on hide (mac: `app.hide()` when no other Rivertide window is visible) |
+| palette | 720×560 transparent, rounded via CSS | centered on cursor display at 22% height, takes focus, hides on blur/Esc, returns focus to the previous app on hide (mac: `app.hide()` when no other Leafy window is visible) |
 | engine | hidden 1×1 | `show: false`, `backgroundThrottling: false`; owns the microphone |
 
 ### 3.4 IPC contract (`src/shared/ipc.ts`)
@@ -139,7 +139,7 @@ trigger (fn / ctrl+fn / shift+fn / hotkey / clap / "Hey Leafy" / Leafy / palette
   configurable 1–5 s. Push-to-talk never auto-stops early. Hard cap 10 min.
 
 ### 3.6 Key handling
-- macOS: `rivertide-helper` (Swift, JSON lines over stdio) reports `fn` and modifier state from a
+- macOS: `leafy-helper` (Swift, JSON lines over stdio) reports `fn` and modifier state from a
   listen-only CGEventTap and performs paste (CGEvent ⌘V), media keys, frontmost-app queries and
   AX focused-text reads. Tap auto re-enables after timeouts. Helper is restarted with backoff if it
   exits. Requires Accessibility (and on some systems Input Monitoring) — onboarding walks through it
@@ -152,7 +152,7 @@ trigger (fn / ctrl+fn / shift+fn / hotkey / clap / "Hey Leafy" / Leafy / palette
   Settings, never silent.
 - The app sets an application menu with the standard Edit roles so ⌘C/⌘V/⌘A work in the palette.
 
-### 3.7 Native helper protocol (`app/native/rivertide-helper.swift`)
+### 3.7 Native helper protocol (`app/native/leafy-helper.swift`)
 One JSON object per line. Helper → app:
 ```json
 {"type":"ready","version":1,"accessibility":true}
@@ -199,7 +199,7 @@ App → helper (`id` is echoed in the result):
   `create_note`, `search_notes`, `remember_fact`, `recall_facts`, `search_documents`,
   `search_history`, `copy_to_clipboard`, `read_clipboard`, `type_text`(confirm),
   `compose_email` (opens mailto, never sends), `run_shortcut`(confirm), `list_shortcuts`,
-  `open_system_settings`, `open_rivertide`, `get_weather` (Open-Meteo, no key).
+  `open_system_settings`, `open_leafy`, `get_weather` (Open-Meteo, no key).
 
 ### 3.10 Data (all local, `app.getPath('userData')`)
 | File | Shape |
@@ -254,7 +254,7 @@ itself, so a false positive costs one dismissal.
 
 ### 3.13 Wake word ("Hey Leafy")
 Opt-in (off by default), English, fully on-device. Web Speech recognition does not work in
-Electron and Porcupine has no free tier, so Rivertide runs its own model. Like a double clap, it
+Electron and Porcupine has no free tier, so Leafy runs its own model. Like a double clap, it
 only *summons* Leafy (greeting + command capture); it never runs an action by itself.
 
 ```

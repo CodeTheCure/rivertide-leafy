@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InvokeChannel } from '../../../../src/shared/ipc-channels';
-import type { RivertideBridge } from '../../../../src/shared/ipc';
+import type { LeafyBridge } from '../../../../src/shared/ipc';
 import { PresentationProvider } from '../../../../src/renderer/dashboard/app-context';
 import { InsightsPage } from '../../../../src/renderer/dashboard/pages/insights/InsightsPage';
 import { DISCLAIMER, DYNAMICS_ERROR, NOT_READY } from '../../../../src/renderer/dashboard/pages/insights/DynamicsSection';
@@ -25,7 +25,7 @@ function dynamicsSection() {
 function failChannel(bridge: MockBridge, failing: InvokeChannel) {
   const original = bridge.invoke.bind(bridge);
   return vi.spyOn(bridge, 'invoke').mockImplementation(((channel: InvokeChannel, request: never) =>
-    channel === failing ? Promise.reject(new Error('disk unavailable')) : original(channel, request)) as RivertideBridge['invoke']);
+    channel === failing ? Promise.reject(new Error('disk unavailable')) : original(channel, request)) as LeafyBridge['invoke']);
 }
 
 describe('InsightsPage', () => {
@@ -266,6 +266,6 @@ describe('InsightsPage', () => {
     expect(screen.queryByRole('img', { name: /Words per day/ })).toBeNull();
     expect(screen.queryByRole('list', { name: 'Top apps by sessions' })).toBeNull();
     expect(screen.queryByRole('img', { name: /^Pace/ })).toBeNull();
-    expect(screen.queryByText('What Rivertide noticed')).toBeNull();
+    expect(screen.queryByText('What Leafy noticed')).toBeNull();
   });
 });

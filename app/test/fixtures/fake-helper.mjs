@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fake rivertide-helper for tests. Speaks the JSON-lines protocol of docs/ARCHITECTURE.md §3.7
+// Fake leafy-helper for tests. Speaks the JSON-lines protocol of docs/ARCHITECTURE.md §3.7
 // over stdio, plus a few test-only commands (prefixed "__") to drive edge cases.
 import { createInterface } from 'node:readline';
 

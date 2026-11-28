@@ -21,7 +21,7 @@ export function InsightsPage({ route }: PageComponentProps) {
   }, [route.section]);
 
   return (
-    <Page title="Insights" description="How you use Rivertide, and how your speech compares with your own usual.">
+    <Page title="Insights" description="How you use Leafy, and how your speech compares with your own usual.">
       <div className="ins-filters">
         <SegmentedControl label="Time range" options={RANGE_SEGMENTS} value={String(days)} onChange={(value) => setDays(parseRange(value))} />
       </div>

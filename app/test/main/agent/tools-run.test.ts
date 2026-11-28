@@ -6,7 +6,7 @@ import {
   createNoteTool, recallFactsTool, rememberFactTool, searchDocumentsTool, searchHistoryTool, searchNotesTool,
 } from '../../../src/main/agent/tools/memory';
 import { cancelReminderTool, listRemindersTool } from '../../../src/main/agent/tools/reminders';
-import { DICTATION_START_DELAY_MS, openRivertideTool, startDictationTool } from '../../../src/main/agent/tools/rivertide';
+import { DICTATION_START_DELAY_MS, openLeafyTool, startDictationTool } from '../../../src/main/agent/tools/leafy';
 import { listShortcutsTool, runShortcutTool } from '../../../src/main/agent/tools/shortcuts';
 import {
   lockScreenTool, openSystemSettingsTool, setDarkModeTool, sleepDisplayTool, takeScreenshotTool,
@@ -142,7 +142,7 @@ describe('reminder tools', () => {
 describe('system tools', () => {
   const system = {
     lockScreen: vi.fn(async () => undefined), sleepDisplay: vi.fn(async () => undefined), setDarkMode: vi.fn(async () => undefined),
-    screenshot: vi.fn(async () => '/Users/me/Desktop/shot.png'), openSettings: vi.fn(async () => undefined),
+    screenshot: vi.fn(async () => '/Users/me/Pictures/Leafy/shot.png'), openSettings: vi.fn(async () => undefined),
   };
 
   it('locks, sleeps, switches appearance, screenshots and opens settings', async () => {
@@ -150,19 +150,19 @@ describe('system tools', () => {
     expect((await lockScreenTool.run({}, context)).summary).toBe('Locked.');
     expect((await sleepDisplayTool.run({}, context)).summary).toBe('Turning the display off.');
     expect((await setDarkModeTool.run({ on: false }, context)).summary).toBe('Light mode is on.');
-    expect((await takeScreenshotTool.run({}, context)).summary).toBe('Saved a screenshot to your Desktop.');
+    expect((await takeScreenshotTool.run({}, context)).summary).toBe('Saved a screenshot to Pictures/Leafy.');
     expect(remember).toHaveBeenCalledWith({ kind: 'files', items: [expect.objectContaining({ name: 'shot.png' })] });
     expect((await openSystemSettingsTool.run({ pane: 'sound' }, context)).summary).toBe('Opened sound settings.');
     expect(system.openSettings).toHaveBeenCalledWith('sound');
   });
 
   it('turns OS errors into their friendly messages', async () => {
-    const { context } = contextFor({ system: { lockScreen: async () => { throw new OsActionError('Rivertide needs permission.'); } } as unknown as OsExtras['system'] });
-    expect(await lockScreenTool.run({}, context)).toEqual({ ok: false, summary: 'Rivertide needs permission.' });
+    const { context } = contextFor({ system: { lockScreen: async () => { throw new OsActionError('Leafy needs permission.'); } } as unknown as OsExtras['system'] });
+    expect(await lockScreenTool.run({}, context)).toEqual({ ok: false, summary: 'Leafy needs permission.' });
   });
 });
 
-describe('shortcut, Rivertide and web tools', () => {
+describe('shortcut, Leafy and web tools', () => {
   it('lists and runs Shortcuts', async () => {
     const shortcuts = { list: async () => ['Morning Meds'], run: async () => ({ name: 'Morning Meds', output: 'ok' }) };
     const { context } = contextFor({ shortcuts });
@@ -174,7 +174,7 @@ describe('shortcut, Rivertide and web tools', () => {
   it('opens dashboard pages and starts dictation after a short pause', async () => {
     vi.useFakeTimers();
     const { context, fake } = contextFor();
-    expect((await openRivertideTool.run({ page: 'history' }, context)).summary).toBe('Opened your history.');
+    expect((await openLeafyTool.run({ page: 'history' }, context)).summary).toBe('Opened your history.');
     expect(fake.ctx.windows.dashboard.show).toHaveBeenCalledWith('/history');
     await startDictationTool.run({}, context);
     expect(fake.ctx.voice.start).not.toHaveBeenCalled();

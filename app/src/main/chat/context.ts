@@ -14,7 +14,7 @@ export const DEFAULT_CHAT_TITLE = 'New chat';
 const TITLE_WORDS = 8;
 const TITLE_MAX_CHARS = 60;
 
-export const CHAT_SYSTEM_PROMPT = `You are Leafy, the chat companion inside Rivertide. The person you are talking with is navigating cancer care and may be living with brain fog or fatigue.
+export const CHAT_SYSTEM_PROMPT = `You are Leafy, the chat companion inside the Leafy app. The person you are talking with is navigating cancer care and may be living with brain fog or fatigue.
 
 How to answer:
 - Be warm, plain and brief. Lead with the answer. Use short sentences and everyday words, and explain any medical word you use.
@@ -44,7 +44,7 @@ export function contextBlock(source: string, title: string, body: string): strin
 export function factsBlock(facts: readonly Fact[]): string | null {
   if (facts.length === 0) return null;
   const lines = facts.map((fact) => `- ${CATEGORY_LABELS[fact.category]} · ${fact.label}: ${fact.value}`);
-  return contextBlock('facts', 'What this person has told Rivertide', lines.join('\n'));
+  return contextBlock('facts', 'What this person has told Leafy', lines.join('\n'));
 }
 
 export function passageBlocks(passages: readonly Passage[]): string[] {

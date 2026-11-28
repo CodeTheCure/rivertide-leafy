@@ -19,7 +19,7 @@ import {
 
 const FAKE_HELPER = fileURLToPath(new URL('../../fixtures/fake-helper.mjs', import.meta.url));
 const FAST_BACKOFF = { initialMs: 20, maxMs: 80, healthyResetMs: 60_000 };
-const MISSING_BINARY = '/nonexistent/rivertide-helper';
+const MISSING_BINARY = '/nonexistent/leafy-helper';
 const noop = (): void => {};
 
 const createLogger = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() });
@@ -325,7 +325,7 @@ function createFakeChildHelper() {
     return child;
   });
   const helper = new NativeHelper({
-    binaryPath: '/fake/rivertide-helper',
+    binaryPath: '/fake/leafy-helper',
     logger: createLogger(),
     spawnImpl: spawnImpl as unknown as typeof spawn,
   });

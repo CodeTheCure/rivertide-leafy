@@ -277,8 +277,8 @@ export interface EventPayloadMap {
 
 export type EventPayload<C extends EventChannel> = EventPayloadMap[C];
 
-/** The bridge the preload exposes as `window.rivertide`. */
-export interface RivertideBridge {
+/** The bridge the preload exposes as `window.leafy`. */
+export interface LeafyBridge {
   invoke<C extends InvokeChannel>(channel: C, request: InvokeRequest<C>): Promise<InvokeResult<C>>;
   send<C extends SendChannel>(channel: C, payload: SendPayload<C>): void;
   on<C extends EventChannel>(channel: C, listener: (payload: EventPayload<C>) => void): () => void;

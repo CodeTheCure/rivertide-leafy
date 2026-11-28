@@ -13,7 +13,7 @@ export const MAX_RESTARTS = 3;
 export const RESTART_WINDOW_MS = 60_000;
 export const RESTART_DELAY_MS = 1000;
 
-export const MISSING_FILES_MESSAGE = '“Hey Leafy” can’t start because some of its files are missing. Reinstalling Rivertide should fix this.';
+export const MISSING_FILES_MESSAGE = '“Hey Leafy” can’t start because some of its files are missing. Reinstalling Leafy should fix this.';
 export const UNSUPPORTED_MESSAGE = '“Hey Leafy” needs a Mac with Apple silicon. A double clap or your voice shortcut still calls Leafy.';
 export const GAVE_UP_MESSAGE = '“Hey Leafy” stopped working. Turn it off and on again in Settings → Leafy to try again.';
 

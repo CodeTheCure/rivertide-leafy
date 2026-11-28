@@ -1,5 +1,5 @@
 /**
- * The application menu. The Edit roles matter even though Rivertide is mostly overlays: without
+ * The application menu. The Edit roles matter even though Leafy is mostly overlays: without
  * them ⌘C / ⌘V / ⌘A do nothing in the palette and dashboard on macOS.
  */
 import { Menu, shell, type MenuItemConstructorOptions } from 'electron';
@@ -43,7 +43,7 @@ function viewMenu(isDev: boolean): MenuItemConstructorOptions {
 
 export function appMenuTemplate(options: AppMenuOptions): MenuItemConstructorOptions[] {
   const settings: MenuItemConstructorOptions = { label: 'Settings…', accelerator: 'CommandOrControl+,', click: options.openSettings };
-  const open: MenuItemConstructorOptions = { label: 'Open Rivertide', click: options.openDashboard };
+  const open: MenuItemConstructorOptions = { label: 'Open Leafy', click: options.openDashboard };
   const first: MenuItemConstructorOptions = options.isMac
     ? {
         label: options.appName,
@@ -70,7 +70,7 @@ export function installAppMenu(ctx: AppContext, appName: string): void {
     isDev: ctx.isDev,
     appName,
     openSettings: guarded(log, 'Settings', () => ctx.windows.dashboard.show('/settings')),
-    openDashboard: guarded(log, 'Open Rivertide', () => ctx.windows.dashboard.show()),
+    openDashboard: guarded(log, 'Open Leafy', () => ctx.windows.dashboard.show()),
     openHelp: guarded(log, 'Help', () => shell.openExternal(HELP_URL)),
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));

@@ -8,7 +8,7 @@
  *   moonshine-encoder.onnx, moonshine-decoder.onnx, moonshine-vocab.json
  *                                             Moonshine Tiny, int8 (MIT, Useful Sensors)
  *
- * hey_leafy.onnx is Rivertide's own model and is committed (see scripts/wake-word/).
+ * hey_leafy.onnx is Leafy's own model and is committed (see scripts/wake-word/).
  * Usage: node scripts/fetch-wake-models.mjs [--force]
  */
 import { createHash } from 'node:crypto';

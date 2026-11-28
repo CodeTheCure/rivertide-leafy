@@ -3,7 +3,7 @@
  */
 import { ZodError } from 'zod';
 
-export const NOT_ALLOWED_MESSAGE = "This part of Rivertide isn't allowed to do that.";
+export const NOT_ALLOWED_MESSAGE = "This part of Leafy isn't allowed to do that.";
 export const GENERIC_FAILURE_MESSAGE = 'Something went wrong. Please try again.';
 
 /** "That request wasn't valid: voice.endSilenceMs — Too big: expected number to be <=5000." */

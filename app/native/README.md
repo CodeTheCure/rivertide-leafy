@@ -1,6 +1,6 @@
-# rivertide-helper (macOS)
+# leafy-helper (macOS)
 
-A single-file Swift CLI (`rivertide-helper.swift`) that the Electron main process spawns and talks
+A single-file Swift CLI (`leafy-helper.swift`) that the Electron main process spawns and talks
 to over stdio (client: `app/src/main/os/helper.ts`). It:
 
 - reports `fn` (Globe) presses with the modifier state from a **listen-only** `CGEventTap`
@@ -17,7 +17,7 @@ to over stdio (client: `app/src/main/os/helper.ts`). It:
 - **Input Monitoring** (on some systems) is needed for the event tap. If the tap can't be created,
   the helper logs a warning and retries every 5 s, so granting permission later works without a
   restart.
-- macOS attributes these permissions to the *responsible* app: Rivertide.app when packaged, or
+- macOS attributes these permissions to the *responsible* app: Leafy.app when packaged, or
   your terminal when you run the binary by hand.
 - Tell users to set **System Settings → Keyboard → "Press 🌐 key to" → Do Nothing**.
 
@@ -45,7 +45,7 @@ answered with an `error` that carries the request's `id`. A line that isn't vali
 bash app/scripts/build-native.sh   # or: npm run build:native -w app
 ```
 
-This produces the universal binary `app/native/rivertide-helper` (arm64 + x86_64, macOS 13+) with
+This produces the universal binary `app/native/leafy-helper` (arm64 + x86_64, macOS 13+) with
 the Command Line Tools `swiftc`, compiled in Swift 5 language mode. On other platforms the script
 prints a skip message and exits 0. The binary and `build/` are gitignored.
 
@@ -53,11 +53,11 @@ prints a skip message and exits 0. The binary and `build/` are gitignored.
 
 ```sh
 printf '{"id":"1","cmd":"ping"}\n{"id":"2","cmd":"frontmostApp"}\n{"id":"3","cmd":"checkAccess"}\n{"id":"4","cmd":"nope"}\nnot json\n' \
-  | ./app/native/rivertide-helper
+  | ./app/native/leafy-helper
 ```
 
 Expect a `ready` line, one reply per request line, then exit code 0 at EOF. To watch `fn` events,
-run `./app/native/rivertide-helper` with no input pipe and press `fn` / `ctrl+fn`. Don't try
+run `./app/native/leafy-helper` with no input pipe and press `fn` / `ctrl+fn`. Don't try
 `paste`, `typeText` or `mediaKey` casually: they act on whatever app is in front.
 
 The Node client is tested against a protocol fake (`app/test/fixtures/fake-helper.mjs`):

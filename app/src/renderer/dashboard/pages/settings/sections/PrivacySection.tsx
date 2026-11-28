@@ -15,7 +15,7 @@ function ExportButton() {
       const { path } = await invoke('data:export', undefined);
       toast.success(`Your data was copied to ${path}`);
     } catch (error) {
-      toast.error(`Rivertide couldn’t export your data. ${errorMessage(error)}`);
+      toast.error(`Leafy couldn’t export your data. ${errorMessage(error)}`);
     } finally {
       setExporting(false);
     }
@@ -33,7 +33,7 @@ export function PrivacySection() {
   const [wipeOpen, setWipeOpen] = useState(false);
 
   return (
-    <SectionFrame title="Privacy & data" description="Rivertide stores your data on this computer. To write and answer, it sends your words to the AI services you chose under AI.">
+    <SectionFrame title="Privacy & data" description="Leafy stores your data on this computer. To write and answer, it sends your words to the AI services you chose under AI.">
       <SettingGroup title="History">
         <Toggle
           label="Keep history"
@@ -82,7 +82,7 @@ export function PrivacySection() {
         </div>
       </SettingGroup>
 
-      <SettingGroup title="Delete all data" description="Removes everything Rivertide keeps on this computer, including your API keys. This can’t be undone.">
+      <SettingGroup title="Delete all data" description="Removes everything Leafy keeps on this computer, including your API keys. This can’t be undone.">
         <div className="settings-actions">
           <Button variant="danger" icon={Trash2} onClick={() => setWipeOpen(true)}>
             Delete all data…

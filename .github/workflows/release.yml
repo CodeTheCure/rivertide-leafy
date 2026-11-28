@@ -1,4 +1,4 @@
-# Builds Rivertide for macOS as one universal (Apple Silicon + Intel) app: signs it with the
+# Builds Leafy for macOS as one universal (Apple Silicon + Intel) app: signs it with the
 # Developer ID certificate, notarizes and staples it, verifies it (including the copies inside the
 # zip and the DMG, and a test launch), and only then uploads the DMG, the zip (what auto-update
 # installs) and latest-mac.yml to a DRAFT release on CodeTheCure/rivertide-electron. A maintainer
@@ -122,7 +122,7 @@ jobs:
       - name: Upload build files to the run
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: rivertide-mac-${{ steps.signing.outputs.mode }}-${{ github.sha }}
+          name: leafy-mac-${{ steps.signing.outputs.mode }}-${{ github.sha }}
           retention-days: 14
           if-no-files-found: error
           path: |
@@ -157,7 +157,7 @@ jobs:
           PUBLISHED: ${{ steps.published.outcome }}
         run: |
           {
-            echo "### Rivertide macOS build"
+            echo "### Leafy macOS build"
             echo "- Trigger: \`${GITHUB_EVENT_NAME}\` on \`${GITHUB_REF_NAME}\`"
             echo "- Signing: \`${MODE:-not reached}\`"
             if [[ "$IS_RELEASE" != "true" ]]; then

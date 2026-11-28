@@ -40,9 +40,9 @@ export function WipeDataDialog({ open, onClose }: WipeDataDialogProps) {
       await invoke('data:wipe', { confirm: CONFIRM_WORD });
       setTyped('');
       onClose();
-      toast.info('All Rivertide data was deleted. Rivertide will restart and open setup.');
+      toast.info('All Leafy data was deleted. Leafy will restart and open setup.');
     } catch (err) {
-      setError(`Rivertide couldn’t finish deleting your data. ${errorMessage(err)} Try again, or restart Rivertide and try again.`);
+      setError(`Leafy couldn’t finish deleting your data. ${errorMessage(err)} Try again, or restart Leafy and try again.`);
     } finally {
       setPending(false);
     }
@@ -53,8 +53,8 @@ export function WipeDataDialog({ open, onClose }: WipeDataDialogProps) {
       open={open}
       onClose={close}
       role="alertdialog"
-      title="Delete all Rivertide data?"
-      description="This permanently deletes everything Rivertide keeps on this computer. It can’t be undone."
+      title="Delete all Leafy data?"
+      description="This permanently deletes everything Leafy keeps on this computer. It can’t be undone."
       dismissible={!pending}
       actions={
         <>
@@ -70,7 +70,7 @@ export function WipeDataDialog({ open, onClose }: WipeDataDialogProps) {
         <ul className="settings-wipe__list">
           {DELETED_ITEMS.map((item) => <li key={item}>{item}</li>)}
         </ul>
-        <p className="settings-note">Rivertide restarts afterwards and opens setup again. Want a copy first? Cancel, then choose Export my data.</p>
+        <p className="settings-note">Leafy restarts afterwards and opens setup again. Want a copy first? Cancel, then choose Export my data.</p>
         <Field label={`Type ${CONFIRM_WORD} to confirm`} help="Use capital letters.">
           <TextInput
             value={typed}

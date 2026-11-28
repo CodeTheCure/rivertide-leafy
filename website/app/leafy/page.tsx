@@ -8,7 +8,7 @@ import { pageMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Meet Leafy',
-  description: 'Leafy is Rivertide’s face: a pixel-art sprout that listens, does the clicking, and tells you when it is done. All 100 poses, and every way to call it.',
+  description: 'The pixel-art sprout behind Leafy: it listens, does the clicking, and tells you when it is done. All 100 poses, and every way to call it.',
   path: '/leafy/',
 });
 
@@ -30,7 +30,7 @@ export default function LeafyPage() {
               <span className="rt-beat">A sprout that helps.</span>
             </h1>
             <p className="rt-lede leafy-intro__lede">
-              Leafy is Rivertide’s face. It sits in the corner of your screen, listens when you ask, does the clicking, and
+              Leafy is the green sprout that gives the app its face. It sits in the corner of your screen, listens when you ask, does the clicking, and
               tells you what it did. Every state looks different, so you always know whether it is listening, thinking or done.
             </p>
           </div>

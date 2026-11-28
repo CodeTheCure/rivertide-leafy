@@ -88,7 +88,7 @@ function Boot({ error, onRetry }: { readonly error: string | null; readonly onRe
     <div className="boot" role={error ? 'alert' : 'status'}>
       <div>
         <LeafySprite mood={error ? 'error' : 'idle'} scale={4} decorative />
-        <p style={{ marginTop: 16 }}>{error ?? 'Opening Rivertide…'}</p>
+        <p style={{ marginTop: 16 }}>{error ?? 'Opening Leafy…'}</p>
         {error ? (
           <div style={{ marginTop: 16 }}>
             <Button variant="primary" onClick={onRetry}>Try again</Button>

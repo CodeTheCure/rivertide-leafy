@@ -39,9 +39,9 @@ describe('OnboardingPage flow', () => {
     expect(screen.getByRole('progressbar', { name: 'Setup progress' }).getAttribute('aria-valuenow')).toBe('1');
 
     // Act: welcome → permissions
-    fireEvent.change(screen.getByLabelText(/What should Rivertide call you/), { target: { value: '  Ana ' } });
+    fireEvent.change(screen.getByLabelText(/What should Leafy call you/), { target: { value: '  Ana ' } });
     click('Get started');
-    const permissionsTitle = await title('Let Rivertide hear and type');
+    const permissionsTitle = await title('Let Leafy hear and type');
 
     // Assert
     expect(bridge.getState().settings.profile.name).toBe('Ana');
@@ -64,7 +64,7 @@ describe('OnboardingPage flow', () => {
     await title('You’re all set');
 
     // Act: finish
-    click('Open Rivertide');
+    click('Open Leafy');
 
     // Assert
     await waitFor(() => expect(window.location.hash).toBe('#/'));
@@ -73,7 +73,7 @@ describe('OnboardingPage flow', () => {
     expect(settings.onboarded).toBe(true);
     for (const role of LLM_ROLES) expect(settings.llm.roles[role].providerId).toBe('groq');
     expect(settings.stt.providerId).toBe('groq');
-    // "Open Rivertide" focuses the next page's title in a frame; let it run before the next test renders.
+    // "Open Leafy" focuses the next page's title in a frame; let it run before the next test renders.
     await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
   });
 
@@ -90,7 +90,7 @@ describe('OnboardingPage flow', () => {
   it('goes back to the previous step', async () => {
     // Arrange
     renderOnboarding('/onboarding/permissions');
-    await title('Let Rivertide hear and type');
+    await title('Let Leafy hear and type');
 
     // Act
     click('Back');
@@ -107,7 +107,7 @@ describe('OnboardingPage flow', () => {
     const invoke = vi.spyOn(bridge, 'invoke');
     const statusReads = () => invoke.mock.calls.filter(([channel]) => channel === 'permissions:status').length;
     renderOnboarding('/onboarding/permissions');
-    await title('Let Rivertide hear and type');
+    await title('Let Leafy hear and type');
     await waitFor(() => expect(statusReads()).toBe(1));
 
     // Act
@@ -140,10 +140,10 @@ describe('OnboardingPage flow', () => {
     await title('You’re all set');
 
     // Act
-    click('Open Rivertide');
+    click('Open Leafy');
 
     // Assert
-    expect(await screen.findByText('Rivertide couldn’t finish setup. Try again in a moment.')).toBeTruthy();
+    expect(await screen.findByText('Leafy couldn’t finish setup. Try again in a moment.')).toBeTruthy();
     expect(window.location.hash).toBe('#/onboarding');
     expect(bridge.getState().settings.onboarded).toBe(false);
   });

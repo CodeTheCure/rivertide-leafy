@@ -106,8 +106,8 @@ describe('importers', () => {
   });
 
   it('extracts text from a real PDF with unpdf', async () => {
-    const text = await defaultDocumentsDeps.pdfToText(makePdf('Hello Rivertide'));
-    expect(text).toContain('Hello Rivertide');
+    const text = await defaultDocumentsDeps.pdfToText(makePdf('Hello Leafy'));
+    expect(text).toContain('Hello Leafy');
   });
 });
 

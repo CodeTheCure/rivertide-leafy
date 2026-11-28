@@ -13,7 +13,7 @@ export const OG_IMAGE = {
   url: withBase('/og.png'),
   width: 1200,
   height: 630,
-  alt: 'Rivertide: You speak naturally. Rivertide writes clearly. Leafy, a green pixel sprout, smiles beside the words.',
+  alt: 'Leafy: You speak naturally. Leafy writes clearly. A green pixel sprout smiles beside the words.',
 } as const;
 
 /** Per-page title, description, canonical URL and Open Graph fields. */

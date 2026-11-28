@@ -39,23 +39,23 @@ export function AiStep() {
     const saved = await save.run(async () => {
       if (!(await update(presetPatch(choice)))) throw new Error('The save didn’t go through.');
       return true;
-    }, () => 'Rivertide couldn’t save your AI choice. Try again in a moment.');
+    }, () => 'Leafy couldn’t save your AI choice. Try again in a moment.');
     if (saved && save.isMounted()) goNext();
   };
 
   return (
     <>
-      <StepHeader lede="Rivertide uses an AI service to tidy your words and answer questions. You can change this later in Settings." />
+      <StepHeader lede="Leafy uses an AI service to tidy your words and answer questions. You can change this later in Settings." />
       <PresetCards value={choice.preset} onChange={(preset) => setChoice((current) => ({ ...current, preset }))} />
       {choice.preset === 'private' ? (
         <SpeechChoice value={choice.speech} onChange={(speech) => setChoice((current) => ({ ...current, speech }))} />
       ) : null}
       <section className="onb-providers" aria-labelledby={PROVIDERS_TITLE_ID}>
         <h2 id={PROVIDERS_TITLE_ID} className="onb-section-title">What this setup uses</h2>
-        <p className="onb-section-lede">Rivertide keeps keys encrypted on this computer and never shows them again.</p>
+        <p className="onb-section-lede">Leafy keeps keys encrypted on this computer and never shows them again.</p>
         {secrets.error ? (
           <div className="onb-retry">
-            <InlineError>{`Rivertide couldn’t check your saved keys. ${secrets.error}`}</InlineError>
+            <InlineError>{`Leafy couldn’t check your saved keys. ${secrets.error}`}</InlineError>
             <Button icon={RotateCcw} onClick={secrets.reload}>Try again</Button>
           </div>
         ) : null}

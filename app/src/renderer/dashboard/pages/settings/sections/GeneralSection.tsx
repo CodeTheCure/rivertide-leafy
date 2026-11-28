@@ -96,7 +96,7 @@ export function GeneralSection() {
 
       <SettingGroup title="Startup">
         <Toggle
-          label="Open Rivertide when you log in"
+          label="Open Leafy when you log in"
           description="So fn and Leafy are ready as soon as your computer is."
           checked={settings.system.launchAtLogin}
           onChange={(launchAtLogin) => void update({ system: { launchAtLogin } })}

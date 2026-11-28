@@ -120,7 +120,7 @@ export function createDocumentsService(ctx: AppContext, deps: DocumentsDeps = de
     importText(name, text) {
       const clean = normalizeText(text);
       if (!clean) throw new ImportError('There is no text to save. Paste some text and try again.');
-      if (clean.length > MAX_TEXT_CHARS) throw new ImportError('This text is longer than Rivertide can keep (about 2 MB). Try splitting it up.');
+      if (clean.length > MAX_TEXT_CHARS) throw new ImportError('This text is longer than Leafy can keep (about 2 MB). Try splitting it up.');
       return add(name, 'text', clean, null);
     },
 

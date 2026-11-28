@@ -1,8 +1,8 @@
-# Rivertide
+# Leafy
 
-**You speak naturally. Rivertide writes clearly.**
+**You speak naturally. Leafy writes clearly.**
 
-Rivertide is Code the Cure's voice-first companion for people whose words don't come as easily as
+Leafy is Code the Cure's voice-first companion for people whose words don't come as easily as
 they used to — chemo brain, brain fog, long COVID, fatigue. Hold `fn` and talk; clean text appears
 wherever you're typing. Ask a question and the answer lands at your cursor. Clap twice and Leafy,
 the pixel-art sprout, listens for whatever you need done on your computer.
@@ -38,7 +38,7 @@ The app's own README covers permissions, API keys, building a `.dmg`, and troubl
 
 ## Shortcuts
 
-| Do this | Rivertide does |
+| Do this | Leafy does |
 |---|---|
 | Hold `fn`, speak, let go | Pastes your words, cleaned up, at the cursor |
 | Double-press `fn` | Hands-free dictation until you press `fn` again |
@@ -50,7 +50,7 @@ The app's own README covers permissions, API keys, building a `.dmg`, and troubl
 
 ## Privacy in one paragraph
 
-Everything Rivertide stores — history, notes, facts, documents, settings — lives in plain files on
+Everything Leafy stores — history, notes, facts, documents, settings — lives in plain files on
 your computer. Audio goes only to the speech-to-text provider you choose (or stays local with
 whisper.cpp); text goes only to the AI provider you choose (or stays local with Ollama). API keys are
 encrypted with your operating system's secure storage. Code the Cure runs no servers that see your

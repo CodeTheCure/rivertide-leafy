@@ -14,7 +14,7 @@ const click = (item: MenuItemConstructorOptions | undefined) =>
   (item?.click as unknown as (() => void) | undefined)?.();
 
 const menuOptions = (overrides: Partial<Parameters<typeof appMenuTemplate>[0]> = {}) => ({
-  isMac: true, isDev: false, appName: 'Rivertide', openSettings: vi.fn(), openDashboard: vi.fn(), openHelp: vi.fn(), ...overrides,
+  isMac: true, isDev: false, appName: 'Leafy', openSettings: vi.fn(), openDashboard: vi.fn(), openHelp: vi.fn(), ...overrides,
 });
 
 describe('application menu', () => {
@@ -58,7 +58,7 @@ describe('Leafy menu', () => {
 
   it('lists the actions in the agreed order', () => {
     expect(labels(leafyMenuTemplate(actions(), memoryLogger()))).toEqual([
-      'Talk to Leafy', 'Search with Leafy', 'Open Rivertide', 'separator', 'Hide Leafy', 'Settings…', 'separator', 'Quit Rivertide',
+      'Talk to Leafy', 'Search with Leafy', 'Open Leafy', 'separator', 'Hide Leafy', 'Settings…', 'separator', 'Quit Leafy',
     ]);
   });
 
@@ -91,7 +91,7 @@ describe('tray', () => {
 
   it('offers dictation, Leafy, search, the dashboard, Leafy visibility and quit', () => {
     expect(labels(trayMenuTemplate(actions, true))).toEqual([
-      'Start dictation', 'Talk to Leafy', 'Search with Leafy', 'separator', 'Open Rivertide', 'Hide Leafy', 'separator', 'Quit Rivertide',
+      'Start dictation', 'Talk to Leafy', 'Search with Leafy', 'separator', 'Open Leafy', 'Hide Leafy', 'separator', 'Quit Leafy',
     ]);
     expect(labels(trayMenuTemplate(actions, false))).toContain('Show Leafy');
   });

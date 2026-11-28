@@ -11,17 +11,17 @@ describe('logger', () => {
   let stderr: string[];
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'rivertide-log-'));
+    dir = mkdtempSync(join(tmpdir(), 'leafy-log-'));
     stderr = [];
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-  const lines = (name = 'rivertide.log') =>
+  const lines = (name = 'leafy.log') =>
     readFileSync(join(dir, name), 'utf8').trim().split('\n').map((line) => JSON.parse(line) as Record<string, unknown>);
 
   it('writes one JSON object per line with time, level, scope and message', () => {
     // Arrange
-    const logger = createLogger({ file: join(dir, 'rivertide.log'), isDev: false, now: () => NOW, stderr: (l) => stderr.push(l) });
+    const logger = createLogger({ file: join(dir, 'leafy.log'), isDev: false, now: () => NOW, stderr: (l) => stderr.push(l) });
 
     // Act
     logger.child('voice').child('stt').info('transcribed', { ms: 412 });
@@ -33,7 +33,7 @@ describe('logger', () => {
 
   it('redacts credential-like keys at any depth and masks key-shaped strings', () => {
     // Arrange
-    const logger = createLogger({ file: join(dir, 'rivertide.log'), isDev: false, now: () => NOW });
+    const logger = createLogger({ file: join(dir, 'leafy.log'), isDev: false, now: () => NOW });
 
     // Act
     logger.warn('request failed', {
@@ -67,15 +67,15 @@ describe('logger', () => {
 
   it('rotates at the size limit and keeps exactly one old file', () => {
     // Arrange
-    const logger = createLogger({ file: join(dir, 'rivertide.log'), isDev: false, maxBytes: 200 });
+    const logger = createLogger({ file: join(dir, 'leafy.log'), isDev: false, maxBytes: 200 });
 
     // Act
     for (let i = 0; i < 12; i += 1) logger.info(`line ${i}`, { padding: 'x'.repeat(40) });
 
     // Assert
-    expect(existsSync(join(dir, 'rivertide.1.log'))).toBe(true);
-    expect(existsSync(join(dir, 'rivertide.2.log'))).toBe(false);
-    expect(readFileSync(join(dir, 'rivertide.log'), 'utf8').length).toBeLessThanOrEqual(200);
+    expect(existsSync(join(dir, 'leafy.1.log'))).toBe(true);
+    expect(existsSync(join(dir, 'leafy.2.log'))).toBe(false);
+    expect(readFileSync(join(dir, 'leafy.log'), 'utf8').length).toBeLessThanOrEqual(200);
     expect(lines().at(-1)?.msg).toBe('line 11');
   });
 
@@ -90,7 +90,7 @@ describe('logger', () => {
 
   it('meta cannot overwrite the core fields', () => {
     // Arrange
-    const logger = createLogger({ file: join(dir, 'rivertide.log'), isDev: false, now: () => NOW });
+    const logger = createLogger({ file: join(dir, 'leafy.log'), isDev: false, now: () => NOW });
 
     // Act
     logger.info('real message', { msg: 'fake', level: 'error' });

@@ -143,16 +143,16 @@ describe('parseIntent — search, notes, pages', () => {
     ['find my tax return pdf', 'search_files', { query: 'tax return' }],
     ['new note buy ginger tea', 'create_note', { body: 'buy ginger tea' }],
     ['note to self: ask about the port flush', 'create_note', { body: 'ask about the port flush' }],
-    ['open my history', 'open_rivertide', { page: 'history' }],
-    ['show me the insights page', 'open_rivertide', { page: 'insights' }],
-    ['open rivertide settings', 'open_rivertide', { page: 'settings' }],
-    ['open your settings', 'open_rivertide', { page: 'settings' }],
-    ['open the notes page', 'open_rivertide', { page: 'notes' }],
+    ['open my history', 'open_leafy', { page: 'history' }],
+    ['show me the insights page', 'open_leafy', { page: 'insights' }],
+    ['open leafy settings', 'open_leafy', { page: 'settings' }],
+    ['open your settings', 'open_leafy', { page: 'settings' }],
+    ['open the notes page', 'open_leafy', { page: 'notes' }],
   ])('"%s" → %s', (text, name, input) => {
     expect(toolOf(text)).toEqual({ tool: name, input });
   });
 
-  it('opens the Notes app (not the Rivertide page) for a bare "open notes"', () => {
+  it('opens the Notes app (not the Leafy page) for a bare "open notes"', () => {
     expect(toolOf('open notes')).toEqual({ tool: 'open_app', input: { name: 'Notes' } });
   });
 

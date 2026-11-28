@@ -104,7 +104,7 @@ export function ChatThread({ messages, loading, stream, lastReply, onStarter, on
         {!loading && count === 0 && !stream ? (
           <div className="chat-empty">
             <LeafySprite pose="think-question" scale={4} decorative />
-            <h2 className="chat-empty__title">Ask about anything you’ve told Rivertide</h2>
+            <h2 className="chat-empty__title">Ask about anything you’ve told Leafy</h2>
             <ul className="chat-starters" aria-label="Suggestions">
               {STARTERS.map((s) => (
                 <li key={s}>

@@ -22,7 +22,7 @@ export interface ProviderKeyCardProps {
 
 function validateKey(value: string): string | null {
   if (!value) return 'Paste a key first.';
-  return value.length > KEY_MAX ? 'That’s longer than any key Rivertide accepts. Check that you copied only the key.' : null;
+  return value.length > KEY_MAX ? 'That’s longer than any key Leafy accepts. Check that you copied only the key.' : null;
 }
 
 function KeyBadge({ isSet }: { readonly isSet: boolean | undefined }) {
@@ -109,7 +109,7 @@ export function ProviderKeyCard({ secretId, name, note, keyUrl, isSet, test, onS
         onClose={() => setConfirmRemove(false)}
         role="alertdialog"
         title={`Remove the ${name} key?`}
-        description={`Rivertide stops using ${name} until you add a key again.`}
+        description={`Leafy stops using ${name} until you add a key again.`}
         dismissible={!removing}
         actions={
           <>

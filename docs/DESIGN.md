@@ -1,6 +1,6 @@
-# Rivertide design system
+# Leafy design system
 
-Rivertide is a sibling of codethecure.org. It should feel like the same studio made it: calm,
+Leafy is a sibling of codethecure.org. It should feel like the same studio made it: calm,
 near-black, typographic, honest — with one living thing on screen, Leafy. Sources: the Code the
 Cure site (`~/Documents/Projects/CodeTheCure website/codethecure-site/frontend`), the Claude Skills
 anti-slop rules (taste, hallmark, ui-ux-pro-max), and jhaemin/dynamic-island.
@@ -15,7 +15,7 @@ anti-slop rules (taste, hallmark, ui-ux-pro-max), and jhaemin/dynamic-island.
 4. **Honest copy.** No invented stats, testimonials, integrations, or medical claims. Speech
    analytics are "not a diagnosis". Privacy claims must match the code.
 5. **Voice states are unmistakable** — listening, thinking, acting, speaking, done and error each
-   differ in shape and motion, never by colour alone, and always show the words Rivertide heard.
+   differ in shape and motion, never by colour alone, and always show the words Leafy heard.
 
 ## Tokens
 Use CSS variables only — no raw hex in components.
@@ -45,7 +45,7 @@ Shadows: none on flat UI; lifted objects only (keycaps, floating windows):
 ## Type
 - **Display:** Inter (variable), weight 400 for editorial headlines, 600–700 for UI titles,
   tracking `-0.035em` to `-0.05em`, line-height 1.02–1.12, `text-wrap: balance`, ≤ 7 words.
-  Two-beat headlines: second beat in `--ink-faint` (e.g. "You speak naturally. / Rivertide writes clearly.").
+  Two-beat headlines: second beat in `--ink-faint` (e.g. "You speak naturally. / Leafy writes clearly.").
 - **Body:** Atkinson Hyperlegible Next, 16–17 px, line-height 1.6–1.7, max 62ch, `--ink-muted`.
 - **Mono / keys:** JetBrains Mono for keycaps, shortcuts and tiny labels (11 px, +0.12em, sentence case preferred).
 - Numbers: `font-variant-numeric: tabular-nums`. Weight ladder capped at 700.

@@ -75,7 +75,7 @@ describe('Dynamic Island window', () => {
 
   it('offers Settings for errors that need a setting changed', async () => {
     render(<IslandApp />);
-    push(ctx, { phase: 'error', mode: 'dictate', error: { code: 'mic-denied', message: 'Rivertide can’t use the microphone yet.' } });
+    push(ctx, { phase: 'error', mode: 'dictate', error: { code: 'mic-denied', message: 'Leafy can’t use the microphone yet.' } });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Open Settings' }));
 
@@ -85,7 +85,7 @@ describe('Dynamic Island window', () => {
   it('shows the dictation result with its paste status', async () => {
     render(<IslandApp />);
 
-    push(ctx, { phase: 'done', mode: 'dictate', output: 'This is a longer paragraph that Rivertide tidied up for you.', pasted: false });
+    push(ctx, { phase: 'done', mode: 'dictate', output: 'This is a longer paragraph that Leafy tidied up for you.', pasted: false });
 
     expect(await screen.findByText('Copied — press ⌘V to paste')).toBeTruthy();
   });

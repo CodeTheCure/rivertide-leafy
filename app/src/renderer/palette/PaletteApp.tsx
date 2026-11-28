@@ -55,7 +55,7 @@ function PaletteBody({ c, name, hints, quickKeys, isMac }: { readonly c: Palette
   );
 }
 
-/** Rivertide's Spotlight: search everything, run commands, or ask Leafy — by typing or by voice. */
+/** Leafy's Spotlight: search everything, run commands, or ask Leafy — by typing or by voice. */
 export function PaletteApp() {
   const settings = useSettings();
   useApplyAppearance(settings);

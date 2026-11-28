@@ -266,9 +266,8 @@
 .onb-hero__logo {
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 8px;
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.4);
   object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .onb-hero__fade-in {

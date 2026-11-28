@@ -170,10 +170,10 @@ describe('CaptureController', () => {
 
   it('reports a clear microphone error when permission is denied', async () => {
     const h = harness();
-    h.acquireImpl = () => Promise.reject(new MicError('permission', 'Rivertide isn’t allowed to use the microphone.'));
+    h.acquireImpl = () => Promise.reject(new MicError('permission', 'Leafy isn’t allowed to use the microphone.'));
     await h.controller.start(startCommand('r1'));
-    expect(h.report.errors).toEqual([{ scope: 'mic', message: 'Rivertide isn’t allowed to use the microphone.' }]);
-    expect(h.report.captures).toEqual([expect.objectContaining({ requestId: 'r1', reason: 'error', wav: null, error: 'Rivertide isn’t allowed to use the microphone.' })]);
+    expect(h.report.errors).toEqual([{ scope: 'mic', message: 'Leafy isn’t allowed to use the microphone.' }]);
+    expect(h.report.captures).toEqual([expect.objectContaining({ requestId: 'r1', reason: 'error', wav: null, error: 'Leafy isn’t allowed to use the microphone.' })]);
     expect(h.controller.isActive).toBe(false);
   });
 

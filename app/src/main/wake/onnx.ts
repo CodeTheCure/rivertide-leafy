@@ -1,7 +1,7 @@
 /**
  * onnxruntime-node sessions for the wake-word worker (utility process only). The runtime is a
  * native module loaded at run time: from node_modules in development, from the path main passes
- * in RIVERTIDE_ORT_MODULE when packaged. Every session runs on the CPU with few threads so an
+ * in LEAFY_ORT_MODULE when packaged. Every session runs on the CPU with few threads so an
  * idle listener costs almost nothing.
  */
 import { readFile } from 'node:fs/promises';

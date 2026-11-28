@@ -59,7 +59,7 @@ export function createPalette(env: WindowEnv, isDashboardVisible: () => boolean)
       win.setBounds(paletteBounds(display.workArea, { width: PALETTE_SIZE.width, height }));
       shownAt = Date.now();
       win.show();
-      // Opened from a global shortcut or Leafy, Rivertide is not the active app: take focus so typing works.
+      // Opened from a global shortcut or Leafy, Leafy is not the active app: take focus so typing works.
       if (env.isMac) app.focus({ steal: true });
       win.focus();
       sendWhenLoaded(win, 'palette:open', { mode, query: query ?? null });

@@ -1,6 +1,6 @@
 /**
- * Structured logging: JSON lines to `<logs>/rivertide.log` (rotated at 5 MB, one old file kept as
- * rivertide.1.log), plus readable lines on stderr in development. Values under keys that look like
+ * Structured logging: JSON lines to `<logs>/leafy.log` (rotated at 5 MB, one old file kept as
+ * leafy.1.log), plus readable lines on stderr in development. Values under keys that look like
  * credentials are redacted, and API-key-shaped strings are masked everywhere, so a stray
  * `logger.info('x', { apiKey })` can never leak a secret into a file.
  */

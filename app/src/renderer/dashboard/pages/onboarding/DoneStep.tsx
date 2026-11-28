@@ -14,7 +14,7 @@ export function DoneStep() {
     const done = await finish.run(async () => {
       if (!(await update({ onboarded: true }))) throw new Error('The save didn’t go through.');
       return true;
-    }, () => 'Rivertide couldn’t finish setup. Try again in a moment.');
+    }, () => 'Leafy couldn’t finish setup. Try again in a moment.');
     if (!done || !finish.isMounted()) return;
     navigate('/');
     // The shell skips focus on its first render; land keyboard users on the new page's title.
@@ -31,7 +31,7 @@ export function DoneStep() {
         note={finish.error ? <InlineError>{finish.error}</InlineError> : null}
         primary={(
           <Button variant="accent" size="lg" loading={finish.pending} onClick={() => void open()}>
-            Open Rivertide
+            Open Leafy
           </Button>
         )}
       />

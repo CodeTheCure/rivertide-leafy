@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Globe } from 'lucide-react';
 import { DownloadButton, GhostLink } from '@/components/site/Buttons';
-import { RivertideDoodle } from '@/components/doodles/RivertideDoodle';
+import { LeafyDoodle } from '@/components/doodles/LeafyDoodle';
 
 interface ArtifactProps {
   readonly at: CSSProperties;
@@ -74,14 +74,14 @@ export function Closing() {
       <div className="rt-container closing__content">
         <h2 id="closing-title" className="rt-h2 closing__title rt-reveal">
           Talk the way you talk. <br />
-          <span className="rt-beat">Rivertide takes it from there.</span>
+          <span className="rt-beat">Leafy takes it from there.</span>
         </h2>
         <div className="closing__actions rt-reveal">
           <DownloadButton />
           <GhostLink href="/download/">Read the install guide</GhostLink>
         </div>
         <p className="closing__note rt-reveal">For macOS 13 or later. Free and open source.</p>
-        <RivertideDoodle className="closing__doodle" />
+        <LeafyDoodle className="closing__doodle" />
       </div>
     </section>
   );

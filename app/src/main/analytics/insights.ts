@@ -114,7 +114,7 @@ export function buildInsights(
 ): string[] {
   const learning = baselineReady || sessions.length === 0
     ? null
-    : 'Rivertide is still learning how you usually speak. After a few more sessions it can compare your days.';
+    : 'Leafy is still learning how you usually speak. After a few more sessions it can compare your days.';
   return [learning, paceInsight(sessions), trendInsight(trendSessions, readings, now)]
     .filter((text): text is string => text !== null)
     .slice(0, MAX_INSIGHTS);

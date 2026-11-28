@@ -11,8 +11,8 @@ export const IDLE_SNAPSHOT: VoiceSnapshot = {
 
 export const ERROR_MESSAGES: Readonly<Record<VoiceErrorCode, string>> = {
   'no-speech': 'I didn’t catch anything. Try again whenever you’re ready.',
-  'mic-denied': 'Rivertide can’t hear you yet — allow the microphone in System Settings.',
-  'mic-unavailable': 'Rivertide couldn’t open the microphone. Check that one is connected, then try again.',
+  'mic-denied': 'Leafy can’t hear you yet — allow the microphone in System Settings.',
+  'mic-unavailable': 'Leafy couldn’t open the microphone. Check that one is connected, then try again.',
   'stt-failed': 'I couldn’t turn that into text. Try again in a moment.',
   'stt-not-configured': 'Add a speech key in Settings → AI to start dictating.',
   'llm-failed': 'The AI couldn’t answer just now. Try again in a moment.',

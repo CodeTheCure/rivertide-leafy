@@ -13,7 +13,7 @@ export function FoggySignal() {
             Notices foggy days.<br /> <span className="rt-beat">Not a diagnosis. A gentle signal.</span>
           </h2>
           <p className="rt-body rt-reveal foggy__body">
-            Rivertide measures your own speech, never the AI’s writing: how fast you talk, how often you pause, how many ums
+            Leafy measures your own speech, never the AI’s writing: how fast you talk, how often you pause, how many ums
             and restarts. Each day is compared with your usual over the last two weeks.
           </p>
           <p className="rt-body rt-reveal foggy__body">

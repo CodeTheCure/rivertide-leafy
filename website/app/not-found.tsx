@@ -10,7 +10,7 @@ export default function NotFound() {
         <h1 className="rt-h2">This page isn’t here.</h1>
         <p className="rt-lede">The link may be old, or the page moved.</p>
         <Link href="/" className="rt-btn rt-btn--primary">
-          Back to Rivertide
+          Back to Leafy
         </Link>
       </div>
     </main>

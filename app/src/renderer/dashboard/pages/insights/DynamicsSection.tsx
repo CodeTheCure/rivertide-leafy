@@ -22,8 +22,8 @@ const FOG_TICKS = [0, 25, 50, 75, 100] as const;
 const FOG_BAND: Pair = [0, FOG_STEADY_MAX];
 
 export const DISCLAIMER = 'This is not a diagnosis. It compares you only with your own recent days.';
-export const NOT_READY = 'Insights appear after a few days of talking with Rivertide.';
-export const DYNAMICS_ERROR = 'Your speech insights didn’t load. Try again, or restart Rivertide if this keeps happening.';
+export const NOT_READY = 'Insights appear after a few days of talking with Leafy.';
+export const DYNAMICS_ERROR = 'Your speech insights didn’t load. Try again, or restart Leafy if this keeps happening.';
 const NO_SESSIONS = 'No sessions in this range yet.';
 
 const whole = (value: number) => formatValue(value, false);
@@ -116,7 +116,7 @@ function MetricBody({ spec, series, showTable }: FigureProps & { readonly spec: 
 function Observations({ items }: { readonly items: readonly string[] }) {
   return (
     <Card className="ins-notes">
-      <h3 className="ins-figure__title">What Rivertide noticed</h3>
+      <h3 className="ins-figure__title">What Leafy noticed</h3>
       {items.length > 0 ? (
         <ul>
           {items.map((item, i) => (

@@ -7,7 +7,7 @@ export async function openExternal(url: string): Promise<void> {
   try {
     await invoke('system:openExternal', { url });
   } catch (error) {
-    toast.error(`Rivertide couldn’t open that page. ${errorMessage(error)}`);
+    toast.error(`Leafy couldn’t open that page. ${errorMessage(error)}`);
   }
 }
 

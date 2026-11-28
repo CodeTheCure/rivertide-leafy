@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  formatPercent, formatRate, formatSeconds, msFromSeconds, retentionOptions, roundTo, saveStatus, sttModelFor,
+  formatPercent, formatRate, formatSeconds, isCleartextRemote, msFromSeconds, retentionOptions, roundTo, saveStatus, sttModelFor,
   testResultText, validateHttpUrl, validateLanguage, validateModel, validateName, validatePath, voiceOptions, withBaseUrl,
 } from '../../../../src/renderer/dashboard/pages/settings/model/settings-model';
 import { resolveSection, sectionHref, visibleSections } from '../../../../src/renderer/dashboard/pages/settings/model/sections';
@@ -53,6 +53,16 @@ describe('validation', () => {
     expect(validateHttpUrl('ftp://example.com')).toMatch(/http:\/\/ or https:\/\//);
     expect(validateHttpUrl('not a url')).toMatch(/http:\/\/ or https:\/\//);
     expect(validateHttpUrl(`https://example.com/${'a'.repeat(300)}`)).toMatch(/300 characters/);
+  });
+
+  it('flags unencrypted addresses that are not on this computer', () => {
+    // Arrange + Act + Assert
+    expect(isCleartextRemote('http://example.com/v1')).toBe(true);
+    expect(isCleartextRemote('http://192.168.1.20:8080/v1')).toBe(true);
+    expect(isCleartextRemote('http://localhost:11434/v1')).toBe(false);
+    expect(isCleartextRemote('http://127.0.0.1:8080/v1')).toBe(false);
+    expect(isCleartextRemote('https://example.com/v1')).toBe(false);
+    expect(isCleartextRemote('')).toBe(false);
   });
 
   it('accepts auto or a two-letter language code', () => {

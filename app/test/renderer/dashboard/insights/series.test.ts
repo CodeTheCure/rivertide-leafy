@@ -237,7 +237,7 @@ describe('fogSentence', () => {
   });
 
   it('speaks in the past when the latest reading is from an earlier day', () => {
-    expect(fogSentence('steady', false)).toBe('Your speech looked steady the last time you talked with Rivertide.');
+    expect(fogSentence('steady', false)).toBe('Your speech looked steady the last time you talked with Leafy.');
     expect(fogSentence('foggy', false)).toContain('go easy on yourself.');
   });
 

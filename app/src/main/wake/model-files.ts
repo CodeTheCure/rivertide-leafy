@@ -1,6 +1,6 @@
 /**
  * Files the wake word needs, all in one folder: `resources/wake-word` in development and
- * `<app>/Contents/Resources/wake-word` when packaged. `hey_leafy.onnx` is Rivertide's own model;
+ * `<app>/Contents/Resources/wake-word` when packaged. `hey_leafy.onnx` is Leafy's own model;
  * the others are fetched with pinned checksums by scripts/fetch-wake-models.mjs.
  */
 import { existsSync } from 'node:fs';

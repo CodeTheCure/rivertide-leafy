@@ -88,7 +88,7 @@ describe('island visibility', () => {
 });
 
 describe('where text goes', () => {
-  it('copies (and says so) instead of pasting into Rivertide when dictating from the dashboard', async () => {
+  it('copies (and says so) instead of pasting into Leafy when dictating from the dashboard', async () => {
     const fake = createFakeContext({ settings: { voice: { polish: { enabled: false } } } });
     stt(fake).transcribe.mockResolvedValue({ text: 'note for later', providerId: 'groq', latencyMs: 1, noSpeech: false });
     const voice = createVoiceService(fake.ctx);
@@ -99,8 +99,8 @@ describe('where text goes', () => {
     expect(voice.snapshot()).toMatchObject({ phase: 'done', pasted: false, error: null, detail: COPIED_NOTICE });
   });
 
-  it('treats Rivertide as the frontmost app the same way', async () => {
-    const fake = createFakeContext({ settings: { voice: { polish: { enabled: false } } }, os: { frontmostApp: async () => ({ name: 'Rivertide', bundleId: 'org.codethecure.rivertide', pid: process.pid }) } });
+  it('treats Leafy as the frontmost app the same way', async () => {
+    const fake = createFakeContext({ settings: { voice: { polish: { enabled: false } } }, os: { frontmostApp: async () => ({ name: 'Leafy', bundleId: 'org.codethecure.leafy', pid: process.pid }) } });
     stt(fake).transcribe.mockResolvedValue({ text: 'hello', providerId: 'groq', latencyMs: 1, noSpeech: false });
     const voice = createVoiceService(fake.ctx);
     voice.start('dictate', 'hotkey');

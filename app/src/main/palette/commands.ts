@@ -32,12 +32,12 @@ export const ROUTES = {
 } as const;
 
 const route = (id: string, title: string, icon: string, path: string, keywords: readonly string[]): PaletteCommand => ({
-  id: `cmd:${id}`, title, subtitle: 'Open in Rivertide', icon: `icon:${icon}`, keywords, route: path,
+  id: `cmd:${id}`, title, subtitle: 'Open in Leafy', icon: `icon:${icon}`, keywords, route: path,
 });
 
 export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
   {
-    id: 'cmd:dictate', title: 'Start dictation', subtitle: 'Speak, and Rivertide types it for you', icon: 'icon:mic',
+    id: 'cmd:dictate', title: 'Start dictation', subtitle: 'Speak, and Leafy types it for you', icon: 'icon:mic',
     keywords: ['dictate', 'dictation', 'type', 'write', 'speak', 'voice'], hideFirst: true,
     run: (ctx) => {
       ctx.voice.start('dictate', 'palette');

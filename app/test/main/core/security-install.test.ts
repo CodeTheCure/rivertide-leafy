@@ -30,9 +30,9 @@ describe('app:// protocol handler', () => {
   let handler: (request: Request) => Promise<Response>;
 
   beforeAll(() => {
-    dist = mkdtempSync(join(tmpdir(), 'rivertide-dist-'));
+    dist = mkdtempSync(join(tmpdir(), 'leafy-dist-'));
     mkdirSync(join(dist, 'assets'));
-    writeFileSync(join(dist, 'main.html'), '<!doctype html><title>Rivertide</title>');
+    writeFileSync(join(dist, 'main.html'), '<!doctype html><title>Leafy</title>');
     writeFileSync(join(dist, 'assets', 'app.js'), 'console.info(1)');
     installAppProtocol(dist, memoryLogger());
     handler = electron.protocolHandlers.get('app')!;
@@ -41,26 +41,26 @@ describe('app:// protocol handler', () => {
 
   it('serves pages with the strict CSP, the right type and nosniff', async () => {
     // Act
-    const response = await handler(new Request('app://rivertide/main.html'));
+    const response = await handler(new Request('app://leafy/main.html'));
 
     // Assert
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain('<title>Rivertide</title>');
+    expect(await response.text()).toContain('<title>Leafy</title>');
     expect(response.headers.get('content-security-policy')).toBe(PROD_CSP);
     expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
   });
 
   it('serves assets and returns 404 for missing files, folders and escapes', async () => {
-    expect((await handler(new Request('app://rivertide/assets/app.js'))).headers.get('content-type')).toContain('javascript');
-    expect((await handler(new Request('app://rivertide/missing.html'))).status).toBe(404);
-    expect((await handler(new Request('app://rivertide/assets'))).status).toBe(404);
-    expect((await handler(new Request('app://rivertide/assets/%2e%2e%2f%2e%2e%2fetc%2fpasswd'))).status).toBe(404);
+    expect((await handler(new Request('app://leafy/assets/app.js'))).headers.get('content-type')).toContain('javascript');
+    expect((await handler(new Request('app://leafy/missing.html'))).status).toBe(404);
+    expect((await handler(new Request('app://leafy/assets'))).status).toBe(404);
+    expect((await handler(new Request('app://leafy/assets/%2e%2e%2f%2e%2e%2fetc%2fpasswd'))).status).toBe(404);
     expect((await handler(new Request('app://other/main.html'))).status).toBe(404);
   });
 
   it('refuses methods other than GET and HEAD', async () => {
-    expect((await handler(new Request('app://rivertide/main.html', { method: 'POST', body: 'x' }))).status).toBe(405);
+    expect((await handler(new Request('app://leafy/main.html', { method: 'POST', body: 'x' }))).status).toBe(405);
   });
 });
 
@@ -81,10 +81,10 @@ describe('permission handlers', () => {
   it('grants the microphone to the engine only and denies devices', () => {
     // Arrange
     const { session, captured } = fakeSession();
-    installPermissionHandlers(session, kindOf, 'app://rivertide', memoryLogger());
+    installPermissionHandlers(session, kindOf, 'app://leafy', memoryLogger());
     const decide = (id: number, permission: string, mediaTypes: string[]) => {
       const callback = vi.fn();
-      captured.request?.({ id }, permission, callback, { requestingUrl: 'app://rivertide/engine.html', mediaTypes });
+      captured.request?.({ id }, permission, callback, { requestingUrl: 'app://leafy/engine.html', mediaTypes });
       return callback.mock.calls[0]?.[0];
     };
 
@@ -93,8 +93,8 @@ describe('permission handlers', () => {
     expect(decide(2, 'media', ['audio'])).toBe(false);
     expect(decide(1, 'media', ['video'])).toBe(false);
     expect(decide(1, 'geolocation', [])).toBe(false);
-    expect(captured.check?.({ id: 1 }, 'media', 'app://rivertide', { mediaType: 'audio' })).toBe(true);
-    expect(captured.check?.(null, 'media', 'app://rivertide', {})).toBe(false);
+    expect(captured.check?.({ id: 1 }, 'media', 'app://leafy', { mediaType: 'audio' })).toBe(true);
+    expect(captured.check?.(null, 'media', 'app://leafy', {})).toBe(false);
     expect(captured.device?.()).toBe(false);
   });
 });
@@ -121,7 +121,7 @@ describe('dev CSP injection', () => {
 describe('navigation guards', () => {
   it('denies new windows, webviews and navigation away from our origin; web links open in the browser', () => {
     // Arrange
-    installNavigationGuards('app://rivertide', memoryLogger());
+    installNavigationGuards('app://leafy', memoryLogger());
     const handlers = new Map<string, Listener>();
     let openHandler: Listener = () => undefined;
     const contents = {
@@ -144,7 +144,7 @@ describe('navigation guards', () => {
     expect(opened).toEqual({ action: 'deny' });
     expect(electron.shell.openExternal).toHaveBeenCalledWith('https://codethecure.org');
     expect(webview.preventDefault).toHaveBeenCalled();
-    expect(navigate('app://rivertide/palette.html')).toBe(false);
+    expect(navigate('app://leafy/palette.html')).toBe(false);
     expect(navigate('https://evil.example/')).toBe(true);
     expect(navigate('file:///etc/passwd')).toBe(true);
     expect(handlers.has('will-redirect')).toBe(true);

@@ -6,12 +6,12 @@ import { pageMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy',
-  description: 'Where Rivertide sends your voice and words, what stays on your Mac, and why it asks for each macOS permission. In plain words.',
+  description: 'Where Leafy sends your voice and words, what stays on your Mac, and why it asks for each macOS permission. In plain words.',
   path: '/privacy/',
 });
 
 const NEVER = [
-  'There is no Rivertide account, so there is nothing to sign in to and nothing for us to lose.',
+  'There is no Leafy account, so there is nothing to sign in to and nothing for us to lose.',
   'Nothing you say is sent to Code the Cure. We have no server for it to go to.',
   'Audio is not kept after it is turned into text, unless you switch on “Keep recordings”.',
   'Your API keys are never shown to the windows you see. Only the part of the app that talks to your provider can read them.',
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
             <span className="rt-beat">What goes where, and why.</span>
           </h1>
           <p className="rt-lede privacy-page__lede">
-            Rivertide is built so the private parts of your life stay on your Mac. When something has to leave it, it goes to a
+            Leafy is built so the private parts of your life stay on your Mac. When something has to leave it, it goes to a
             service you picked, with your own key, and you can choose to keep everything local instead.
           </p>
         </div>
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         <div className="rt-container">
           <h2 id="flows-title" className="rt-h2">Where each thing goes</h2>
           <div className="privacy-page__table">
-            <DataFlowTable caption="Where Rivertide sends each kind of data" />
+            <DataFlowTable caption="Where Leafy sends each kind of data" />
           </div>
           <p className="rt-body privacy-page__aside">
             If you ask Leafy about the weather, it asks Open-Meteo, a free public weather service that needs no account or key.
@@ -82,7 +82,7 @@ export default function PrivacyPage() {
           <h2 id="control-title" className="rt-h2">Taking it with you, or wiping it</h2>
           <div className="privacy-page__prose">
             <p className="rt-body">
-              Everything Rivertide knows about you is a set of files in your Mac’s Application Support folder. Settings, Privacy
+              Everything Leafy knows about you is a set of files in your Mac’s Application Support folder. Settings, Privacy
               has two buttons: export a copy of the folder, or wipe it. Uninstalling the app and deleting that folder removes it
               all.
             </p>

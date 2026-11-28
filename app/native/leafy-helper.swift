@@ -1,4 +1,4 @@
-// rivertide-helper: Rivertide's native macOS companion process.
+// leafy-helper: Leafy's native macOS companion process.
 //
 // Speaks newline-delimited JSON over stdin/stdout (docs/ARCHITECTURE.md §3.7):
 //   - reports fn (Globe) key transitions plus modifier state from a listen-only CGEventTap
@@ -35,13 +35,13 @@ let nonFnModifierKeyCodes: Set<Int64> = [54, 55, 56, 57, 58, 59, 60, 61, 62]
 
 // MARK: - Output (every stdout write goes through one serial queue)
 
-let outputQueue = DispatchQueue(label: "org.codethecure.rivertide.helper.stdout")
+let outputQueue = DispatchQueue(label: "org.codethecure.leafy.helper.stdout")
 
 func emit(_ message: [String: Any]) {
     guard JSONSerialization.isValidJSONObject(message),
           let json = try? JSONSerialization.data(withJSONObject: message, options: [.withoutEscapingSlashes])
     else {
-        FileHandle.standardError.write(Data("rivertide-helper: dropped unserializable message\n".utf8))
+        FileHandle.standardError.write(Data("leafy-helper: dropped unserializable message\n".utf8))
         return
     }
     outputQueue.async {

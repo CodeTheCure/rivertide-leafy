@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CloudShader } from './CloudShader';
 import { TiltedGridHero, type TiltedGridImage } from './TiltedGridHero';
-import rivertideLogo from '../../../assets/onboarding/rivertide-logo.png';
+import leafyMark from '../../../assets/leafy-mark.svg';
 import img01 from '../../../assets/onboarding/carousel/carousel-01.jpg';
 import img02 from '../../../assets/onboarding/carousel/carousel-02.jpg';
 import img03 from '../../../assets/onboarding/carousel/carousel-03.jpg';
@@ -109,8 +109,8 @@ export function OnboardingHero({ onEnter }: { readonly onEnter: () => void }) {
               ) : (
                 <span className="onb-hero__brandline">
                   Meet
-                  <img src={rivertideLogo} alt="" className="onb-hero__logo" />
-                  Rivertide,
+                  <img src={leafyMark} alt="" className="onb-hero__logo" />
+                  Leafy,
                 </span>
               )}
             </Crossfade>

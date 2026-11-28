@@ -65,5 +65,5 @@ try {
   boot();
 } catch (error) {
   // Without the bridge there is no channel to main; the console is all that is left.
-  console.error('Rivertide audio engine failed to start', error);
+  console.error('Leafy audio engine failed to start', error);
 }

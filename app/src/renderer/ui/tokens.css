@@ -1,4 +1,4 @@
-/* Rivertide design tokens — single source for every window. See docs/DESIGN.md.
+/* Leafy design tokens — single source for every window. See docs/DESIGN.md.
    Components use these variables only; never raw hex. */
 @import '@fontsource-variable/inter';
 @import '@fontsource/atkinson-hyperlegible-next/400.css';

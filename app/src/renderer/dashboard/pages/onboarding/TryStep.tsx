@@ -51,7 +51,7 @@ export function TryStep() {
     area.current?.focus();
     const started = await start.run(
       () => invoke('voice:start', { mode: 'dictate', source: 'dashboard' }),
-      (detail) => `Rivertide couldn’t start listening. ${detail}`,
+      (detail) => `Leafy couldn’t start listening. ${detail}`,
     );
     if (started?.phase !== 'listening') return;
     if (start.isMounted()) listeningHere.current = true;
@@ -61,7 +61,7 @@ export function TryStep() {
 
   const finish = () => {
     area.current?.focus();
-    void stop.run(() => invoke('voice:stop', undefined), (detail) => `Rivertide couldn’t stop listening. ${detail}`);
+    void stop.run(() => invoke('voice:stop', undefined), (detail) => `Leafy couldn’t stop listening. ${detail}`);
   };
 
   const succeeded = sawSession && text.trim().length > 0;
@@ -96,7 +96,7 @@ export function TryStep() {
         {succeeded ? (
           <>
             <CircleCheck size={18} strokeWidth={ICON_STROKE} aria-hidden />
-            That worked. Rivertide wrote down what you said.
+            That worked. Leafy wrote down what you said.
           </>
         ) : null}
       </p>

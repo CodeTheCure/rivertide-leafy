@@ -8,7 +8,7 @@ import {
   createNoteTool, recallFactsTool, rememberFactTool, searchDocumentsTool, searchHistoryTool, searchNotesTool,
 } from './memory';
 import { cancelReminderTool, createReminderTool, listRemindersTool, setTimerTool } from './reminders';
-import { openRivertideTool, startDictationTool } from './rivertide';
+import { openLeafyTool, startDictationTool } from './leafy';
 import { toProviderSchema } from './schema';
 import { listShortcutsTool, runShortcutTool } from './shortcuts';
 import {
@@ -28,7 +28,7 @@ export function createAllTools(fetchImpl?: typeof fetch): readonly AnyTool[] {
     takeScreenshotTool, setTimerTool, createReminderTool, listRemindersTool, cancelReminderTool,
     createNoteTool, searchNotesTool, rememberFactTool, recallFactsTool, searchDocumentsTool, searchHistoryTool,
     copyToClipboardTool, readClipboardTool, typeTextTool, composeEmailTool, runShortcutTool, listShortcutsTool,
-    openSystemSettingsTool, openRivertideTool, startDictationTool, createWeatherTool(fetchImpl),
+    openSystemSettingsTool, openLeafyTool, startDictationTool, createWeatherTool(fetchImpl),
   ] as readonly AnyTool[];
 }
 

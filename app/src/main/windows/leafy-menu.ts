@@ -19,11 +19,11 @@ export function leafyMenuTemplate(actions: LeafyMenuActions, logger: Logger): Me
   return [
     item('Talk to Leafy', () => actions.talk()),
     item('Search with Leafy', () => actions.search()),
-    item('Open Rivertide', () => actions.openDashboard()),
+    item('Open Leafy', () => actions.openDashboard()),
     { type: 'separator' },
     item('Hide Leafy', () => actions.hideLeafy()),
     item('Settings…', () => actions.openDashboard('/settings')),
     { type: 'separator' },
-    item('Quit Rivertide', () => actions.quit()),
+    item('Quit Leafy', () => actions.quit()),
   ];
 }

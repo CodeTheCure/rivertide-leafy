@@ -84,7 +84,7 @@ export function createSttService(ctx: AppContext, overrides: SttOverrides = {}):
 
   async function test(providerId?: string): Promise<ProviderTestResult> {
     const id = providerId && isSttProviderId(providerId) ? providerId : settings().providerId;
-    if (providerId && !isSttProviderId(providerId)) return { ok: false, latencyMs: null, message: 'That speech service isn’t one Rivertide knows.' };
+    if (providerId && !isSttProviderId(providerId)) return { ok: false, latencyMs: null, message: 'That speech service isn’t one Leafy knows.' };
     if (id === 'local') {
       return localConfig()
         ? { ok: true, latencyMs: null, message: 'Found whisper-cli and the model file. Dictation will stay on this computer.' }

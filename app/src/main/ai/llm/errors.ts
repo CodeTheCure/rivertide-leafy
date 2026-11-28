@@ -45,7 +45,7 @@ const MESSAGES: Readonly<Record<LlmErrorCode, (name: string, providerId: string)
   'bad-request': (name) => `${name} couldn’t handle that request. Check the model name in Settings → AI.`,
   server: (name) => `${name} had a problem on its side. Try again in a moment.`,
   empty: (name) => `${name} sent back an empty answer. Try again.`,
-  'invalid-output': (name) => `${name} sent back something Rivertide couldn’t use. Try again.`,
+  'invalid-output': (name) => `${name} sent back something Leafy couldn’t use. Try again.`,
 };
 
 export function friendlyLlmMessage(code: LlmErrorCode, providerId: string): string {

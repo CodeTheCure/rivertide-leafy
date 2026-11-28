@@ -33,7 +33,7 @@ export function describeWhen(when: Date, now: Date): string {
 
 export const setTimerTool = defineTool({
   name: 'set_timer',
-  description: 'Start a countdown timer. Rivertide shows a notification and plays a sound when it ends.',
+  description: 'Start a countdown timer. Leafy shows a notification and plays a sound when it ends.',
   risk: 'act',
   schema: z.object({
     minutes: z.number().min(0.1).max(1440).describe('Length in minutes (0.5 = 30 seconds).'),

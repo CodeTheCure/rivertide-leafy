@@ -169,7 +169,7 @@ describe('insights', () => {
 
   it('explains that the baseline is still learning, and never uses diagnostic words', () => {
     const insights = buildInsights([session({})], new Map(), false, NOW);
-    expect(insights).toEqual(['Rivertide is still learning how you usually speak. After a few more sessions it can compare your days.']);
+    expect(insights).toEqual(['Leafy is still learning how you usually speak. After a few more sessions it can compare your days.']);
     expect(buildInsights([], new Map(), false, NOW)).toEqual([]);
     expect(insights.join(' ')).not.toMatch(/diagnos|disease|impair|decline/i);
   });

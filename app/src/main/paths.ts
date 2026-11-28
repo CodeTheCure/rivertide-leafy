@@ -1,6 +1,6 @@
 /**
- * Where Rivertide keeps things on disk. Everything personal lives under `userData`
- * (macOS: ~/Library/Application Support/Rivertide); logs use the OS log folder.
+ * Where Leafy keeps things on disk. Everything personal lives under `userData`
+ * (macOS: ~/Library/Application Support/Leafy); logs use the OS log folder.
  */
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -32,13 +32,13 @@ export function createPaths(source: PathSource, resourcesPath: string): Paths {
   });
 }
 
-/** Creates the private folders (owner-only) Rivertide writes to. */
+/** Creates the private folders (owner-only) Leafy writes to. */
 export async function ensureDirectories(paths: Paths): Promise<void> {
   const dirs = [paths.data, paths.documents, paths.media, paths.logs];
   await Promise.all(dirs.map((dir) => mkdir(dir, { recursive: true, mode: PRIVATE_DIR_MODE })));
 }
 
-/** Electron reports 'darwin' | 'win32' | 'linux' | others; Rivertide treats unknown Unixes as Linux. */
+/** Electron reports 'darwin' | 'win32' | 'linux' | others; Leafy treats unknown Unixes as Linux. */
 export function normalizePlatform(platform: string): 'darwin' | 'win32' | 'linux' {
   if (platform === 'darwin' || platform === 'win32') return platform;
   return 'linux';

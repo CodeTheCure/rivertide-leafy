@@ -53,8 +53,12 @@ describe('copy rules', () => {
 });
 
 describe('links', () => {
-  it('uses trailing slashes for every internal page link, as the static export does', () => {
-    expect(NAV_LINKS.every((link) => link.href.startsWith('/') && (link.href.endsWith('/') || link.href.includes('#')))).toBe(true);
+  it('uses trailing slashes for internal page links, except plain static files', () => {
+    expect(
+      NAV_LINKS.every(
+        (link) => link.href.startsWith('/') && (link.href.endsWith('/') || link.href.includes('#') || (link.plain && link.href.endsWith('.html'))),
+      ),
+    ).toBe(true);
   });
 
   it('leaves absolute URLs alone when adding the base path', () => {

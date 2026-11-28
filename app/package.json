@@ -1,10 +1,10 @@
 {
   "name": "@rivertide/app",
-  "productName": "Rivertide",
+  "productName": "Leafy",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Rivertide by Code the Cure: speak naturally, Rivertide writes clearly. Voice dictation, answers and a desktop assistant named Leafy.",
+  "description": "Leafy by Code the Cure: speak naturally, Leafy writes clearly. Voice dictation, answers and a desktop assistant in one app.",
   "author": {
     "name": "Code the Cure",
     "url": "https://codethecure.org"

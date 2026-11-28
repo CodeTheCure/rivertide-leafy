@@ -12,7 +12,7 @@ export const MIN_EXTRACT_WORDS = 6;
 export const EXTRACT_MAX_TOKENS = 4000;
 const MAX_RAW_CHARS = 6000;
 
-export const EXTRACT_SYSTEM_PROMPT = `You keep a private, long-term memory for one person who uses Rivertide, a voice assistant for people going through cancer care and brain fog.
+export const EXTRACT_SYSTEM_PROMPT = `You keep a private, long-term memory for one person who uses Leafy, a voice assistant for people going through cancer care and brain fog.
 
 From the person's own words inside <transcript>, pick out at most ${MAX_EXTRACTED_FACTS} facts worth remembering for weeks or months about THEIR health journey and life:
 - symptom: what they feel and when (e.g. "Nausea is worse the two days after each infusion")

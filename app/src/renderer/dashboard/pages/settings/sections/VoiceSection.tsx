@@ -35,7 +35,7 @@ function SilenceSetting({ valueMs, onCommit }: { readonly valueMs: number; reado
   const [draft, setDraft] = useDraft(valueMs / 1000);
   return (
     <Slider
-      label="Pause before Rivertide stops listening"
+      label="Pause before Leafy stops listening"
       value={draft}
       min={SILENCE_SECONDS.min}
       max={SILENCE_SECONDS.max}
@@ -55,10 +55,10 @@ function SilenceSetting({ valueMs, onCommit }: { readonly valueMs: number; reado
 
 function PolishGroup({ polish, onChange }: { readonly polish: Polish; readonly onChange: (patch: Partial<Polish>) => void }) {
   return (
-    <SettingGroup title="Writing cleanup" description="What Rivertide tidies up before pasting your words.">
+    <SettingGroup title="Writing cleanup" description="What Leafy tidies up before pasting your words.">
       <Toggle
         label="Clean up my writing"
-        description="When this is off, Rivertide pastes exactly what it heard."
+        description="When this is off, Leafy pastes exactly what it heard."
         checked={polish.enabled}
         onChange={(enabled) => onChange({ enabled })}
       />
@@ -104,7 +104,7 @@ export function VoiceSection() {
       <SettingGroup title="Listening">
         <Toggle
           label="Sounds"
-          description="Short tones when Rivertide starts and stops listening."
+          description="Short tones when Leafy starts and stops listening."
           checked={voice.sounds}
           onChange={(sounds) => setVoice({ sounds })}
         />
@@ -131,7 +131,7 @@ export function VoiceSection() {
       <SettingGroup title="Recordings and context">
         <Toggle
           label="Keep recordings"
-          description="Saves the audio of each recording on this computer. When this is off, Rivertide doesn’t keep the audio."
+          description="Saves the audio of each recording on this computer. When this is off, Leafy doesn’t keep the audio."
           checked={voice.keepRecordings}
           onChange={(keepRecordings) => setVoice({ keepRecordings })}
         />

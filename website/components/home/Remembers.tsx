@@ -7,7 +7,7 @@ const DETAILS = [
   },
   {
     term: 'Your dictionary',
-    text: 'Names, medicines and places you say often are spelled right every time. Rivertide learns them as you fix them, or you add them yourself.',
+    text: 'Names, medicines and places you say often are spelled right every time. Leafy learns them as you fix them, or you add them yourself.',
   },
   {
     term: 'Your AI, your choice',
@@ -15,7 +15,7 @@ const DETAILS = [
   },
 ] as const;
 
-/** What Rivertide keeps track of, and where it keeps it. */
+/** What Leafy keeps track of, and where it keeps it. */
 export function Remembers() {
   return (
     <section className="rt-section" data-chapter="Remembers for you" aria-labelledby="remembers-title">
@@ -24,7 +24,7 @@ export function Remembers() {
           Remembers for you.<br /> <span className="rt-beat">So you don’t have to.</span>
         </h2>
         <p className="rt-lede rt-reveal remembers__lede">
-          As you talk, Rivertide notes the people, medicines, appointments and symptoms you mention, and links them. Ask about
+          As you talk, Leafy notes the people, medicines, appointments and symptoms you mention, and links them. Ask about
           any of it later.
         </p>
 

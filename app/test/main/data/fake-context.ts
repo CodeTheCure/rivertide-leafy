@@ -25,7 +25,7 @@ import { createPaletteService } from '../../../src/main/palette';
 type Mutable = { -readonly [K in keyof AppContext]: AppContext[K] };
 
 /** One scratch root per test file; document folders inside it are only created when used. */
-const TEMP_ROOT = join(tmpdir(), `rivertide-memory-${randomUUID()}`);
+const TEMP_ROOT = join(tmpdir(), `leafy-memory-${randomUUID()}`);
 afterAll(() => rmSync(TEMP_ROOT, { recursive: true, force: true }));
 
 export function tempPath(name: string): string {

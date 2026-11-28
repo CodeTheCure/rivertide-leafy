@@ -34,7 +34,7 @@ export function createMediaControls(deps: MediaDeps): MediaControls {
   async function press(key: MediaKey): Promise<void> {
     if (deps.platform === 'darwin') {
       if (!deps.helper?.isReady()) {
-        throw new OsActionError('Media keys need Rivertide’s keyboard helper. Turn on Accessibility for Rivertide in System Settings.');
+        throw new OsActionError('Media keys need Leafy’s keyboard helper. Turn on Accessibility for Leafy in System Settings.');
       }
       await deps.helper.mediaKey(key);
       return;

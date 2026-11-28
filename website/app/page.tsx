@@ -14,7 +14,7 @@ import { pageMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = {
   ...pageMetadata({ title: SITE_TAGLINE, description: SITE_DESCRIPTION, path: '/' }),
-  title: { absolute: `Rivertide: ${SITE_TAGLINE}` },
+  title: { absolute: `Leafy: ${SITE_TAGLINE}` },
 };
 
 /** The home page reads like Code the Cure's: a film of short chapters, each with one job. */

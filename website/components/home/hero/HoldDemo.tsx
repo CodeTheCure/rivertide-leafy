@@ -19,7 +19,7 @@ const MOODS: Record<DemoPhase, LeafyMood> = {
 };
 
 const STATUS: Record<DemoPhase, string> = {
-  idle: 'Hold fn. Rivertide listens while you hold it.',
+  idle: 'Hold fn. Leafy listens while you hold it.',
   listening: 'Listening. Let go when you are done.',
   locked: 'Locked on. Press fn again to finish.',
   tapWait: 'Listening. Let go when you are done.',
@@ -79,7 +79,7 @@ function Typed({ state }: { readonly state: DemoState }) {
       </p>
     );
   }
-  return <p className="hold-demo__placeholder">Rivertide types the clean version here.</p>;
+  return <p className="hold-demo__placeholder">Leafy types the clean version here.</p>;
 }
 
 /**

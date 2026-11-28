@@ -70,7 +70,7 @@ export function QuickActions({ compact }: { readonly compact: boolean }) {
     try {
       await invoke('voice:start', { mode, source: 'dashboard' });
     } catch (err) {
-      toast.error(`Rivertide couldn’t start listening. ${errorMessage(err)}`);
+      toast.error(`Leafy couldn’t start listening. ${errorMessage(err)}`);
     } finally {
       setStarting(null);
     }

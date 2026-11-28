@@ -5,7 +5,7 @@
  * release workflow runs this right after publishing.
  *
  * Usage: node scripts/check-release-assets.mjs <releases.json> <tag> <file>...
- *   releases.json  output of `gh api repos/CodeTheCure/rivertide-electron/releases` (drafts are
+ *   releases.json  output of `gh api repos/CodeTheCure/leafy-electron/releases` (drafts are
  *                  only listed for a token with access to the repository)
  */
 import { readFileSync, statSync } from 'node:fs';

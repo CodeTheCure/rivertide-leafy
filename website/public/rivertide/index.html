@@ -1,0 +1,1479 @@
+<!DOCTYPE html><html class="scroll-smooth" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Rivertide | The Wellness OS for Oncology</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="ui.css" rel="stylesheet">
+<link href="logo.png" rel="icon" type="image/png">
+<link href="logo.png" rel="apple-touch-icon">
+<script defer src="ui.js"></script>
+<script defer src="island.js"></script>
+<!-- Animation Libraries -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error-container": "#93000a",
+                    "surface-bright": "#fcf9f8",
+                    "inverse-surface": "#313030",
+                    "alert-crimson": "#7F1C34",
+                    "surface-variant": "#e5e2e1",
+                    "healing-teal": "#034F46",
+                    "secondary": "#6a5778",
+                    "surface-container-highest": "#e5e2e1",
+                    "primary-fixed": "#afefe2",
+                    "on-primary-fixed": "#00201c",
+                    "on-tertiary-fixed": "#1b1d11",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-container": "#6f5b7d",
+                    "error": "#ba1a1a",
+                    "secondary-fixed-dim": "#d6bee5",
+                    "secondary-container": "#f0d7ff",
+                    "surface-container": "#f0eded",
+                    "on-primary-fixed-variant": "#055047",
+                    "inverse-on-surface": "#f3f0ef",
+                    "tertiary": "#2f3124",
+                    "surface-container-high": "#eae7e7",
+                    "surface": "#fcf9f8",
+                    "soft-lavender": "#F0D7FF",
+                    "tertiary-fixed": "#e3e4d0",
+                    "surface-dim": "#dcd9d9",
+                    "surface-container-low": "#f6f3f2",
+                    "secondary-fixed": "#f2daff",
+                    "warm-parchment": "#FFFFEB",
+                    "on-secondary-fixed-variant": "#524060",
+                    "outline-variant": "#bfc9c5",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "inverse-primary": "#94d2c6",
+                    "on-primary": "#ffffff",
+                    "surface-tint": "#29685f",
+                    "on-primary-container": "#81bfb3",
+                    "background": "#fcf9f8",
+                    "primary-container": "#034f46",
+                    "on-secondary-fixed": "#251432",
+                    "error-container": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#46483a",
+                    "on-tertiary-container": "#b4b5a3",
+                    "on-surface": "#1c1b1b",
+                    "outline": "#6f7976",
+                    "on-background": "#1c1b1b",
+                    "tertiary-container": "#454739",
+                    "primary-fixed-dim": "#94d2c6",
+                    "primary": "#003630",
+                    "on-surface-variant": "#3f4946",
+                    "on-error": "#ffffff",
+                    "tertiary-fixed-dim": "#c7c8b5"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "unit": "8px",
+                    "margin-desktop": "64px",
+                    "container-max": "1100px",
+                    "section-gap": "120px",
+                    "container-padding": "40px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Manrope", "sans-serif"],
+                    "body-lg": ["Manrope", "sans-serif"],
+                    "body-md": ["Manrope", "sans-serif"],
+                    "headline-md": ["Manrope", "sans-serif"],
+                    "transcript-text": ["Manrope", "sans-serif"],
+                    "headline-lg": ["Manrope", "sans-serif"],
+                    "label-caps": ["JetBrains Mono", "monospace"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "body-lg": ["20px", {"lineHeight": "30px", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "transcript-text": ["22px", {"lineHeight": "36px", "fontWeight": "400"}],
+                    "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { background-color: #fcf9f8; font-family: 'Manrope', sans-serif; color: #1c1b1b; }
+        .glass-panel { background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .agent-gradient { background: linear-gradient(135deg, #F0D7FF 0%, #afefe2 100%); }
+        .bento-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+        .hero-gradient { background: #fcf9f8; }
+        .text-glow { text-shadow: 0 0 20px rgba(148, 210, 198, 0.3); }
+        /* Seamless marquee: two identical groups, track slides one group-width */
+        @keyframes marquee {
+            to { transform: translateX(-50%); }
+        }
+        .marquee-container { overflow: hidden; position: relative; width: 100%; }
+        .marquee-content { display: flex; width: max-content; animation: marquee 26s linear infinite; }
+        .marquee-group { display: flex; align-items: center; gap: 5rem; padding-right: 5rem; }
+        .marquee-container:hover .marquee-content { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) {
+            .marquee-content { animation: none; }
+        }
+        /* Mini animated waveform (Speak card) */
+        .mini-wave { display: inline-flex; align-items: center; gap: 3px; height: 30px; }
+        .mini-wave span {
+            flex: none;
+            display: block;
+            width: 4px;
+            border-radius: 999px;
+            background: currentColor;
+            height: var(--wh, 40%);
+            animation: waveBar var(--wd, 0.5s) linear infinite alternate;
+            animation-delay: var(--wdel, 0s);
+        }
+        /* Gentle node pulse (Understand / Connected Data icons) */
+        .icon-graph circle { animation: nodePulse 3.2s ease-in-out infinite; }
+        .icon-graph circle:nth-of-type(2) { animation-delay: 0.6s; }
+        .icon-graph circle:nth-of-type(3) { animation-delay: 1.2s; }
+        @keyframes nodePulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+        /* Self-drawing check (Act icon) */
+        .icon-draw-check { stroke-dasharray: 14; stroke-dashoffset: 14; animation: checkDraw 3.2s ease-in-out infinite; }
+        @keyframes checkDraw {
+            0%, 12% { stroke-dashoffset: 14; }
+            35%, 75% { stroke-dashoffset: 0; }
+            92%, 100% { stroke-dashoffset: 14; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .mini-wave span, .icon-graph circle { animation: none; }
+            .icon-draw-check { animation: none; stroke-dashoffset: 0; }
+        }
+        /* Warm aura panel (problem section) - soft rays in Rivertide tones */
+        .aura-panel {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1 / 1.05;
+            border-radius: 1.5rem;
+            background: linear-gradient(180deg, #dfeeea 0%, #edf3f2 55%, #f3f1ee 100%);
+            border: 1px solid rgba(111, 121, 118, 0.12);
+            box-shadow: 0 30px 60px -30px rgba(0, 54, 48, 0.25);
+        }
+        .aura-panel__glow {
+            position: absolute;
+            inset: -12%;
+            background: radial-gradient(closest-side at 44% 40%,
+                rgba(255, 224, 158, 0.95) 0%,
+                rgba(255, 176, 122, 0.55) 36%,
+                rgba(240, 215, 255, 0.28) 60%,
+                transparent 78%);
+            filter: blur(28px);
+            animation: auraBreathe 9s ease-in-out infinite alternate;
+        }
+        .aura-panel__glow--2 {
+            background: radial-gradient(closest-side at 62% 58%, rgba(148, 210, 198, 0.55) 0%, transparent 68%);
+            animation-delay: -4.5s;
+        }
+        @keyframes auraBreathe {
+            from { transform: scale(1) translateY(0); opacity: 0.85; }
+            to { transform: scale(1.07) translateY(-1.5%); opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .aura-panel__glow { animation: none; }
+        }
+        /* Scroll-driven vault folder: pinned while the folder scrubs open */
+        .vault-pin-wrap { height: 260vh; }
+        .vault-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-top: 3.5rem;
+            overflow: hidden;
+        }
+        .folder-container {
+            position: relative;
+            perspective: 1200px;
+            --fp-zoom: 0; --fp-open: 0;
+            --fp-p1: 0; --fp-p2: 0; --fp-p3: 0; --fp-burst: 0;
+            --fold-base: 0.88;
+            transform: scale(calc((0.82 + var(--fp-zoom) * 0.3) * var(--fold-base)));
+        }
+        @media (max-width: 639px) { .folder-container { --fold-base: 0.55; } }
+        @media (min-width: 640px) and (max-width: 899px) { .folder-container { --fold-base: 0.72; } }
+        .folder-back { background: linear-gradient(180deg, #eef5f3 0%, #d9eae5 100%); height: 340px; width: 480px; border-radius: 20px; position: relative; z-index: 1; border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 24px 60px rgba(0,15,13,0.45), inset 0 1px 0 rgba(255,255,255,0.9); overflow: hidden; }
+        .folder-front {
+            background: linear-gradient(180deg, #f5faf8 0%, #cde8e0 100%);
+            height: 300px;
+            width: 480px;
+            border-radius: 20px;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            z-index: 50;
+            transform-origin: bottom;
+            transform: rotateX(calc(var(--fp-open) * -52deg));
+            border: 1px solid rgba(255,255,255,0.85);
+            box-shadow: 0 -5px 15px rgba(0,20,17,0.15), inset 0 1px 0 rgba(255,255,255,0.9);
+        }
+        .clinical-page {
+            background: #fff;
+            position: absolute;
+            width: 410px;
+            height: 300px;
+            left: 35px;
+            top: 20px;
+            border-radius: 12px;
+            z-index: 10;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+        .page-1 { opacity: var(--fp-p1); transform: translateY(calc(var(--fp-p1) * -128px)) rotate(calc(var(--fp-p1) * -4deg)) scale(calc(0.95 + var(--fp-p1) * 0.07)); z-index: 30; }
+        .page-2 { opacity: var(--fp-p2); transform: translateY(calc(var(--fp-p2) * -82px)) rotate(calc(var(--fp-p2) * 3deg)) scale(calc(0.95 + var(--fp-p2) * 0.06)); z-index: 25; }
+        .page-3 { opacity: var(--fp-p3); transform: translateY(calc(var(--fp-p3) * -38px)) rotate(calc(var(--fp-p3) * -1deg)) scale(calc(0.95 + var(--fp-p3) * 0.05)); z-index: 20; }
+        .burst-document {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            z-index: 40;
+            width: 210px;
+            height: 270px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            opacity: calc(var(--fp-burst) * 1.8);
+            transform: translate(-50%, calc(-50% - var(--fp-burst) * 30px))
+                       scale(calc(0.2 + var(--fp-burst) * 0.8))
+                       rotate(calc((1 - var(--fp-burst)) * 9deg));
+            transform-origin: center center;
+            pointer-events: none;
+            padding: 20px;
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .vault-pin-wrap { height: auto; }
+            .vault-sticky { position: static; height: auto; padding: 3rem 0 4rem; overflow: visible; }
+        }
+        /* Speech Logic */
+        .speech-item { transition: all 0.3s ease; }
+        .speech-item.cleaned { color: #034f46; font-weight: 600; opacity: 1; }
+        .speech-item.chaotic { opacity: 0.4; font-style: italic; }
+        /* Document Drop Animation */
+        @keyframes documentQuickDrop {
+            0% { transform: translateY(0) scale(0.95); opacity: 0; }
+            50% { transform: translateY(-60px) translateX(20px) rotate(-2deg) scale(1.05); opacity: 0.8; }
+            100% { transform: translateY(-110px) rotate(-4deg) scale(1.02); opacity: 1; }
+        }
+        .document-drop { animation: documentQuickDrop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        /* Cognitive load slider */
+        .cognitive-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 10px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #94d2c6 0%, #afefe2 35%, #F0D7FF 70%, #d6bee5 100%);
+            box-shadow: inset 0 1px 3px rgba(0, 20, 17, 0.12);
+            outline: none;
+            cursor: pointer;
+        }
+        .cognitive-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #fff;
+            border: 4px solid var(--thumb-color, #034f46);
+            box-shadow: 0 2px 8px rgba(0, 20, 17, 0.25), 0 0 0 6px var(--thumb-glow, rgba(3, 79, 70, 0.12));
+            cursor: grab;
+            transition: transform 0.15s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .cognitive-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
+        .cognitive-slider::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.05); }
+        .cognitive-slider::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #fff;
+            border: 4px solid var(--thumb-color, #034f46);
+            box-shadow: 0 2px 8px rgba(0, 20, 17, 0.25), 0 0 0 6px var(--thumb-glow, rgba(3, 79, 70, 0.12));
+            cursor: grab;
+            transition: transform 0.15s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .floating-badge {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        /* Command Mode Console Styles */
+        .console-shadow { box-shadow: 0 50px 100px -20px rgba(0,0,0,0.25), 0 30px 60px -30px rgba(0,0,0,0.3); }
+        /* Hero voice flow: raw speech in -> waveform pill -> care handled out */
+        .voice-flow {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+        .voice-flow__stage {
+            position: relative;
+            flex: none;
+            width: max(100%, 640px);
+            max-width: 1360px;
+        }
+        .voice-flow__stage svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+        }
+        /* Central waveform pill */
+        .voice-flow__pill {
+            position: absolute;
+            left: 50%;
+            top: 79.7%;
+            transform: translate(-50%, -50%);
+            width: 290px;
+            height: 62px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #ffffff 0%, #f4f1f0 100%);
+            border: 1px solid rgba(111, 121, 118, 0.16);
+            box-shadow:
+                0 18px 40px -18px rgba(0, 54, 48, 0.4),
+                0 2px 6px rgba(0, 54, 48, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            z-index: 3;
+        }
+        .voice-flow__wave {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            width: max-content;
+            height: 100%;
+            padding: 0 12px;
+            animation: waveSlide 4s linear infinite;
+        }
+        @keyframes waveSlide {
+            from { transform: translateX(-50%); }
+            to { transform: translateX(0); }
+        }
+        .voice-flow__wave span {
+            flex: none;
+            display: block;
+            width: 5px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #2c7a6b, #034F46);
+            height: var(--wh, 40%);
+            animation: waveBar var(--wd, 0.5s) linear infinite alternate;
+            animation-delay: var(--wdel, 0s);
+        }
+        @keyframes waveBar {
+            from { height: 16%; }
+            to { height: var(--wh, 55%); }
+        }
+        /* Notification toasts that rise out of the waveform pill as items get handled */
+        .voice-flow__chip {
+            position: absolute;
+            left: 50%;
+            top: 79.7%;
+            transform: translate(-50%, -50%) scale(0.6);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.4rem 0.9rem 0.4rem 0.45rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(111, 121, 118, 0.14);
+            box-shadow: 0 14px 30px -14px rgba(0, 54, 48, 0.35);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #034F46;
+            white-space: nowrap;
+            opacity: 0;
+            animation: flowChip 12s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            animation-delay: var(--fd, 0s);
+            will-change: transform, opacity, filter;
+            z-index: 2;
+        }
+        .voice-flow__chip-icon {
+            flex: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            background: rgba(3, 79, 70, 0.09);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #034F46;
+        }
+        .voice-flow__chip-icon svg {
+            width: 14px;
+            height: 14px;
+            animation: chipIconPop 12s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+            animation-delay: var(--fd, 0s);
+            transform-origin: center;
+        }
+        @keyframes flowChip {
+            0%, 2% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.6);
+                filter: blur(6px);
+            }
+            6% {
+                opacity: 1;
+                transform: translate(-50%, calc(-50% - 74px)) scale(1.03);
+                filter: blur(0);
+            }
+            9%, 33% {
+                opacity: 1;
+                transform: translate(-50%, calc(-50% - 64px)) scale(1);
+                filter: blur(0);
+            }
+            39% {
+                opacity: 0.5;
+                transform: translate(-50%, calc(-50% - 112px)) scale(0.95);
+                filter: blur(1px);
+            }
+            45%, 100% {
+                opacity: 0;
+                transform: translate(-50%, calc(-50% - 138px)) scale(0.92);
+                filter: blur(3px);
+            }
+        }
+        @keyframes chipIconPop {
+            0%, 3% { transform: scale(0) rotate(-90deg); }
+            9% { transform: scale(1.15) rotate(8deg); }
+            13%, 100% { transform: scale(1) rotate(0deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .voice-flow__wave,
+            .voice-flow__wave span,
+            .voice-flow__chip-icon svg {
+                animation: none;
+            }
+            .voice-flow__chip {
+                animation: none;
+                opacity: 1;
+                filter: none;
+                transform: translate(-50%, calc(-50% - 64px - var(--stack, 0) * 46px)) scale(1);
+            }
+        }
+    </style>
+<style>
+body { background-color: #fcf9f8; font-family: 'Manrope', sans-serif; color: #1c1b1b; }
+        .glass-panel { background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .hero-gradient { background: #fcf9f8; }
+
+        /* Capability Card Animations */
+        .cap-card {
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .cap-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .cap-icon {
+            transition: all 0.4s ease;
+        }
+
+
+        /* Pulse ring for active agents */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .pulse-ring {
+            animation: pulse-ring 2s ease-in-out infinite;
+        }
+
+        /* Walkthrough animation */
+        .walkthrough-step {
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        .walkthrough-step.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Floating badge */
+        .floating-badge {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* Connection dot animation */
+        .conn-dot {
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+    </style>
+</head>
+<body class="bg-surface selection:bg-soft-lavender">
+<!-- Top Navigation Shell: three separated floating pieces -->
+<header class="floating-header">
+<div class="floating-header__row max-w-7xl mx-auto px-container-padding w-full gap-4">
+<a href="./" class="brand-chip font-bold text-primary">
+<img alt="Rivertide Logo" class="w-9 h-9 object-contain" src="logo.png">
+<span class="text-lg tracking-tight">Rivertide</span>
+</a>
+<div class="leafy-island" data-leafy-island data-open="false">
+<button aria-controls="leafy-island-menu" aria-expanded="false" aria-label="Leafy menu" class="leafy-island__trigger" type="button">
+<img alt="" class="leafy-island__sprout" height="22" src="leafy-mark.svg" width="19">
+<span class="leafy-island__label">Leafy</span>
+<svg aria-hidden="true" class="leafy-island__chevron" fill="none" height="14" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="14"><path d="m6 9 6 6 6-6"/></svg>
+</button>
+<div class="leafy-island__card" id="leafy-island-menu">
+<ul class="leafy-island__links">
+<li><a class="leafy-island__link" href="/#how-it-works"><span>How it works</span><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" width="15"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
+<li><a class="leafy-island__link" href="/leafy/"><span>Meet Leafy</span><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" width="15"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
+<li><a class="leafy-island__link" href="/rivertide/index.html"><span>Rivertide</span><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" width="15"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
+<li><a class="leafy-island__link" href="/privacy/"><span>Privacy</span><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" width="15"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
+<li><a class="leafy-island__link" href="/download/"><span>Install guide</span><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" width="15"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
+</ul>
+<a class="leafy-island__cta" href="https://github.com/2028badivi/rivertide-leafy"><svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" width="16"><path d="M12 3v11m-4-4 4 4 4-4M5 19h14"/></svg>Download Leafy for Mac</a>
+</div>
+</div>
+<div class="header-actions">
+<a class="header-actions__about" href="https://www.codethecure.app/" target="_blank" rel="noopener noreferrer">About us</a>
+<a href="https://www.codethecure.app/" target="_blank" rel="noopener noreferrer" class="tx-btn tx-btn--primary tx-btn--sm"><span class="tx-btn__inner">Sign up for free</span></a>
+</div>
+</div>
+</header>
+<main class="pt-20">
+<!-- Removed the AI Wellness OS Title Section as requested -->
+<!-- High-Impact Hero Section -->
+<section class="relative overflow-hidden hero-gradient pb-6">
+<div class="max-w-7xl mx-auto px-container-padding w-full pt-10 transition-all duration-1000 opacity-100 translate-y-0">
+<div class="relative z-10 flex flex-col items-center text-center">
+<h1 class="font-headline-lg text-[40px] sm:text-[56px] md:text-[84px] leading-[1.05] tracking-tight mb-8 text-primary">
+                <span class="md:text-[60px]">Intelligence that</span> <br><span class="italic font-bold text-healing-teal text-glow md:text-[72px]">fights with you.</span>
+</h1>
+<p class="font-body-lg text-[22px] text-on-surface-variant max-w-xl mb-10 leading-relaxed">You fight cancer. We do the rest.</p>
+<div class="flex flex-wrap justify-center gap-5 mb-12">
+<a id="download-btn" href="https://github.com/CodeTheCure/rivertide-electron/releases/tag/v1.4.5" class="tx-btn tx-btn--primary tx-btn--lg"><span class="tx-btn__inner"><span id="os-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg></span><span id="download-label">Download for macOS</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v13m-5-5l5 5 5-5"/><path d="M5 19h14" opacity=".6"/></svg></span></a>
+<a href="#walkthrough" class="tx-btn tx-btn--secondary tx-btn--lg"><span class="tx-btn__inner"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.8v6.4l5.4-3.2z" fill="currentColor" stroke="none"/></svg>Watch how it works</span></a>
+</div>
+	<!-- fn keyboard shortcuts -->
+	<div class="flex flex-wrap justify-center gap-4" data-stagger>
+	<div class="key-chip">
+	<span class="keycap keycap--md" data-autopress>fn</span>
+	<span class="font-body-md text-on-surface-variant text-[15px]">Dictate in &lt;200 ms</span>
+	</div>
+	<div class="key-chip">
+	<span class="keycap-combo" data-autopress>
+	<span class="keycap keycap--teal keycap--md">ctrl</span>
+	<span class="keycap-plus">+</span>
+	<span class="keycap keycap--teal keycap--md">fn</span>
+	</span>
+	<span class="font-body-md text-on-surface-variant text-[15px]">Get work done with agents</span>
+	</div>
+	</div>
+</div>
+</div>
+<!-- Voice flow: messy speech in, waveform pill, care handled out -->
+<div class="voice-flow -mt-8 sm:-mt-12 lg:-mt-24" aria-hidden="true">
+<div class="voice-flow__stage">
+<div class="absolute left-[18%] top-[30%] w-[300px] h-[300px] bg-healing-teal/10 rounded-full blur-[100px]"></div>
+<div class="absolute right-[5%] top-[45%] w-[220px] h-[220px] bg-soft-lavender/30 rounded-full blur-[80px]"></div>
+<svg id="voice-flow-svg" viewBox="0 0 1200 390" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="flow-curve-in" fill="none" d="M0.3 28C10 78.8 56.1 161.2 163.2 194.5C252.8 219.5 334.8 161.7 287.1 101.6C239.4 41.5 136.6 155.2 286.3 242.9C316.5 262.8 468.8 308.7 600 311"/>
+<path id="flow-curve-out" fill="none" stroke="#034F46" stroke-width="34" stroke-linecap="round" d="M600 311C700 336 920 252 1200 280"/>
+<text font-size="15" font-family="Manrope, sans-serif" fill="#1c1b1b" opacity="0.42"><textPath id="flow-in-text" href="#flow-curve-in" dominant-baseline="middle">Umm, okay so… the doctor said my potassium was low, or maybe it was magnesium, three point something, I wrote it down somewhere… and I'm supposed to take the new pill twice a day but only with food, I think… also the scan got moved to Tuesday? or was it Thursday… my sister keeps asking how I'm doing and I never know what to tell her… oh and the tingling in my hands, someone said I should mention that… I really don't want to forget all of this again… Umm, okay so… the doctor said my potassium was low, or maybe it was magnesium, three point something, I wrote it down somewhere… and I'm supposed to take the new pill twice a day but only with food, I think… also the scan got moved to Tuesday? or was it Thursday… my sister keeps asking how I'm doing and I never know what to tell her… oh and the tingling in my hands, someone said I should mention that… I really don't want to forget all of this again… </textPath><animate id="flow-in-anim" attributeName="x" dur="62s" values="-2850;0" repeatCount="indefinite"/></text>
+<text font-size="14.5" font-family="Manrope, sans-serif" font-weight="600" fill="#ffffff"><textPath id="flow-out-text" href="#flow-curve-out" dominant-baseline="middle">Potassium came back low at 3.2 — recheck booked for Friday. New medication logged: twice daily, with food. Scan confirmed for Tuesday, 9:00 AM. Family update drafted and ready to send. Tingling in hands noted for Dr. Shen, flagged for Thursday's visit. Potassium came back low at 3.2 — recheck booked for Friday. New medication logged: twice daily, with food. Scan confirmed for Tuesday, 9:00 AM. Family update drafted and ready to send. Tingling in hands noted for Dr. Shen, flagged for Thursday's visit. </textPath><animate id="flow-out-anim" attributeName="x" dur="40s" values="-1850;0" repeatCount="indefinite"/></text>
+</svg>
+<div class="voice-flow__pill"><div class="voice-flow__wave" id="voice-flow-wave"></div></div>
+<div class="voice-flow__chip" style="--fd:0s; --stack:2"><span class="voice-flow__chip-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4c.6 4.4 2.3 6.1 6.7 6.7-4.4.6-6.1 2.3-6.7 6.7-.6-4.4-2.3-6.1-6.7-6.7 4.4-.6 6.1-2.3 6.7-6.7z"/><path d="M18.8 14.8c.3 2.1 1.1 2.9 3.2 3.2-2.1.3-2.9 1.1-3.2 3.2-.3-2.1-1.1-2.9-3.2-3.2 2.1-.3 2.9-1.1 3.2-3.2z" opacity=".5"/></svg></span>Cross-referenced with your visit notes</div>
+<div class="voice-flow__chip" style="--fd:4s; --stack:1"><span class="voice-flow__chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9.2 15.4l2 2 3.6-3.8"/></svg></span>Recheck booked — Friday 9:00 AM</div>
+<div class="voice-flow__chip" style="--fd:8s; --stack:0"><span class="voice-flow__chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5H7A2.5 2.5 0 0 0 4.5 7v12A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V7A2.5 2.5 0 0 0 17 4.5h-2"/><rect x="9" y="2.8" width="6" height="3.4" rx="1.2"/><path d="M9.2 13.6l2 2 3.6-3.8"/></svg></span>Logged for Dr. Shen</div>
+</div>
+</div>
+</section>
+<!-- Removed "Intelligent Automation" section as requested -->
+<!-- How it works (simplified) -->
+<section class="py-20 px-container-padding bg-surface-container-low relative overflow-hidden">
+<div class="max-w-5xl mx-auto">
+<div class="text-center mb-14">
+<h2 class="font-headline-lg text-headline-lg mb-4">Speak. <span class="italic font-light text-healing-teal">It handles the rest.</span></h2>
+</div>
+<div class="grid md:grid-cols-3 gap-6" data-stagger>
+<div class="text-center">
+<div class="w-16 h-16 rounded-full bg-soft-lavender/60 flex items-center justify-center mx-auto mb-5 text-secondary">
+<span class="mini-wave" aria-hidden="true">
+<span style="--wh:45%; --wd:.38s; --wdel:-.1s"></span>
+<span style="--wh:80%; --wd:.5s; --wdel:-.25s"></span>
+<span style="--wh:55%; --wd:.44s; --wdel:-.4s"></span>
+<span style="--wh:95%; --wd:.56s; --wdel:-.05s"></span>
+<span style="--wh:65%; --wd:.4s; --wdel:-.3s"></span>
+<span style="--wh:85%; --wd:.52s; --wdel:-.15s"></span>
+<span style="--wh:50%; --wd:.46s; --wdel:-.35s"></span>
+</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-2">1. Speak</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Just talk naturally - messy speech, pauses, whatever comes out.</p>
+</div>
+<div class="text-center">
+<div class="w-16 h-16 rounded-full bg-healing-teal/10 flex items-center justify-center mx-auto mb-5 text-healing-teal">
+<svg class="icon-graph" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+<path d="M8.2 9.4 12 6.6m0 0 4 2.4M12 6.6v0M8.5 15.2l2.6 1.9m2 0 2.7-2" opacity=".6"/>
+<circle cx="12" cy="5.4" r="2.1" fill="currentColor" stroke="none"/>
+<circle cx="6.4" cy="11" r="2.1" fill="currentColor" stroke="none"/>
+<circle cx="17.6" cy="11" r="2.1" fill="currentColor" stroke="none"/>
+<circle cx="12" cy="18" r="2.1" fill="currentColor" stroke="none" opacity=".7"/>
+<path d="M7.2 12.8 10.8 16.6M16.8 12.8 13.2 16.6M8.3 9.9 10.3 6.9M15.7 9.9 13.7 6.9M8.5 11 15.5 11" opacity=".45"/>
+</svg>
+</div>
+<h3 class="font-headline-md text-headline-md mb-2">2. Understand</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Your agent interprets context - meds, symptoms, appointments, everything.</p>
+</div>
+<div class="text-center">
+<div class="w-16 h-16 rounded-full bg-alert-crimson/10 flex items-center justify-center mx-auto mb-5 text-alert-crimson">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3.2" y="4" width="6.2" height="6.2" rx="1.8"/>
+<path d="M13 6.2h7.5M13 17.8h7.5"/>
+<rect x="3.2" y="14" width="6.2" height="6.2" rx="1.8" opacity=".55"/>
+<path class="icon-draw-check" d="M5 7l1.4 1.4L9 5.8"/>
+</svg>
+</div>
+<h3 class="font-headline-md text-headline-md mb-2">3. Act</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Logs symptoms, updates your care team, or drafts responses - done.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Problem Section: Chemo Brain -->
+<section class="py-section-gap px-container-padding bg-surface-container-low">
+<div class="max-w-7xl mx-auto transition-all duration-1000 opacity-100 translate-y-0">
+<div class="grid md:grid-cols-2 gap-20 items-center">
+<div>
+<h2 class="font-headline-lg text-headline-lg mb-6">Fighting cancer is hard. <span class="italic font-bold text-healing-teal text-glow">Managing it shouldn't be.</span></h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-10 leading-relaxed"><b>75% of cancer patients experience cognitive impairment</b> during treatment. Why? It's due to the overwhelming friction of learning complex medical jargon, rigid medication schedules, and doctor appointments while you're exhausted.
+                </p>
+<div class="space-y-7">
+<div class="flex items-start gap-5">
+<div class="w-12 h-12 rounded-xl bg-error-container/60 border border-alert-crimson/10 flex items-center justify-center shrink-0 text-on-error-container">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+<path d="M6.5 13.5a4.2 4.2 0 0 1 .6-8.35 5 5 0 0 1 9.55 1.4 3.6 3.6 0 0 1 .85 6.95"/>
+<path d="M5 17h9" opacity=".7"/>
+<path d="M8 20h9" opacity=".45"/>
+<path d="M16.5 17h2.5" opacity=".3"/>
+</svg>
+</div>
+<div>
+<h4 class="font-headline-md text-headline-md mb-1.5">Foggy Memory</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">Struggling to remember side effects during the high-pressure 15-minute window with your oncologist.</p>
+</div>
+</div>
+<div class="flex items-start gap-5">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/60 border border-secondary/10 flex items-center justify-center shrink-0 text-secondary">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+<path d="M4.5 16.5a8 8 0 1 1 15 0"/>
+<path d="M12 16.5 8.4 11.6" stroke-width="2"/>
+<circle cx="12" cy="16.5" r="1.5" fill="currentColor" stroke="none"/>
+<path d="M5.6 12.4h.01M8.4 8.9h.01M12 7.6h.01M15.6 8.9h.01M18.4 12.4h.01" stroke-width="2.2" opacity=".5"/>
+</svg>
+</div>
+<div>
+<h4 class="font-headline-md text-headline-md mb-1.5">Cognitive Fatigue</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">Spending hours frantically trying to understand your medical reports or diagnosis when you really should be resting.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="relative">
+<div class="flex items-center justify-center h-full min-h-[400px]">
+<div class="text-center">
+<div class="w-28 h-28 mx-auto mb-6 rounded-2xl bg-white/90 shadow-lg border border-outline/5 flex items-center justify-center">
+<img alt="Rivertide Logo" class="w-20 h-20 object-contain" src="logo.png">
+</div>
+<h3 class="font-headline-md text-headline-md text-primary">Rivertide</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">Your Wellness OS</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Workflow Walkthrough -->
+<section class="py-section-gap px-container-padding overflow-hidden" id="walkthrough">
+<div class="max-w-7xl mx-auto transition-all duration-1000 opacity-100 translate-y-0">
+<div class="text-center mb-20">
+<h2 class="font-headline-lg text-headline-lg mb-4"><i>Beat chemobrain</i> with <span style="font-weight: normal;" class="">Rivertide</span></h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">A secure, <b>agentic voice-as-an-OS </b>tool to streamline <b>productivity</b> and save hours of your time</p>
+</div>
+<div class="space-y-32">
+<!-- Step 1: Dictation -->
+<div class="grid md:grid-cols-2 gap-16 items-center">
+<div class="order-2 md:order-1 rounded-3xl overflow-hidden shadow-2xl border border-outline/10">
+<img alt="Product Interface" class="w-full h-full object-cover" src="hero.png">
+</div>
+<div class="order-1 md:order-2">
+<kbd class="keycap keycap--lg mb-6">fn</kbd>
+<h3 class="font-headline-lg text-headline-md mb-4">Agentic Dictation</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-6">Don't worry about finding the right words. <b>Just speak.</b> Rivertide smartly transforms messy speech into clean, simple text and pastes it into the text field. Write that email, appeal, or family update at <u>4x speed</u>.</p>
+</div>
+</div>
+<!-- NEW Step 2: Command Mode (Requested Addition) -->
+<div class="grid md:grid-cols-2 gap-16 items-center">
+<div class="order-1">
+<span class="keycap-combo mb-6"><kbd class="keycap keycap--teal keycap--lg">ctrl</kbd><span class="keycap-plus">+</span><kbd class="keycap keycap--teal keycap--lg">fn</kbd></span>
+<h3 class="font-headline-lg text-headline-md mb-4">Command Mode</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-6"><b>Your personal agent</b> with integrations. Use it to finish <b>complex tasks with a single voice command</b>. Recall that side effect, schedule calls on your calendar, or pull up your last PET scan results instantly and securely!</p>
+</div>
+<div class="order-2 relative glow-card rounded-3xl">
+<div class="bg-[#18151B] rounded-3xl p-8 console-shadow border border-white/5 relative overflow-hidden min-h-[400px]">
+<!-- UI Elements -->
+<div class="flex items-center justify-between mb-8">
+<div class="flex gap-2">
+<div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+<div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+<div class="w-3 h-3 rounded-full bg-green-500/50"></div>
+</div>
+</div>
+<div class="space-y-6">
+<!-- Card 1 -->
+<div class="bg-white/5 border border-white/10 p-5 rounded-2xl backdrop-blur-xl flex items-start gap-4 transform translate-x-4">
+<div class="w-10 h-10 rounded-full bg-alert-crimson/20 flex items-center justify-center text-alert-crimson shrink-0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 4.6 3.5 16.4a2 2 0 0 0 1.8 3.1h13.4a2 2 0 0 0 1.8-3.1L13.8 4.6a2 2 0 0 0-3.6 0z"/><path d="M12 9.5v4"/><circle cx="12" cy="16.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+</div>
+<div>
+<h4 class="text-white font-bold text-sm mb-1">Your last dose for Herceptin was <u>4.0 mg</u>, taken yesterday</h4>
+<p class="text-white/60 text-xs leading-relaxed">I noticed (on your calendar) your call with Dr. Shen on the new dosage.</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-white/5 border border-white/10 p-5 rounded-2xl backdrop-blur-xl flex items-start gap-4 transform -translate-x-2">
+<div class="w-10 h-10 rounded-full bg-healing-teal/20 flex items-center justify-center text-healing-teal shrink-0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9.2 15.4l2 2 3.6-3.8"/></svg>
+</div>
+<div>
+<h4 class="text-white font-bold text-sm mb-1">Follow-up call confirmed for Thursday 2:30 PM</h4>
+<p class="text-white/60 text-xs leading-relaxed">"Herceptin dosage" clarification added to question list for your call.&nbsp;</p>
+</div>
+</div>
+<!-- Command Line -->
+<div class="mt-12 flex items-center gap-3 border-t border-white/5 pt-8">
+<span class="text-healing-teal font-label-caps text-sm">/</span>
+<span class="text-white/80 font-body-md animate-pulse">What was my last dosage of Herceptin again?</span>
+</div>
+</div>
+<!-- Accent Gradients -->
+<div class="absolute top-0 right-0 w-64 h-64 bg-healing-teal/10 blur-[80px] rounded-full"></div>
+<div class="absolute bottom-0 left-0 w-64 h-64 bg-secondary/10 blur-[80px] rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Agentic Memory Section: Interactive Folder -->
+<section class="bg-primary relative" id="vault-section">
+<div class="vault-pin-wrap px-container-padding">
+<div class="vault-sticky max-w-7xl mx-auto text-center">
+<h2 class="font-headline-lg text-headline-lg text-on-primary mb-5">A Personal Assistant That <span style="font-weight: normal;" class=""><i>Remembers For You</i></span>.</h2>
+<p class="font-body-lg text-body-lg text-on-primary/80 max-w-3xl mx-auto mb-24">
+            Rivertide builds a secure, encrypted knowledge graph of your journey. Every self-note and detail is mapped, making your experience personalized with full control.</p>
+<!-- Scroll-driven folder: opens as the section stays pinned -->
+<div class="folder-container mt-16" id="memory-folder">
+<div class="folder-back">
+<div class="absolute top-6 left-6 flex gap-2">
+<div class="w-3 h-3 rounded-full bg-red-400/50"></div>
+<div class="w-3 h-3 rounded-full bg-yellow-400/50"></div>
+<div class="w-3 h-3 rounded-full bg-green-400/50"></div>
+</div>
+<div class="absolute bottom-8 left-8 text-left">
+<p class="text-healing-teal/60 font-label-caps text-[11px] mb-1 tracking-widest">ENCRYPTED STORAGE</p>
+<p class="text-primary font-headline-md text-lg">PATIENT_SECURE_VAULT_V1</p>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-healing-teal/10 to-transparent pointer-events-none"></div>
+</div>
+<!-- Documents in Folder -->
+<div class="clinical-page page-3 p-8 text-left border border-outline/10">
+<div class="flex items-center gap-3 mb-6">
+<div class="bg-healing-teal/10 p-2 rounded-lg text-healing-teal">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7A2 2 0 0 0 5 5.5v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5V8.5H19"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg>
+</div>
+<span class="font-bold text-primary text-md">Pathology Report</span>
+</div>
+<div class="space-y-4">
+<div class="h-2 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-2 w-3/4 bg-surface-container-high rounded-full"></div>
+<div class="h-2 w-5/6 bg-surface-container-high rounded-full"></div>
+</div>
+</div>
+<div class="clinical-page page-2 p-8 text-left border border-outline/10">
+<div class="flex items-center gap-3 mb-6">
+<div class="bg-healing-teal/10 p-2 rounded-lg text-healing-teal">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5H7A2.5 2.5 0 0 0 4.5 7v12A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V7A2.5 2.5 0 0 0 17 4.5h-2"/><rect x="9" y="2.8" width="6" height="3.4" rx="1.2"/><path d="M8.5 12h7M8.5 15.5h4.5"/></svg>
+</div>
+<span class="font-bold text-primary text-md">Insurance Claim #8821</span>
+</div>
+<div class="space-y-4">
+<div class="h-2 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-2 w-1/2 bg-surface-container-high rounded-full"></div>
+</div>
+</div>
+<div class="clinical-page page-1 p-8 text-left border border-outline/10">
+<div class="flex items-center gap-3 mb-6">
+<div class="bg-primary/10 p-2 rounded-lg text-healing-teal">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M12 11v4M10 13h4"/></svg>
+</div>
+<span class="font-bold text-primary text-md">Clinical Notes</span>
+</div>
+<div class="space-y-4">
+<div class="h-2 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-2 w-2/3 bg-surface-container-high rounded-full"></div>
+</div>
+<div class="mt-8 p-4 bg-healing-teal/5 border border-healing-teal/10 rounded-xl">
+<p class="text-[12px] text-healing-teal italic leading-relaxed">"Patient reports improved tolerance. Optimized rest cycle recommended."</p>
+</div>
+</div>
+<!-- Burst document that pops out from the folder -->
+<div class="burst-document">
+<div class="flex items-center gap-2 mb-4">
+<div class="bg-healing-teal/10 p-1.5 rounded-lg text-healing-teal">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7A2 2 0 0 0 5 5.5v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5V8.5H19"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg>
+</div>
+<span class="text-sm font-bold text-primary">Quick Note</span>
+</div>
+<div class="space-y-2.5">
+<div class="h-1.5 w-full bg-surface-container-high rounded-full"></div>
+<div class="h-1.5 w-4/5 bg-surface-container-high rounded-full"></div>
+<div class="h-1.5 w-3/4 bg-surface-container-high rounded-full"></div>
+<div class="h-1.5 w-5/6 bg-surface-container-high rounded-full"></div>
+<div class="h-1.5 w-2/3 bg-surface-container-high rounded-full"></div>
+</div>
+<div class="mt-5 pt-4 border-t border-surface-container-high/50 flex items-center gap-2">
+<div class="w-5 h-5 rounded-full bg-healing-teal/20 flex items-center justify-center text-healing-teal">
+<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+</div>
+<span class="text-[9px] text-healing-teal font-bold tracking-[0.15em]">AUTO-SAVED TO VAULT</span>
+</div>
+</div>
+<div class="folder-front flex items-center justify-center">
+<div class="text-center">
+<div class="w-16 h-16 rounded-full bg-white/70 flex items-center justify-center mb-4 mx-auto backdrop-blur-sm border border-healing-teal/15 shadow-sm text-healing-teal">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>
+</div>
+<p class="text-healing-teal font-label-caps text-xs tracking-[0.2em]">Your Files</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="relative z-10 max-w-7xl mx-auto px-container-padding pb-24">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-8 w-full" data-stagger>
+<div class="bg-primary-container/40 p-6 rounded-2xl border border-on-primary/10 backdrop-blur-md text-primary-fixed">
+<svg class="icon-graph mb-4" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5.4" r="2.1" fill="currentColor" stroke="none"/><circle cx="6.4" cy="11" r="2.1" fill="currentColor" stroke="none"/><circle cx="17.6" cy="11" r="2.1" fill="currentColor" stroke="none"/><circle cx="12" cy="18" r="2.1" fill="currentColor" stroke="none" opacity=".7"/><path d="M7.2 12.8 10.8 16.6M16.8 12.8 13.2 16.6M8.3 9.9 10.3 6.9M15.7 9.9 13.7 6.9M8.5 11 15.5 11" opacity=".45"/></svg>
+<h4 class="text-on-primary font-headline-md text-body-md mb-2">Connected Data</h4>
+</div>
+<div class="bg-primary-container/40 p-6 rounded-2xl border border-on-primary/10 backdrop-blur-md text-primary-fixed">
+<svg class="mb-4" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.2c0 4.6-3 7.7-7 9.2-4-1.5-7-4.6-7-9.2V6.1z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg>
+<h4 class="text-on-primary font-headline-md text-body-md mb-2">HIPAA Secure</h4>
+</div>
+<div class="bg-primary-container/40 p-6 rounded-2xl border border-on-primary/10 backdrop-blur-md text-primary-fixed">
+<svg class="mb-4" width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4c.6 4.4 2.3 6.1 6.7 6.7-4.4.6-6.1 2.3-6.7 6.7-.6-4.4-2.3-6.1-6.7-6.7 4.4-.6 6.1-2.3 6.7-6.7z"/><path d="M18.8 14.8c.3 2.1 1.1 2.9 3.2 3.2-2.1.3-2.9 1.1-3.2 3.2-.3-2.1-1.1-2.9-3.2-3.2 2.1-.3 2.9-1.1 3.2-3.2z" opacity=".5"/></svg>
+<h4 class="text-on-primary font-headline-md text-body-md mb-2">Context Aware Agents</h4>
+</div>
+<div class="bg-primary-container/40 p-6 rounded-2xl border border-on-primary/10 backdrop-blur-md text-primary-fixed">
+<svg class="mb-4" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M17.5 8H20"/><circle cx="15" cy="8" r="2.2"/><path d="M4 16h2.5M11 16H20"/><circle cx="8.5" cy="16" r="2.2"/></svg>
+<h4 class="text-on-primary font-headline-md text-body-md mb-2">You have full control</h4>
+</div>
+</div>
+</div>
+</section>
+<!-- Cognitive Health Monitor -->
+<section class="py-section-gap px-container-padding">
+<div class="max-w-7xl mx-auto transition-all duration-1000 opacity-100 translate-y-0">
+<div class="bento-grid">
+<div class="col-span-12 md:col-span-8 bg-surface-container-high rounded-3xl p-10 flex flex-col justify-between">
+<div>
+<h3 class="font-headline-lg text-headline-lg mb-4">Track Mental Health, <span style="font-weight: normal;" class="">pain-free</span></h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-8 max-w-xl">
+                        Rivertide uses <b>sub-audible voice analytics</b> to track linguistic markers of cognitive fatigue. We <b>alert you before the "fog"</b> settles in so you know what to expect.</p>
+</div>
+<div class="h-48 w-full bg-white/50 rounded-2xl p-6 relative overflow-hidden">
+<div class="flex items-end gap-1 h-full opacity-30">
+<div class="flex-1 bg-healing-teal rounded-t" style="height: 40%"></div>
+<div class="flex-1 bg-healing-teal rounded-t" style="height: 60%"></div>
+<div class="flex-1 bg-healing-teal rounded-t" style="height: 30%"></div>
+<div class="flex-1 bg-healing-teal rounded-t" style="height: 80%"></div>
+<div class="flex-1 bg-alert-crimson rounded-t" style="height: 95%"></div>
+<div class="flex-1 bg-alert-crimson rounded-t" style="height: 90%"></div>
+</div>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="glass-panel px-6 py-4 rounded-full border border-alert-crimson flex items-center gap-3 shadow-xl text-alert-crimson">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 4.6 3.5 16.4a2 2 0 0 0 1.8 3.1h13.4a2 2 0 0 0 1.8-3.1L13.8 4.6a2 2 0 0 0-3.6 0z"/><path d="M12 9.5v4"/><circle cx="12" cy="16.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+<span class="font-headline-md text-body-md text-alert-crimson font-bold">HIGH cognitive load</span>
+</div>
+</div>
+</div>
+</div>
+<div class="col-span-12 md:col-span-4 bg-soft-lavender rounded-3xl p-10 flex flex-col items-center text-center justify-center border border-secondary/10 glow-card">
+<div class="w-24 h-24 rounded-full bg-white mb-6 flex items-center justify-center shadow-lg text-healing-teal">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z" fill="currentColor" fill-opacity=".12"/><path d="M15 4.5h4l-4 4h4" opacity=".55" stroke-width="1.4"/></svg>
+</div>
+<h4 class="font-headline-md text-headline-md mb-4 text-healing-teal">Advised: Take a 20m Nap</h4>
+<p class="font-body-md text-body-md text-on-secondary-fixed-variant">
+                    Rivertide is built with automatic mental health tracking just for you. Measure your cognitive response to treatment and discuss it with your doctor. <b>100% private</b>.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Adaptive Agents Section -->
+<section class="py-section-gap px-container-padding bg-surface-container-low" id="support">
+<div class="max-w-4xl mx-auto transition-all duration-1000 opacity-100 translate-y-0">
+<div class="text-center mb-12">
+<h2 class="font-headline-lg text-headline-lg mb-4">Adaptive Agents</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-8">A chat interface with adaptive UI based on your cognitive fatigue levels.</p>
+<!-- Cognitive Load Slider -->
+<div class="max-w-md mx-auto flex flex-col gap-3 mb-12">
+<div class="flex justify-between font-body-md text-[13px] italic text-on-surface-variant/50">
+<span>focused</span>
+<span>foggy</span>
+</div>
+<input class="cognitive-slider" id="cognitive-slider" max="100" min="0" step="1" type="range" value="20">
+<p class="font-body-md text-[14px] text-healing-teal mt-1 text-center transition-colors duration-300" id="cognitive-hint">The dashboard adapts to how you think.</p>
+</div>
+</div>
+<div class="glass-panel rounded-3xl border border-outline/10 shadow-2xl overflow-hidden h-[600px] flex flex-col">
+<!-- Chat Header -->
+<div class="p-6 border-b border-outline/10 flex items-center justify-between bg-white/50">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full agent-gradient flex items-center justify-center overflow-hidden border border-white/20">
+<img alt="Logo" class="w-8 h-8 object-contain" src="logo.png">
+</div>
+<div>
+<p class="font-headline-md text-body-md font-bold">Rivertide Agent</p>
+<p class="text-[10px] text-on-surface-variant font-label-caps tracking-widest opacity-60">just a demo...</p>
+</div>
+</div>
+</div>
+<!-- Chat Messages -->
+<div class="flex-1 p-8 space-y-6 overflow-y-auto bg-surface/30" id="chat-messages">
+<div class="flex justify-end">
+<div class="bg-healing-teal text-white px-6 py-4 rounded-2xl rounded-tr-none max-w-[80%]">
+<p class="font-body-md" id="user-msg">"I'm feeling overwhelmed with all these diagnosis papers. What do I actually need to do today?"</p>
+</div>
+</div>
+<div class="flex justify-start">
+<div class="bg-white border border-outline-variant px-6 py-4 rounded-2xl rounded-tl-none max-w-[80%] shadow-sm">
+<p class="font-body-md text-on-surface mb-3" id="agent-msg-intro">I've scanned the 14 pages. There is only one high-priority task for you:</p>
+<div class="bg-soft-lavender/40 p-4 rounded-xl border border-soft-lavender flex items-center gap-4" id="task-card">
+<span class="text-secondary shrink-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.8 3.8a2 2 0 0 1 2.8 2.8L9 17.2l-3.8 1 1-3.8z"/><path d="M4 21c2.5-1.6 4.5.9 7 0s4-1.2 6 0" opacity=".55"/></svg></span>
+<p class="font-body-md font-bold text-on-surface">Sign the Prior Authorization on page 3.</p>
+</div>
+<div class="hidden mt-3 pt-3 border-t border-outline/5" id="complex-details">
+<p class="text-[13px] text-on-surface-variant mb-2">The authorization refers to the HCPCS code J9312 for your next infusion cycle. I've cross-referenced this with your provider network, and it is fully covered.</p>
+<div class="flex gap-2">
+<button class="text-[11px] font-bold text-healing-teal underline">View full analysis</button>
+<button class="text-[11px] font-bold text-healing-teal underline">Download PDF</button>
+</div>
+</div>
+<p class="font-body-md text-on-surface mt-3" id="agent-msg-outro">I've handled the rest of the scanning and added a breakdown to your Google Docs. Ready to rest?</p>
+</div>
+</div>
+</div>
+<!-- Chat Input -->
+<div class="p-6 bg-white/50 border-t border-outline/10">
+<div class="relative">
+<input class="w-full bg-surface p-4 pr-16 rounded-2xl border-2 border-outline-variant focus:border-healing-teal focus:ring-0 font-body-md transition-all" placeholder="Type or use 'fn' to speak..." type="text">
+<div class="absolute right-3 top-1/2 -translate-y-1/2">
+<button class="tx-btn tx-btn--accent tx-btn--icon" aria-label="Speak"><span class="tx-btn__inner"><span class="mini-wave" aria-hidden="true" style="height:18px">
+<span style="--wh:50%; --wd:.42s; --wdel:-.1s; width:3px"></span>
+<span style="--wh:90%; --wd:.5s; --wdel:-.3s; width:3px"></span>
+<span style="--wh:60%; --wd:.46s; --wdel:-.2s; width:3px"></span>
+<span style="--wh:80%; --wd:.54s; --wdel:-.05s; width:3px"></span>
+</span></span></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Perspective Marquee Section -->
+<section class="py-20 bg-surface border-t border-outline/5 overflow-hidden">
+<div class="max-w-7xl mx-auto px-container-padding transition-all duration-1000 opacity-100 translate-y-0">
+<h2 class="text-center font-headline-md text-headline-md mb-12 text-on-surface">Integrates with <span class="italic text-healing-teal">your care network</span></h2>
+<div class="flex justify-center">
+<div class="w-full max-w-5xl">
+<div class="marquee-container relative">
+<div class="marquee-content">
+<div class="marquee-group grayscale opacity-60">
+<span class="font-headline-md text-3xl font-bold tracking-tight">HealthConnect</span>
+<span class="font-headline-md text-3xl font-bold tracking-tight">Epic</span>
+<span class="font-headline-md text-3xl font-bold tracking-tight">MyChart</span>
+<span class="font-headline-md text-3xl font-bold tracking-tight">Oscar</span>
+<span class="font-headline-md text-3xl font-bold tracking-tight">Humana</span>
+</div>
+<div class="marquee-group grayscale opacity-60" aria-hidden="true">
+<span class="font-headline-md text-3xl font-bold tracking-tight">HealthConnect</span>
+<span class="font-headline-md text-3xl font-bold tracking-tight">Epic</span>
+<span class="font-headline-md text-3xl font-bold tracking-tight">MyChart</span>
+<span class="font-headline-md text-3xl font-bold tracking-tight">Oscar</span>
+<span class="font-headline-md text-3xl font-bold tracking-tight">Humana</span>
+</div>
+</div>
+<div class="absolute inset-y-0 left-0 w-40 bg-gradient-to-r from-surface to-transparent z-10"></div>
+<div class="absolute inset-y-0 right-0 w-40 bg-gradient-to-l from-surface to-transparent z-10"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Final CTA -->
+<section class="py-section-gap px-container-padding text-center">
+<div class="max-w-3xl mx-auto transition-all duration-1000 opacity-100 translate-y-0">
+<h2 class="font-headline-lg text-headline-lg mb-6">Stop managing. Start healing.</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-10">
+            Join 1,200+ patients who save an average of 14 hours a week on medical administration.
+        </p>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+<a href="https://www.codethecure.app/" target="_blank" rel="noopener noreferrer" class="tx-btn tx-btn--primary tx-btn--lg"><span class="tx-btn__inner">Start Your 14-Day Calm</span></a>
+<a id="download-btn-footer" href="https://github.com/CodeTheCure/rivertide-electron/releases/tag/v1.4.5" class="tx-btn tx-btn--accent tx-btn--lg"><span class="tx-btn__inner"><span id="os-icon-footer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg></span><span id="download-label-footer">Download for macOS</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v13m-5-5l5 5 5-5"/><path d="M5 19h14" opacity=".6"/></svg></span></a>
+<a href="#walkthrough" class="tx-btn tx-btn--secondary tx-btn--lg"><span class="tx-btn__inner">View Demo</span></a>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer Shell -->
+<div id="agents">
+
+<!-- Hero Section -->
+<section class="relative min-h-[70vh] flex items-center pb-20 overflow-hidden hero-gradient">
+<div class="max-w-7xl mx-auto px-container-padding w-full">
+<div class="grid lg:grid-cols-2 gap-16 items-center pt-8 lg:pt-16">
+<div class="relative z-10">
+<div class="inline-flex items-center gap-2 px-4 py-2 bg-soft-lavender/50 rounded-full border border-secondary/10 mb-8">
+<span class="font-label-caps text-[10px] text-healing-teal tracking-[0.1em]">In BETA</span>
+</div>
+<h1 class="font-headline-lg text-[40px] sm:text-[56px] md:text-[80px] leading-[1.05] tracking-tight mb-6 text-primary">
+                Agents that <br><span class="italic font-light text-healing-teal">fight with you.</span>
+</h1>
+<p class="font-body-lg text-[20px] text-on-surface-variant max-w-xl mb-8 leading-relaxed">Rivertide Agents are purpose-built AI assistants that understand your full oncology journey - medications, symptoms, appointments, and paperwork - so you don't have to carry it alone.</p>
+<div class="flex flex-wrap gap-4">
+<a href="https://www.codethecure.app/" class="tx-btn tx-btn--primary tx-btn--md"><span class="tx-btn__inner">Get early access</span></a>
+<a href="./#walkthrough" class="tx-btn tx-btn--secondary tx-btn--md"><span class="tx-btn__inner"><span class="material-symbols-outlined">play_arrow</span>See how it works</span></a>
+</div>
+</div>
+<div class="relative flex items-center justify-center">
+<div class="absolute w-[400px] h-[400px] bg-healing-teal/5 rounded-full blur-[100px]"></div>
+<div class="relative bg-[#18151B] rounded-3xl p-6 border border-white/5 shadow-2xl w-full max-w-md">
+<div class="flex items-center gap-2 mb-6">
+<div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+<div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+<div class="w-3 h-3 rounded-full bg-green-500/50"></div>
+<span class="ml-2 text-[10px] text-white/30 font-['JetBrains_Mono',monospace] tracking-widest">AGENT_RUNTIME</span>
+</div>
+<div class="space-y-4">
+<div class="bg-white/5 border border-white/10 p-4 rounded-xl flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-healing-teal/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-healing-teal text-lg">medication</span>
+</div>
+<div>
+<p class="text-white text-sm font-semibold">Herceptin dosage confirmed</p>
+<p class="text-white/50 text-xs mt-0.5">Your last dose was 4.0 mg yesterday. Next: Thursday.</p>
+</div>
+</div>
+<div class="bg-white/5 border border-white/10 p-4 rounded-xl flex items-start gap-3 floating-badge">
+<div class="w-9 h-9 rounded-lg bg-alert-crimson/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-alert-crimson text-lg">symptoms</span>
+</div>
+<div>
+<p class="text-white text-sm font-semibold">Nausea reported - logged</p>
+<p class="text-white/50 text-xs mt-0.5">Pattern detected: peaks 6-8h post-infusion.</p>
+</div>
+</div>
+<div class="bg-white/5 border border-white/10 p-4 rounded-xl flex items-start gap-3 opacity-0" id="typing-agent">
+<div class="w-9 h-9 rounded-lg bg-secondary/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary text-lg">auto_awesome</span>
+</div>
+<div>
+<p class="text-white text-sm"><span class="text-white/40 text-xs">Checking portal for new results...</span><span class="correction-cursor"></span></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Capabilities Grid -->
+<section class="py-section-gap px-container-padding bg-surface-container-low">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16">
+<h2 class="font-headline-lg text-headline-lg mb-4">What your <span class="italic font-light text-healing-teal">Agent</span> can do</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">Each capability is purpose-built for your oncology journey - private, adaptive, and always learning your context.</p>
+</div>
+
+<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="cap-grid">
+<!-- Gmail -->
+<div class="cap-card bg-white rounded-3xl p-8 border border-outline/5 shadow-sm" style="transition-delay: 0s;">
+<div class="w-14 h-14 rounded-2xl bg-healing-teal/10 flex items-center justify-center mb-6 cap-icon">
+<img src="https://www.gstatic.com/images/branding/product/2x/gmail_2020q4_48dp.png" alt="Gmail" class="w-7 h-7 object-contain" style="filter: brightness(0) saturate(100%) invert(25%) sepia(70%) saturate(500%) hue-rotate(150deg);">
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">Gmail Integration</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Read, draft, and organize emails - with your explicit permission. Never miss a provider message again.</p>
+</div>
+
+<!-- Full Journey Understanding -->
+<div class="cap-card bg-white rounded-3xl p-8 border border-outline/5 shadow-sm" style="transition-delay: 0.1s;">
+<div class="w-14 h-14 rounded-2xl bg-soft-lavender/60 flex items-center justify-center mb-6 cap-icon">
+<span class="material-symbols-outlined text-secondary text-3xl">route</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">Full Journey Map</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Your agent builds a live timeline of your diagnosis, treatments, scans, and appointments - so you always know where you are.</p>
+</div>
+
+<!-- Medications -->
+<div class="cap-card bg-white rounded-3xl p-8 border border-outline/5 shadow-sm" style="transition-delay: 0.15s;">
+<div class="w-14 h-14 rounded-2xl bg-alert-crimson/10 flex items-center justify-center mb-6 cap-icon">
+<span class="material-symbols-outlined text-alert-crimson text-3xl">medication</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">Medication Tracking</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Know every dose, schedule, and interaction. Your agent tracks your full regimen and alerts you to changes.</p>
+</div>
+
+<!-- Symptoms -->
+<div class="cap-card bg-white rounded-3xl p-8 border border-outline/5 shadow-sm" style="transition-delay: 0.2s;">
+<div class="w-14 h-14 rounded-2xl bg-secondary-container/60 flex items-center justify-center mb-6 cap-icon">
+<span class="material-symbols-outlined text-secondary text-3xl">monitor_heart</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">Symptom Monitoring</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Log symptoms by voice or text. Your agent detects patterns and correlations with your treatment cycle automatically.</p>
+</div>
+
+<!-- Local LLM -->
+<div class="cap-card bg-white rounded-3xl p-8 border border-outline/5 shadow-sm" style="transition-delay: 0.3s;">
+<div class="w-14 h-14 rounded-2xl bg-primary/5 border border-primary/10 flex items-center justify-center mb-6 cap-icon">
+<span class="material-symbols-outlined text-healing-teal text-3xl">memory</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">Local LLM Option</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Process everything on-device with a fully local LLM. Your data never leaves your control - <b>100% private by default</b>.</p>
+
+</div>
+
+<!-- Health Portals -->
+<div class="cap-card bg-white rounded-3xl p-8 border border-outline/5 shadow-sm" style="transition-delay: 0.35s;">
+<div class="w-14 h-14 rounded-2xl bg-healing-teal/10 flex items-center justify-center mb-6 cap-icon">
+<span class="material-symbols-outlined text-healing-teal text-3xl">cloud_sync</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">Health Portal Sync</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Connect to MyChart, Epic, HealthConnect, and more. Pull lab results, visit summaries, and upcoming appointments.</p>
+</div>
+
+<!-- Text Requests -->
+<div class="cap-card bg-white rounded-3xl p-8 border border-outline/5 shadow-sm" style="transition-delay: 0.4s;">
+<div class="w-14 h-14 rounded-2xl bg-soft-lavender/60 flex items-center justify-center mb-6 cap-icon">
+<span class="material-symbols-outlined text-secondary text-3xl">forum</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">Request via Text</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Need a refill, an appointment change, or a question for your doctor? Just say it - your agent drafts and sends it securely.</p>
+</div>
+
+<!-- Form Review -->
+<div class="cap-card bg-white rounded-3xl p-8 border border-outline/5 shadow-sm" style="transition-delay: 0.45s;">
+<div class="w-14 h-14 rounded-2xl bg-alert-crimson/10 flex items-center justify-center mb-6 cap-icon">
+<span class="material-symbols-outlined text-alert-crimson text-3xl">description</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">Form Review &amp; Fill</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Upload any medical form. Your agent reviews it, highlights what matters, and helps you fill it - all in plain language.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Quick Walkthrough Section -->
+<section class="py-section-gap px-container-padding bg-surface overflow-hidden">
+<div class="max-w-6xl mx-auto">
+<div class="text-center mb-16">
+<h2 class="font-headline-lg text-headline-lg mb-4">Three simple steps. <span class="italic font-light text-healing-teal">No learning curve.</span></h2>
+</div>
+
+<div class="grid md:grid-cols-3 gap-8">
+<div class="walkthrough-step p-8 text-center" style="transition-delay: 0s;" data-step="1">
+<div class="w-20 h-20 rounded-full bg-soft-lavender flex items-center justify-center mx-auto mb-6 shadow-lg">
+<span class="material-symbols-outlined text-secondary text-3xl" style="font-variation-settings: 'FILL' 1;">mic</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">1. Speak naturally</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Just talk - messy, fragmented, whatever comes out. Your agent listens and understands context, not just keywords.</p>
+</div>
+
+<div class="walkthrough-step p-8 text-center" style="transition-delay: 0.2s;" data-step="2">
+<div class="w-20 h-20 rounded-full bg-soft-lavender flex items-center justify-center mx-auto mb-6 shadow-lg">
+<span class="material-symbols-outlined text-secondary text-3xl" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">2. Agent interprets</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Your agent cross-references your words with your journey map, medication schedule, and health portal data to form a complete picture.</p>
+</div>
+
+<div class="walkthrough-step p-8 text-center" style="transition-delay: 0.4s;" data-step="3">
+<div class="w-20 h-20 rounded-full bg-soft-lavender flex items-center justify-center mx-auto mb-6 shadow-lg">
+<span class="material-symbols-outlined text-secondary text-3xl" style="font-variation-settings: 'FILL' 1;">checklist</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-3">3. Action taken</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Whether it's logging a symptom, drafting a message, or finding a form - your agent handles it and tells you what was done.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Privacy Section -->
+<section class="py-section-gap px-container-padding bg-primary relative overflow-hidden">
+<div class="max-w-5xl mx-auto text-center relative z-10">
+<div class="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-8">
+<span class="material-symbols-outlined text-secondary-fixed text-4xl">lock</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-primary mb-6">Your data. <span class="italic font-light">Your rules.</span></h2>
+<p class="font-body-lg text-body-lg text-on-primary/80 max-w-2xl mx-auto mb-12">
+        Every capability runs with your explicit consent. Choose between cloud agents (with encrypted processing) or a <b>fully local LLM</b> that keeps everything on your device. You are always in control.
+    </p>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
+<div class="bg-primary-container/40 p-6 rounded-2xl border border-on-primary/10">
+<span class="material-symbols-outlined text-secondary-fixed text-3xl mb-3">gpp_good</span>
+<h4 class="text-on-primary text-sm font-bold">HIPAA Compliant</h4>
+</div>
+<div class="bg-primary-container/40 p-6 rounded-2xl border border-on-primary/10">
+<span class="material-symbols-outlined text-secondary-fixed text-3xl mb-3">encrypted</span>
+<h4 class="text-on-primary text-sm font-bold">End-to-End Encrypted</h4>
+</div>
+<div class="bg-primary-container/40 p-6 rounded-2xl border border-on-primary/10">
+<span class="material-symbols-outlined text-secondary-fixed text-3xl mb-3">offline_bolt</span>
+<h4 class="text-on-primary text-sm font-bold">Local Processing</h4>
+</div>
+<div class="bg-primary-container/40 p-6 rounded-2xl border border-on-primary/10">
+<span class="material-symbols-outlined text-secondary-fixed text-3xl mb-3">visibility_off</span>
+<h4 class="text-on-primary text-sm font-bold">No Data Selling</h4>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Final CTA -->
+<section class="py-section-gap px-container-padding text-center">
+<div class="max-w-3xl mx-auto">
+<h2 class="font-headline-lg text-headline-lg mb-6">Ready to lighten the load?</h2>
+
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+<a href="https://www.codethecure.app/" class="tx-btn tx-btn--primary tx-btn--lg"><span class="tx-btn__inner">Join the Waitlist</span></a>
+<a href="./" class="tx-btn tx-btn--secondary tx-btn--lg"><span class="tx-btn__inner">Back to Home</span></a>
+</div>
+</div>
+</section>
+</div>
+<footer class="w-full py-20 bg-primary">
+<div class="flex flex-col md:flex-row justify-between items-center px-container-padding max-w-7xl mx-auto">
+<div class="mb-8 md:mb-0">
+<a href="./" class="font-headline-md text-headline-md text-secondary-fixed mb-2 font-bold flex items-center gap-3">
+<img alt="Rivertide Logo" class="w-10 h-10 object-contain invert brightness-0" src="logo.png">
+                Rivertide
+            </a>
+<p class="font-label-md text-label-md text-on-primary/70">© 2026 Rivertide · Built by CodeTheCure Labs</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8 md:gap-12">
+<a class="font-body-md text-body-md text-on-primary/70 hover:text-secondary-fixed transition-opacity opacity-80 hover:opacity-100" href="./">Features</a>
+<a class="font-body-md text-body-md text-on-primary/70 hover:text-secondary-fixed transition-opacity opacity-80 hover:opacity-100" href="#agents">Agents</a>
+<a class="font-body-md text-body-md text-on-primary/70 hover:text-secondary-fixed transition-opacity opacity-80 hover:opacity-100" href="https://www.codethecure.app/" target="_blank" rel="noopener noreferrer">About us</a>
+</div>
+</div>
+</footer>
+<script>
+    // Cognitive Slider Logic
+    const slider = document.getElementById('cognitive-slider');
+    const complexDetails = document.getElementById('complex-details');
+    const agentIntro = document.getElementById('agent-msg-intro');
+    const cognitiveHint = document.getElementById('cognitive-hint');
+    const sliderZones = [
+        { max: 40,  color: '#034f46', glow: 'rgba(3,79,70,0.12)',   hint: 'The dashboard adapts to how you think.' },
+        { max: 70,  color: '#6a5778', glow: 'rgba(106,87,120,0.14)', hint: 'Trimming the details for you...' },
+        { max: 101, color: '#7F1C34', glow: 'rgba(127,28,52,0.14)',  hint: 'Foggy mode: one simple task at a time.' },
+    ];
+    slider.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        const zone = sliderZones.find(z => val < z.max);
+        slider.style.setProperty('--thumb-color', zone.color);
+        slider.style.setProperty('--thumb-glow', zone.glow);
+        if (cognitiveHint) {
+            cognitiveHint.innerText = zone.hint;
+            cognitiveHint.style.color = zone.color;
+        }
+        if (val > 60) {
+            complexDetails.classList.add('hidden');
+            agentIntro.innerText = "I've handled the paperwork. You have one simple task:";
+        } else {
+            complexDetails.classList.remove('hidden');
+            agentIntro.innerText = "I've scanned the 14 pages. There is only one high-priority task for you:";
+        }
+    });
+    // Intersection Observer for sections
+    const observerOptions = { threshold: 0.1 };
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('opacity-100', 'translate-y-0');
+                entry.target.classList.remove('opacity-0', 'translate-y-10');
+            }
+        });
+    }, observerOptions);
+    document.querySelectorAll('section > div').forEach(el => {
+        el.classList.add('transition-all', 'duration-1000', 'opacity-0', 'translate-y-10');
+        observer.observe(el);
+    });
+    // Scroll-driven vault folder: while the section is pinned, scroll progress
+    // scrubs the folder open (zoom in -> lid opens -> pages rise -> note bursts)
+    const memoryFolder = document.getElementById('memory-folder');
+    const vaultWrap = document.querySelector('.vault-pin-wrap');
+    if (memoryFolder && vaultWrap) {
+        const seg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+        const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+        const setVars = (p) => {
+            memoryFolder.style.setProperty('--fp-zoom', easeOut(seg(p, 0, 0.35)).toFixed(4));
+            memoryFolder.style.setProperty('--fp-open', easeOut(seg(p, 0.12, 0.55)).toFixed(4));
+            memoryFolder.style.setProperty('--fp-p3', easeOut(seg(p, 0.3, 0.66)).toFixed(4));
+            memoryFolder.style.setProperty('--fp-p2', easeOut(seg(p, 0.38, 0.74)).toFixed(4));
+            memoryFolder.style.setProperty('--fp-p1', easeOut(seg(p, 0.46, 0.82)).toFixed(4));
+            memoryFolder.style.setProperty('--fp-burst', easeOut(seg(p, 0.6, 0.94)).toFixed(4));
+        };
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setVars(1); // static open folder, no pinning
+        } else {
+            let ticking = false;
+            const onScroll = () => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    const rect = vaultWrap.getBoundingClientRect();
+                    const scrollable = rect.height - window.innerHeight;
+                    const p = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 1;
+                    setVars(p);
+                    ticking = false;
+                });
+            };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll);
+            onScroll();
+        }
+    }
+</script>
+<script>
+    // Hero voice flow: waveform bars + seamless text-on-curve marquee
+    const flowSvg = document.getElementById('voice-flow-svg');
+    if (flowSvg) {
+        // Build the waveform pill bars (two copies for a seamless slide)
+        const wave = document.getElementById('voice-flow-wave');
+        if (wave) {
+            const BAR_COUNT = 32;
+            for (let i = 0; i < BAR_COUNT * 2; i++) {
+                const idx = i % BAR_COUNT;
+                const bar = document.createElement('span');
+                bar.style.setProperty('--wh', (34 + (idx % 8) * 7) + '%');
+                bar.style.setProperty('--wd', (0.35 + (idx % 4) * 0.1) + 's');
+                bar.style.setProperty('--wdel', (-(idx * 0.05)) + 's');
+                wave.appendChild(bar);
+            }
+        }
+        // Each textPath holds its content twice; measuring one copy lets the
+        // marquee loop restart on an identical glyph pattern (no visible jump).
+        const FLOW_SPEED = 46; // svg units per second, both streams
+        document.fonts.ready.then(() => {
+            [['flow-in-text', 'flow-in-anim'], ['flow-out-text', 'flow-out-anim']].forEach(([textId, animId]) => {
+                const tp = document.getElementById(textId);
+                const anim = document.getElementById(animId);
+                if (!tp || !anim) return;
+                const half = tp.getComputedTextLength() / 2;
+                if (half > 0) {
+                    anim.setAttribute('values', (-half).toFixed(1) + ';0');
+                    anim.setAttribute('dur', (half / FLOW_SPEED).toFixed(2) + 's');
+                }
+            });
+        });
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            flowSvg.pauseAnimations();
+        }
+    }</script>
+<script>
+(function () {
+
+// Capability card animation on scroll
+    const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.cap-card').forEach(el => observer.observe(el));
+
+    // Walkthrough step animation on scroll
+    const walkthroughObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                walkthroughObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.walkthrough-step').forEach(el => walkthroughObserver.observe(el));
+
+    // Typing effect for the agent panel
+    setTimeout(() => {
+        const typingEl = document.getElementById('typing-agent');
+        if (typingEl) {
+            typingEl.classList.remove('opacity-0');
+            typingEl.classList.add('opacity-100');
+            typingEl.style.transition = 'opacity 0.6s ease';
+        }
+    }, 2000);
+
+    // Cursor blink for the typing agent
+    const style = document.createElement('style');
+    style.textContent = `
+        .correction-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: #94d2c6;
+            animation: blink 0.8s step-end infinite;
+            vertical-align: text-bottom;
+            margin-left: 2px;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
+
+})();
+</script>
+</body></html>

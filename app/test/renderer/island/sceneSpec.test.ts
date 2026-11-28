@@ -81,7 +81,7 @@ describe('buildIslandSpec', () => {
 
   it('shows short errors in the pill and settings errors as a card with a way to fix', () => {
     const pill = build({ phase: 'error', mode: 'command', error: { code: 'no-speech', message: 'I didn’t catch that.' } });
-    const card = build({ phase: 'error', mode: 'dictate', error: { code: 'mic-denied', message: 'Rivertide can’t use the microphone.' } });
+    const card = build({ phase: 'error', mode: 'dictate', error: { code: 'mic-denied', message: 'Leafy can’t use the microphone.' } });
 
     expect(pill).toMatchObject({ mode: 'stretched', view: { kind: 'error', retry: true, layout: 'pill' } });
     expect(card).toMatchObject({ mode: 'large', view: { kind: 'error', settings: true, retry: false, layout: 'card' } });

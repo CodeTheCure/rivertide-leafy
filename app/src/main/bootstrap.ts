@@ -41,7 +41,7 @@ import { createWakeWord, type WakeWordService } from './wake';
 import { createWindowsService, type WindowsRuntime } from './windows';
 import { forwardBusToWindows } from './windows/routing';
 
-export const LOG_FILE = 'rivertide.log';
+export const LOG_FILE = 'leafy.log';
 
 export interface BootstrapOptions {
   readonly isDev: boolean;
@@ -118,7 +118,7 @@ export async function bootstrap(options: BootstrapOptions): Promise<Runtime> {
   const paths = createPaths(app, process.resourcesPath);
   await ensureDirectories(paths);
   const logger = createLogger({ file: join(paths.logs, LOG_FILE), isDev: options.isDev });
-  logger.info('Rivertide starting', { version: app.getVersion(), isDev: options.isDev });
+  logger.info('Leafy starting', { version: app.getVersion(), isDev: options.isDev });
   const bus = createBus((event, error) => logger.child('bus').error('listener failed', { event, error }));
   const stores = createStoreRegistry({ dir: paths.data, logger: logger.child('store'), bus });
 
@@ -159,7 +159,7 @@ export async function bootstrap(options: BootstrapOptions): Promise<Runtime> {
   if (app.isPackaged && app.getLoginItemSettings().openAtLogin !== ctx.settings.get().system.launchAtLogin) {
     setLoginItem(ctx.settings.get().system.launchAtLogin);
   }
-  logger.info('Rivertide ready');
+  logger.info('Leafy ready');
   const stopUpdates = startAutoUpdates({ isPackaged: app.isPackaged, logger: logger.child('updater') });
 
   return {

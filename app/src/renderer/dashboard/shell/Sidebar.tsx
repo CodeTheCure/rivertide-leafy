@@ -1,7 +1,7 @@
 import type { Route } from '../../lib/router';
 import { ICON_STROKE, Kbd } from '../../ui/components';
 import { usePresentation } from '../app-context';
-import rivertideLogo from '../../assets/onboarding/rivertide-logo.png';
+import leafyMark from '../../assets/leafy-mark.svg';
 import { visibleNav } from './nav';
 
 export interface SidebarProps {
@@ -15,9 +15,9 @@ export function Sidebar({ route, useFn }: SidebarProps) {
     <aside className="sidebar">
       <div className="sidebar__drag drag-region" />
       <div className="sidebar__brand">
-        <img src={rivertideLogo} alt="" className="sidebar__logo" />
+        <img src={leafyMark} alt="" className="sidebar__logo" />
         <div className="sidebar__brand-text">
-          <span className="sidebar__name">Rivertide</span>
+          <span className="sidebar__name">Leafy</span>
         </div>
       </div>
       <nav aria-label="Main">

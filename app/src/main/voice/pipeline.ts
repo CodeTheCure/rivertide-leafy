@@ -131,15 +131,15 @@ async function answer(ctx: AppContext, session: CaptureSession, question: string
 
 type Delivery = 'pasted' | 'copied' | 'failed';
 
-/** True when the "target" is Rivertide itself (e.g. dictating from the dashboard). */
+/** True when the "target" is Leafy itself (e.g. dictating from the dashboard). */
 export const isSelf = (target: FrontmostApp | null): boolean =>
-  target !== null && (target.pid === process.pid || /^rivertide$/i.test(target.name.trim()));
+  target !== null && (target.pid === process.pid || /^leafy$/i.test(target.name.trim()));
 
 /** Applies text per `settings.voice.output`. Anything not pasted is left on the clipboard. */
 async function deliver(ctx: AppContext, session: CaptureSession, text: string): Promise<Delivery> {
   const settings = ctx.settings.get().voice;
   const target = await session.target;
-  // Pasting into our own window would type into Rivertide: copy instead and say so.
+  // Pasting into our own window would type into Leafy: copy instead and say so.
   if (settings.output === 'clipboard' || session.source === 'dashboard' || isSelf(target)) {
     ctx.os.copy(text);
     return 'copied';

@@ -25,7 +25,7 @@ const ICON_FILES = ['icon.png', 'tray.png', 'tray@2x.png', 'trayTemplate.png', '
 
 /** Resolves `@shared/<file>` the same way tsconfig `paths` does. */
 const sharedAliasPlugin = {
-  name: 'rivertide-shared-alias',
+  name: 'leafy-shared-alias',
   setup(builder) {
     builder.onResolve({ filter: /^@shared\// }, async (args) => {
       const result = await builder.resolve(`./${args.path.slice('@shared/'.length)}`, {
@@ -57,7 +57,7 @@ async function copyIcons() {
 
 /** Reports every finished build (initial and watch rebuilds) and keeps icons in place. */
 const lifecyclePlugin = (onEnd) => ({
-  name: 'rivertide-lifecycle',
+  name: 'leafy-lifecycle',
   setup(builder) {
     builder.onEnd(async (result) => {
       if (result.errors.length === 0) await copyIcons();
@@ -67,7 +67,7 @@ const lifecyclePlugin = (onEnd) => ({
 });
 
 /** Lets bundled ESM dependencies that read `import.meta.url` work inside the CommonJS main bundle. */
-const IMPORT_META_URL = '__rivertideImportMetaUrl';
+const IMPORT_META_URL = '__leafyImportMetaUrl';
 const IMPORT_META_BANNER = `"use strict";\nconst ${IMPORT_META_URL} = require("node:url").pathToFileURL(__filename).href;`;
 
 /** Options for both bundles: [main, preload]. */

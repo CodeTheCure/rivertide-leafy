@@ -2,8 +2,8 @@ import { useId } from 'react';
 import { DEFAULT_MODEL, LLM_ROLES, PROVIDERS, type LlmProviderId, type LlmRole, type Settings, type SettingsPatch } from '@shared/settings';
 import { Field, Select, type SelectOption } from '../../../../ui/components';
 import { useSettings, useUpdateSettings } from '../../../state/settings-store';
-import { validateHttpUrl, validateModel, withBaseUrl } from '../model/settings-model';
-import { SettingGroup } from '../parts/layout';
+import { CLEARTEXT_WARNING, isCleartextRemote, validateHttpUrl, validateModel, withBaseUrl } from '../model/settings-model';
+import { SettingGroup, SettingNote } from '../parts/layout';
 import { ProviderTest } from '../parts/ProviderTest';
 import { TextSetting } from '../parts/TextSetting';
 
@@ -85,6 +85,8 @@ export function ModelRoles() {
           onSave={(url) => saveBaseUrl('ollama', url)}
         />
         <ProviderTest kind="llm" providerId="ollama" name="Ollama" />
+        {isCleartextRemote(llm.baseUrls.ollama ?? '') ? <SettingNote tone="warn">{CLEARTEXT_WARNING}</SettingNote> : null}
+        {isCleartextRemote(llm.baseUrls.custom ?? '') ? <SettingNote tone="warn">{CLEARTEXT_WARNING}</SettingNote> : null}
         <TextSetting
           label="Custom server address"
           help="An OpenAI-compatible endpoint, such as https://example.com/v1."

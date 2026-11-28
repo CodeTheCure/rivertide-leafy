@@ -1,10 +1,10 @@
 # "Hey Leafy" model files
 
-Rivertide runs these models on your computer only. They are never updated or downloaded at run time.
+Leafy runs these models on your computer only. They are never updated or downloaded at run time.
 
 | File | What it is | Source | License |
 |---|---|---|---|
-| `hey_leafy.onnx` | The "Hey Leafy" classifier | Trained by Code the Cure for Rivertide from synthetic speech (`app/scripts/wake-word/`) | MIT (same as Rivertide) |
+| `hey_leafy.onnx` | The "Hey Leafy" classifier | Trained by Code the Cure for Leafy from synthetic speech (`app/scripts/wake-word/`) | MIT (same as Leafy) |
 | `melspectrogram.onnx` | Audio → mel spectrogram (fixed math, no learned weights) | openWakeWord v0.5.1, David Scripka | Apache-2.0 |
 | `embedding_model.onnx` | Speech embedding: a re-implementation of Google's `speech_embedding` TF Hub module | openWakeWord v0.5.1; Google | Apache-2.0 |
 | `moonshine-encoder.onnx`, `moonshine-decoder.onnx`, `moonshine-vocab.json` | Moonshine Tiny (English), int8 ONNX export | Useful Sensors via `onnx-community/moonshine-tiny-ONNX` @ a6da124 | MIT |

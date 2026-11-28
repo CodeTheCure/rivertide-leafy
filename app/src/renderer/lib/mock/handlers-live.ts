@@ -55,7 +55,7 @@ function voiceSim(ctx: MockContext) {
   const recordHistory = (mode: VoiceMode, source: VoiceSource, raw: string, output: string) => {
     const item: HistoryItem = {
       id: mockId(), createdAt: ctx.now().toISOString(), mode, source, status: 'ok', raw, output, words: countWords(raw),
-      durationMs: LISTEN_MS, app: mode === 'command' ? null : { name: 'Rivertide', bundleId: 'org.codethecure.rivertide' },
+      durationMs: LISTEN_MS, app: mode === 'command' ? null : { name: 'Leafy', bundleId: 'org.codethecure.leafy' },
       pasted: mode !== 'command', error: null, timings: { sttMs: TRANSCRIBE_MS, llmMs: THINK_MS, totalMs: TRANSCRIBE_MS + THINK_MS },
       providers: { stt: 'groq · whisper-large-v3-turbo', llm: 'anthropic · claude-opus-5-5' }, actions: [], audioPath: null,
     };
