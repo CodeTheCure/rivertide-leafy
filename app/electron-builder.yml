@@ -71,6 +71,9 @@ win:
 linux:
   target: [AppImage, deb]
   category: Utility
+  # electron-builder derives the executable name from the scoped package name (@rivertide/app →
+  # "@rivertideapp"); AppImage rejects the @, so name it explicitly.
+  executableName: leafy
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
