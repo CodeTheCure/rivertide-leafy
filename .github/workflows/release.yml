@@ -1,11 +1,13 @@
 # Builds and publishes Leafy for macOS, Windows and Linux.
 #
-#   push a tag v<version>       → release (macOS signing secrets are required)
+#   push a tag v<version>       → release
 #   Actions → Run workflow      → build + verify; publishes only if you tick "publish"
 #   called by Auto release      → the routine path: bumps the version, tags it and publishes
 #
-# macOS: universal (Apple silicon + Intel) DMG + zip, signed with the Developer ID certificate,
-# notarized, stapled and verified (including a test launch) before anything is uploaded.
+# macOS: universal (Apple silicon + Intel) DMG + zip. When the signing secrets are present the app
+# is signed with the Developer ID certificate, notarized, stapled and verified (including a test
+# launch) before anything is uploaded; without them the build is unsigned and Gatekeeper asks
+# people to allow it on first open.
 # Windows: NSIS installer. Linux: AppImage + .deb.
 #
 # Every job only builds and attaches its files to the run. One publish job verifies the complete
@@ -149,8 +151,6 @@ jobs:
     # Protect this environment (required reviewers, v* tags only) so signing secrets are released
     # to a run only after someone approves it.
     environment: release
-    env:
-      IS_RELEASE: ${{ needs.prepare.outputs.publish }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -190,11 +190,10 @@ jobs:
           done
           if [[ ${#missing[@]} -eq 0 ]]; then
             echo "mode=signed" >> "$GITHUB_OUTPUT"
-          elif [[ "$IS_RELEASE" == "true" ]]; then
-            echo "::error::A release needs every signing secret. Missing: ${missing[*]}"
-            exit 1
           else
-            echo "::warning::Dry run without signing secrets (missing: ${missing[*]}). Building ad-hoc signed and not notarized; this build can't be shipped."
+            # Missing Apple secrets are not fatal: ship an unsigned build rather than block every
+            # release. Add the secrets and the next run signs and notarizes automatically.
+            echo "::warning::Signing secrets missing (${missing[*]}). Building macOS unsigned: Gatekeeper will ask people to allow the app on first open, and macOS auto-update needs a signed build."
             echo "mode=adhoc" >> "$GITHUB_OUTPUT"
           fi
 
@@ -213,7 +212,7 @@ jobs:
           (umask 077 && printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY")
           npm run pack:signed -w app
 
-      - name: Package (ad-hoc, dry run only)
+      - name: Package (unsigned)
         if: steps.signing.outputs.mode == 'adhoc'
         run: npm run pack:adhoc -w app
 

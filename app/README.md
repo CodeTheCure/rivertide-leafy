@@ -125,19 +125,25 @@ group serialises it and publishing is idempotent, so nothing breaks, it just bui
 
 1. Bump `version` in `app/package.json` (for example `2.0.1`) and merge it.
 2. Push a matching tag: `git tag v2.0.1 && git push origin v2.0.1`.
-3. **Release** tests, builds, signs, notarizes and verifies the macOS app, builds the Windows
-   installer and the Linux packages, and only then checks the complete set and publishes it.
+3. **Release** tests, builds, signs and notarizes the macOS app (when the signing secrets exist),
+   builds the Windows installer and the Linux packages, and only then checks the complete set and
+   publishes it.
 4. To review a build before it ships, run the workflow with `publish` unticked (dry run) or tick
    `draft`; drafts are invisible to the website and auto-update.
 
 **Dry run:** Actions → Release → Run workflow, leave `publish` unticked. It does everything except
 publishing and attaches every platform's files to the run. With the secrets in place the Mac build
-is fully signed and notarized; without them it falls back to an ad-hoc build and says so, which is
-a cheap way to test the pipeline before the certificate exists.
+is fully signed and notarized; without them it builds unsigned and says so, so the pipeline works
+before the certificate exists.
 
-### Secrets the organization must add
+### Secrets for signing macOS (optional)
 
-The workflow's job runs in a GitHub **environment named `release`**. Create it under the repository's
+The five `MACOS_*` / `APPLE_*` secrets below are optional. Without them a release still publishes:
+the macOS build is unsigned, so Gatekeeper asks people to allow it on first open (System Settings →
+Privacy & Security → Open Anyway), and macOS auto-update stays off until a signed build is shipped.
+Add them and the next release is signed and notarized with no other changes.
+
+The Mac job runs in a GitHub **environment named `release`**. Create it under the repository's
 Settings → Environments, add the secrets below to it, and protect it: required reviewers (so a run
 gets the signing keys only after someone approves it) and deployment branches and tags limited to
 `main` and `v*` (dry runs start from `main`). Never commit any of these secrets, and never paste

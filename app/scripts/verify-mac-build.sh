@@ -114,9 +114,20 @@ check_production_bundle() {
 check_update_config() {
   local config="$1/Contents/Resources/app-update.yml"
   [[ -f "$config" ]] || fail "app-update.yml is missing (electron-updater would stay idle)"
-  grep -q "repo: leafy-electron" "$config" && grep -q "owner: CodeTheCure" "$config" \
-    || fail "app-update.yml does not point at CodeTheCure/leafy-electron"
-  pass "app-update.yml → github CodeTheCure/leafy-electron"
+  grep -q "repo: rivertide-leafy" "$config" && grep -q "owner: CodeTheCure" "$config" \
+    || fail "app-update.yml does not point at CodeTheCure/rivertide-leafy"
+  pass "app-update.yml → github CodeTheCure/rivertide-leafy"
+}
+
+# Without the Apple secrets the build is unsigned (electron-builder finds no identity named "-").
+# That is expected there: only warn, since Gatekeeper handles it on the user's first open.
+check_unsigned() {
+  local output
+  if output="$(codesign --verify --deep --strict --verbose=2 "$1" 2>&1)"; then
+    pass "app and nested binaries pass codesign --verify (non-release build)"
+  else
+    echo "::warning::The app is not signed ($(head -n1 <<<"$output")); people will need to allow it in System Settings on first open."
+  fi
 }
 
 check_developer_id() {
@@ -142,7 +153,11 @@ verify_app() {
   echo "Verifying $2 ($MODE)"
   check_universal "$app/Contents/MacOS/Leafy" "Leafy"
   check_universal "$app/Contents/Resources/native/leafy-helper" "leafy-helper"
-  check_signatures "$app"
+  if [[ "$MODE" == "release" ]]; then
+    check_signatures "$app"
+  else
+    check_unsigned "$app"
+  fi
   check_info_plist "$app"
   check_fuses "$app"
   check_production_bundle "$app"
