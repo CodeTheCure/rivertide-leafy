@@ -1,5 +1,5 @@
 /**
- * Secure defaults shared by every Rivertide window: sandboxed renderer, context isolation, our
+ * Secure defaults shared by every Leafy window: sandboxed renderer, context isolation, our
  * preload only, crash recovery, and helpers for sending events once a page has loaded.
  */
 import { BrowserWindow, type BrowserWindowConstructorOptions, type WebPreferences } from 'electron';
@@ -10,7 +10,7 @@ import type { Logger, WindowKind } from '../services';
 import type { Size } from './geometry';
 
 export const APP_SCHEME = 'app';
-export const APP_HOST = 'rivertide';
+export const APP_HOST = 'leafy';
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
 export type PageName = 'main' | 'island' | 'leafy' | 'palette' | 'engine';

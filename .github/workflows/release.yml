@@ -1,44 +1,161 @@
-# Builds Rivertide for macOS as one universal (Apple Silicon + Intel) app: signs it with the
-# Developer ID certificate, notarizes and staples it, verifies it (including the copies inside the
-# zip and the DMG, and a test launch), and only then uploads the DMG, the zip (what auto-update
-# installs) and latest-mac.yml to a DRAFT release on CodeTheCure/rivertide-electron. A maintainer
-# checks the draft and presses Publish.
+# Builds and publishes Leafy for macOS, Windows and Linux.
 #
-#   push a tag v<version>     → release (all signing secrets are required)
-#   Actions → Run workflow    → dry run: same build and checks, nothing is published; the files are
-#                               attached to the run. Without signing secrets it builds ad-hoc.
+#   push a tag v<version>       → release
+#   Actions → Run workflow      → build + verify; publishes only if you tick "publish"
+#   called by Auto release      → the routine path: bumps the version, tags it and publishes
+#
+# macOS: universal (Apple silicon + Intel) DMG + zip. When the signing secrets are present the app
+# is signed with the Developer ID certificate, notarized, stapled and verified (including a test
+# launch) before anything is uploaded; without them the build is unsigned and Gatekeeper asks
+# people to allow it on first open.
+# Windows: NSIS installer. Linux: AppImage + .deb.
+#
+# Every job only builds and attaches its files to the run. One publish job verifies the complete
+# set (including the latest*.yml files auto-update reads) and creates the GitHub release, so a
+# failed or missing build can never leave a half-published release.
 #
 # Secrets live in the "release" environment; setup is in app/README.md → "Releases".
-name: Release (macOS)
+name: Release
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build (defaults to the app version, which must already be tagged)'
+        required: false
+        type: string
+      publish:
+        description: 'Publish the GitHub release'
+        required: false
+        type: boolean
+        default: false
+      draft:
+        description: 'Create the release as a draft'
+        required: false
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Existing tag to build and publish'
+        required: true
+        type: string
+      publish:
+        description: 'Publish the GitHub release'
+        required: false
+        type: boolean
+        default: true
+      draft:
+        description: 'Create the release as a draft'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-mac-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
+  prepare:
+    name: Resolve the tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      publish: ${{ steps.resolve.outputs.publish }}
+      draft: ${{ steps.resolve.outputs.draft }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || '' }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the tag matches the app version
+        id: resolve
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          INPUT_DRAFT: ${{ inputs.draft }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! -f app/package.json ]]; then
+            echo "::error::app/package.json is missing; is this the right repository?"
+            exit 1
+          fi
+
+          version="$(node -p "require('./app/package.json').version")"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::app/package.json version '$version' is not x.y.z."
+            exit 1
+          fi
+
+          tag="$INPUT_TAG"
+          if [[ -z "$tag" && "$EVENT_NAME" == "push" ]]; then
+            tag="$REF_NAME"
+          elif [[ -z "$tag" ]]; then
+            tag="v$version"
+          fi
+
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$tag' is not a v<major>.<minor>.<patch> tag."
+            exit 1
+          fi
+          if [[ "v$version" != "$tag" ]]; then
+            echo "::error::Tag $tag does not match app/package.json (v$version). Bump the version first."
+            exit 1
+          fi
+
+          git fetch --tags --force origin >/dev/null 2>&1 || true
+          if ! tag_commit="$(git rev-parse -q --verify "refs/tags/$tag^{commit}")"; then
+            echo "::error::Tag $tag does not exist. Run the Auto release workflow, or push the tag."
+            exit 1
+          fi
+          if [[ "$(git rev-parse HEAD)" != "$tag_commit" ]]; then
+            echo "::error::Checked out commit $(git rev-parse HEAD) is not the commit $tag points at ($tag_commit)."
+            exit 1
+          fi
+
+          case "$EVENT_NAME" in
+            push) publish=true ;;
+            workflow_call | workflow_dispatch) publish="$INPUT_PUBLISH" ;;
+            *) publish=false ;;
+          esac
+          [[ "$publish" == "true" ]] || publish=false
+          draft="${INPUT_DRAFT:-false}"
+          [[ "$draft" == "true" ]] || draft=false
+
+          {
+            echo "tag=$tag"
+            echo "version=$version"
+            echo "publish=$publish"
+            echo "draft=$draft"
+          } >> "$GITHUB_OUTPUT"
+          echo "Releasing $tag (app version $version), publish=$publish, draft=$draft"
+
   mac:
-    name: Universal DMG
+    name: macOS universal
+    needs: prepare
     runs-on: macos-15
     timeout-minutes: 75
     # Protect this environment (required reviewers, v* tags only) so signing secrets are released
     # to a run only after someone approves it.
     environment: release
-    permissions:
-      contents: write # electron-builder creates the draft release and uploads its assets
-    env:
-      IS_RELEASE: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.tag }}
           persist-credentials: false
 
       - name: Set up Node
@@ -49,15 +166,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Check the tag matches the app version
-        if: env.IS_RELEASE == 'true'
-        run: |
-          expected="v$(node -p "require('./app/package.json').version")"
-          if [[ "$GITHUB_REF_NAME" != "$expected" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match app/package.json ($expected). Bump the version first."
-            exit 1
-          fi
 
       - name: Type-check and test
         run: npm run check -w app
@@ -82,11 +190,10 @@ jobs:
           done
           if [[ ${#missing[@]} -eq 0 ]]; then
             echo "mode=signed" >> "$GITHUB_OUTPUT"
-          elif [[ "$IS_RELEASE" == "true" ]]; then
-            echo "::error::A release needs every signing secret. Missing: ${missing[*]}"
-            exit 1
           else
-            echo "::warning::Dry run without signing secrets (missing: ${missing[*]}). Building ad-hoc signed and not notarized; this build can't be shipped."
+            # Missing Apple secrets are not fatal: ship an unsigned build rather than block every
+            # release. Add the secrets and the next run signs and notarizes automatically.
+            echo "::warning::Signing secrets missing (${missing[*]}). Building macOS unsigned: Gatekeeper will ask people to allow the app on first open, and macOS auto-update needs a signed build."
             echo "mode=adhoc" >> "$GITHUB_OUTPUT"
           fi
 
@@ -105,7 +212,7 @@ jobs:
           (umask 077 && printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY")
           npm run pack:signed -w app
 
-      - name: Package (ad-hoc, dry run only)
+      - name: Package (unsigned)
         if: steps.signing.outputs.mode == 'adhoc'
         run: npm run pack:adhoc -w app
 
@@ -119,10 +226,10 @@ jobs:
             npm run verify:mac -w app -- --artifacts --launch
           fi
 
-      - name: Upload build files to the run
+      - name: Upload macOS files to the run
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: rivertide-mac-${{ steps.signing.outputs.mode }}-${{ github.sha }}
+          name: leafy-mac-${{ steps.signing.outputs.mode }}
           retention-days: 14
           if-no-files-found: error
           path: |
@@ -131,41 +238,170 @@ jobs:
             app/release/*.blockmap
             app/release/latest-mac.yml
 
-      - name: Publish to a draft release
-        id: publish
-        if: env.IS_RELEASE == 'true'
-        env:
-          # GITHUB_TOKEN works when this workflow runs in CodeTheCure/rivertide-electron itself.
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
-        run: npm run publish:mac -w app
+  win:
+    name: Windows installer
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # No Windows certificate is configured yet; make electron-builder's choice explicit.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
 
-      # electron-builder logs upload failures but exits 0, so confirm the files really arrived.
-      - name: Check the release has every file
-        id: published
-        if: env.IS_RELEASE == 'true'
+      - name: Set up Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # `dist` builds the app and packages it without publishing (the publish job does that).
+      - name: Build and package
+        run: npm run dist -w app
+
+      - name: Check the installer and update metadata exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh app/release
+          test -n "$(ls app/release/*.exe 2>/dev/null)" || { echo "::error::No NSIS installer was built."; exit 1; }
+          test -f app/release/latest.yml || { echo "::error::latest.yml (auto-update metadata) is missing."; exit 1; }
+
+      - name: Upload Windows files to the run
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: leafy-win
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            app/release/*.exe
+            app/release/*.exe.blockmap
+            app/release/latest.yml
+
+  linux:
+    name: Linux packages
+    needs: prepare
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and package
+        run: npm run dist -w app
+
+      - name: Check the AppImage, the .deb and update metadata exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh app/release
+          test -n "$(ls app/release/*.AppImage 2>/dev/null)" || { echo "::error::No AppImage was built."; exit 1; }
+          test -n "$(ls app/release/*.deb 2>/dev/null)" || { echo "::error::No .deb was built."; exit 1; }
+          test -f app/release/latest-linux.yml || { echo "::error::latest-linux.yml (auto-update metadata) is missing."; exit 1; }
+
+      - name: Upload Linux files to the run
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: leafy-linux
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            app/release/*.AppImage
+            app/release/*.deb
+            app/release/latest-linux.yml
+
+  publish:
+    name: Publish the release
+    needs: [prepare, mac, win, linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Collect the files from every platform
+        uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Check the complete set before publishing
+        run: node app/scripts/check-release-artifacts.mjs dist "${{ needs.prepare.outputs.tag }}"
+
+      - name: Publish (or update) the GitHub release
+        if: needs.prepare.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          DRAFT: ${{ needs.prepare.outputs.draft }}
         run: |
-          gh api "repos/CodeTheCure/rivertide-electron/releases?per_page=30" > "$RUNNER_TEMP/releases.json"
-          node app/scripts/check-release-assets.mjs "$RUNNER_TEMP/releases.json" "$GITHUB_REF_NAME" \
-            app/release/*.dmg app/release/*.dmg.blockmap app/release/*.zip app/release/*.zip.blockmap app/release/latest-mac.yml
+          set -euo pipefail
+          shopt -s nullglob
+          files=(dist/*.dmg dist/*.zip dist/*.exe dist/*.AppImage dist/*.deb dist/*.blockmap dist/latest*.yml)
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "::error::No release files were downloaded."
+            exit 1
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; replacing its files."
+            gh release upload "$TAG" "${files[@]}" --clobber
+          else
+            args=(--title "Leafy ${TAG#v}" --generate-notes)
+            if [[ "$DRAFT" == "true" ]]; then
+              args+=(--draft)
+            else
+              args+=(--latest)
+            fi
+            gh release create "$TAG" "${files[@]}" "${args[@]}"
+          fi
+
+          # electron-builder/gh can log an upload failure and still exit 0; confirm every file.
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" > "$RUNNER_TEMP/release.json"
+          node app/scripts/check-release-assets.mjs "$RUNNER_TEMP/release.json" "$TAG" "${files[@]}"
 
       - name: Summary
         if: always()
         env:
-          MODE: ${{ steps.signing.outputs.mode }}
-          PUBLISHED: ${{ steps.published.outcome }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          PUBLISH: ${{ needs.prepare.outputs.publish }}
+          DRAFT: ${{ needs.prepare.outputs.draft }}
         run: |
           {
-            echo "### Rivertide macOS build"
+            echo "### Leafy $TAG"
             echo "- Trigger: \`${GITHUB_EVENT_NAME}\` on \`${GITHUB_REF_NAME}\`"
-            echo "- Signing: \`${MODE:-not reached}\`"
-            if [[ "$IS_RELEASE" != "true" ]]; then
-              echo "- Dry run: nothing published. Download the files from this run's artifacts."
-            elif [[ "$PUBLISHED" == "success" ]]; then
-              echo "- Uploaded to a **draft** release on CodeTheCure/rivertide-electron; review it and press Publish."
+            if [[ "$PUBLISH" == "true" ]]; then
+              kind="published"
+              [[ "$DRAFT" == "true" ]] && kind="draft"
+              echo "- Result: uploaded to the \`$TAG\` release on \`${GITHUB_REPOSITORY}\` ($kind)."
             else
-              echo "- **Not published** (publish check: \`${PUBLISHED:-skipped}\`). See the failed step above."
+              echo "- Dry run: nothing published. Download the files from this run's artifacts."
             fi
-            ls -lh app/release/*.dmg app/release/*.zip 2>/dev/null | awk '{print "- `" $NF "` (" $5 ")"}'
+            ls -lh dist/*.dmg dist/*.zip dist/*.exe dist/*.AppImage dist/*.deb 2>/dev/null |
+              awk '{print "- `" $NF "` (" $5 ")"}'
           } >> "$GITHUB_STEP_SUMMARY"

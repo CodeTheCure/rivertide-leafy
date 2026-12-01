@@ -27,10 +27,10 @@ export function trayMenuTemplate(actions: TrayActions, leafyVisible: boolean): M
     { label: 'Talk to Leafy', click: actions.talk },
     { label: 'Search with Leafy', click: actions.search },
     { type: 'separator' },
-    { label: 'Open Rivertide', click: actions.openDashboard },
+    { label: 'Open Leafy', click: actions.openDashboard },
     { label: leafyVisible ? 'Hide Leafy' : 'Show Leafy', click: actions.toggleLeafy },
     { type: 'separator' },
-    { label: 'Quit Rivertide', click: actions.quit },
+    { label: 'Quit Leafy', click: actions.quit },
   ];
 }
 
@@ -45,13 +45,13 @@ export function createTray(ctx: AppContext): TrayHandle {
   if (image.isEmpty()) log.warn('tray icon not found; run the build to copy icons', { path: trayIconPath(isMac) });
   if (isMac) image.setTemplateImage(true);
   const tray = new Tray(image);
-  tray.setToolTip('Rivertide');
+  tray.setToolTip('Leafy');
 
   const actions: TrayActions = {
     dictate: guarded(log, 'Start dictation', () => ctx.voice.start('dictate', 'tray')),
     talk: guarded(log, 'Talk to Leafy', () => ctx.voice.start('command', 'tray')),
     search: guarded(log, 'Search with Leafy', () => ctx.windows.palette.show('search')),
-    openDashboard: guarded(log, 'Open Rivertide', () => ctx.windows.dashboard.show()),
+    openDashboard: guarded(log, 'Open Leafy', () => ctx.windows.dashboard.show()),
     toggleLeafy: guarded(log, 'Show/Hide Leafy', () => {
       const visible = ctx.settings.get().leafy.visible;
       ctx.settings.update({ leafy: { visible: !visible } });

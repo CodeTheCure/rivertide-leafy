@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { bootstrap, type Runtime } from './bootstrap';
 import { registerAppScheme } from './security';
 
-const APP_USER_MODEL_ID = 'org.codethecure.rivertide';
+const APP_USER_MODEL_ID = 'org.codethecure.leafy';
 const QUIT_FLUSH_TIMEOUT_MS = 3000;
 const DEV_SERVER_PATTERN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{2,5})?\/?$/;
 
@@ -14,7 +14,7 @@ const isDev = process.env.NODE_ENV !== 'production';
 
 /** Only honoured for unpackaged builds and only for a local http origin. */
 function resolveDevServerUrl(): string | null {
-  const raw = process.env.RIVERTIDE_DEV_SERVER_URL;
+  const raw = process.env.LEAFY_DEV_SERVER_URL;
   if (!raw || app.isPackaged || !DEV_SERVER_PATTERN.test(raw)) return null;
   return raw.replace(/\/+$/, '');
 }
@@ -33,9 +33,9 @@ async function start(): Promise<void> {
 }
 
 function failStartup(error: unknown): void {
-  reportError('Rivertide could not start', error);
+  reportError('Leafy could not start', error);
   const detail = error instanceof Error ? error.message : String(error);
-  dialog.showErrorBox('Rivertide could not start', `${detail}\n\nPlease quit and open Rivertide again. If this keeps happening, see the log in ~/Library/Logs/Rivertide.`);
+  dialog.showErrorBox('Leafy could not start', `${detail}\n\nPlease quit and open Leafy again. If this keeps happening, see the log in ~/Library/Logs/Leafy.`);
   app.exit(1);
 }
 
@@ -75,7 +75,7 @@ function main(): void {
   app.setAppUserModelId(APP_USER_MODEL_ID);
   app.on('second-instance', () => runtime?.ctx.windows.dashboard.show());
   app.on('activate', () => runtime?.ctx.windows.dashboard.show());
-  // Rivertide lives in the tray and Leafy: closing the last window never quits.
+  // Leafy lives in the tray and Leafy: closing the last window never quits.
   app.on('window-all-closed', () => undefined);
   app.on('before-quit', onBeforeQuit);
   app.on('will-quit', onWillQuit);
@@ -87,7 +87,7 @@ function main(): void {
 }
 
 // Development keeps its own data folder so experiments never touch real history or keys.
-if (isDev) app.setPath('userData', join(app.getPath('appData'), 'Rivertide Dev'));
+if (isDev) app.setPath('userData', join(app.getPath('appData'), 'Leafy Dev'));
 registerAppScheme();
 
 if (app.requestSingleInstanceLock()) main();

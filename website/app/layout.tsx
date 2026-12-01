@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME}: ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  authors: [{ name: 'Code the Cure', url: 'https://codethecure.org' }],
+  authors: [{ name: 'Code the Cure', url: 'https://codethecure.app' }],
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,

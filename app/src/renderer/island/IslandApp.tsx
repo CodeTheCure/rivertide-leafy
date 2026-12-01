@@ -72,7 +72,7 @@ export function IslandApp() {
           reducedMotion={reducedMotion}
           onPointerEnter={() => setPointer(true)}
           onPointerLeave={() => setPointer(false)}
-          aria-label="Rivertide activity"
+          aria-label="Leafy activity"
           className="il-island"
         />
       </div>

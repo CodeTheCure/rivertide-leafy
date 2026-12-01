@@ -1,6 +1,6 @@
-# Brief for every agent building the Rivertide desktop app
+# Brief for every agent building the Leafy desktop app
 
-Repo: `/Users/goutam_kanakadandi/Documents/Rivertide` (npm workspaces). App: `app/`. macOS 26.2, Apple
+Repo: `/Users/goutam_kanakadandi/Documents/Leafy` (npm workspaces). App: `app/`. macOS 26.2, Apple
 Silicon, Node 24, Electron 44.7.2, TypeScript 5.9, React 19, Vite 8, Vitest 5, zod 4, Tailwind 4,
 motion 14, Zustand 5 — already installed. Several agents work in parallel on different folders.
 
@@ -13,13 +13,13 @@ motion 14, Zustand 5 — already installed. Several agents work in parallel on d
 3. `app/src/renderer/lib/ipc.ts` (typed `invoke` / `on` / `send`), `app/src/renderer/ui/tokens.css`.
 4. Leafy: `packages/leafy/src/index.ts` (`<LeafySprite mood scale label/>`, moods, `frameToSvg`);
    DOM-free entry points `@rivertide/leafy/moods`, `@rivertide/leafy/poses`, `@rivertide/leafy/render`.
-5. Prior art worth reading (read-only, never import): `reference/rivertide-electron/` (old app; its
-   CLAUDE.md is stale) and `reference/rivertide/` (old Python app).
+5. Prior art worth reading (read-only, never import): `reference/leafy-electron/` (old app; its
+   CLAUDE.md is stale) and `reference/leafy/` (old Python app).
 
 ## Rules
 - Touch only the files you own (listed in your task). Shared folders like `app/test/` are fine for
   your own test files. Never edit another agent's files; never `git commit`.
-- Dependencies: only via `/Users/goutam_kanakadandi/Documents/Rivertide/scripts/npm-locked.sh install -w @rivertide/app --save-dev <pkg>@<exact-version>`
+- Dependencies: only via `/Users/goutam_kanakadandi/Documents/Leafy/scripts/npm-locked.sh install -w @rivertide/app --save-dev <pkg>@<exact-version>`
   (everything is bundled, so all app deps are devDependencies). Check versions with `npm view`.
   Prefer zero new dependencies; justify any you add in your report.
 - Main process code is bundled by esbuild to CommonJS: use ES `import` syntax, never `import.meta`;
@@ -48,7 +48,7 @@ motion 14, Zustand 5 — already installed. Several agents work in parallel on d
 A "Fact-Forcing Gate" hook blocks the first Write/Edit of each new file (and your first Bash
 command) until you state: which files import/call it, that no existing file serves the same purpose,
 any data schema it reads/writes, and the user's instruction. The user's instruction (verbatim excerpt):
-"I want you to rebuild Rivertide completely from scratch ... it's basically a voice activated OS.
+"I want you to rebuild Leafy completely from scratch ... it's basically a voice activated OS.
 Uh, think about Jarvis, right? I want you to basically rebuild Jarvis to the best of your ability ...
 use as many agents as you need to make sure this is foolproof." State the facts in one or two lines
 and retry the identical call.

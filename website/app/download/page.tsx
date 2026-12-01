@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { DownloadButton } from '@/components/site/Buttons';
+import { MacDownloadButton } from '@/components/downloads/MacDownloadButton';
 import { CodeBlock } from '@/components/site/CodeBlock';
 import { Keys } from '@/components/site/Keys';
 import { PERMISSIONS } from '@/content/privacy';
@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Install guide',
-  description: 'Download Rivertide for Mac, allow the three permissions it needs, free up the globe key, and say your first sentence. Or build it from source.',
+  description: 'Download Leafy for Mac, allow the three permissions it needs, free up the globe key, and say your first sentence. Or build it from source.',
   path: '/download/',
 });
 
@@ -17,7 +17,7 @@ const FIRST_RUN = PERMISSIONS.filter((permission) => permission.name !== 'Automa
 
 const SOURCE_COMMANDS = [
   `git clone ${REPO_URL}.git`,
-  'cd rivertide-electron',
+  'cd rivertide-leafy',
   'npm install',
   'npm run app:dev',
 ];
@@ -25,24 +25,24 @@ const SOURCE_COMMANDS = [
 const STEPS = [
   {
     title: 'Download',
-    body: 'Get the latest .dmg from the releases page on GitHub. It is free, with no account and no trial.',
+    body: 'Click Download for Mac above. Leafy is free, with no account and no trial.',
   },
   {
     title: 'Install',
-    body: 'Open the .dmg and drag Rivertide into Applications. If macOS blocks the first launch, open System Settings, then Privacy & Security, and choose Open Anyway.',
+    body: 'Open the .dmg and drag Leafy into Applications. If macOS blocks the first launch, open System Settings, then Privacy & Security, and choose Open Anyway.',
   },
   {
     title: 'Allow three things',
-    body: 'Rivertide walks you through these on first launch. Each one has a plain reason:',
+    body: 'Leafy walks you through these on first launch. Each one has a plain reason:',
     permissions: true,
   },
   {
     title: 'Free up the globe key',
-    body: 'In System Settings, open Keyboard and set “Press globe key to” to “Do Nothing”. Then holding fn talks to Rivertide instead of opening the emoji picker.',
+    body: 'In System Settings, open Keyboard and set “Press globe key to” to “Do Nothing”. Then holding fn talks to Leafy instead of opening the emoji picker.',
   },
   {
     title: 'Pick your AI',
-    body: 'Paste a key for Claude, Groq, OpenAI or OpenRouter. Or point Rivertide at Ollama and whisper.cpp on your Mac and stay fully offline.',
+    body: 'Paste a key for Claude, Groq, OpenAI or OpenRouter. Or point Leafy at Ollama and whisper.cpp on your Mac and stay fully offline.',
   },
   {
     title: 'Say your first sentence',
@@ -57,13 +57,13 @@ export default function DownloadPage() {
       <section className="rt-section download-intro" aria-labelledby="download-title">
         <div className="rt-container">
           <h1 id="download-title" className="rt-display hero__title rt-unblur">
-            Get Rivertide.
+            Get Leafy.
             <br />
             <span className="rt-beat">Free, for your Mac.</span>
           </h1>
           <p className="rt-lede download-intro__lede">You need macOS 13 Ventura or later and a microphone. The app walks you through the rest.</p>
           <div className="hero__actions">
-            <DownloadButton />
+            <MacDownloadButton />
           </div>
         </div>
       </section>
@@ -110,7 +110,7 @@ export default function DownloadPage() {
             </p>
           </div>
           <div className="rt-reveal">
-            <CodeBlock label="Commands to build and run Rivertide from source" lines={SOURCE_COMMANDS} />
+            <CodeBlock label="Commands to build and run Leafy from source" lines={SOURCE_COMMANDS} />
             <p className="rt-body download-source__body">
               To make your own .app, run <code className="inline-code">npm run dist -w app</code>. Windows and Linux builds are
               experimental: the fn key and pasting work differently there.

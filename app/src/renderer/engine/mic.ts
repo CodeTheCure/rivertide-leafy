@@ -28,8 +28,8 @@ export class MicError extends Error {
 }
 
 const MESSAGES: Record<MicErrorKind, string> = {
-  permission: "Rivertide isn't allowed to use the microphone. Turn it on in System Settings → Privacy & Security → Microphone, then try again.",
-  'missing-device': 'No microphone was found. Plug one in, or choose another microphone in Rivertide Settings → Voice.',
+  permission: "Leafy isn't allowed to use the microphone. Turn it on in System Settings → Privacy & Security → Microphone, then try again.",
+  'missing-device': 'No microphone was found. Plug one in, or choose another microphone in Leafy Settings → Voice.',
   busy: 'The microphone is busy or stopped responding. Close other apps that use it and try again.',
   timeout: "The microphone didn't respond in time. Please try again.",
   unknown: 'The microphone could not be opened.',

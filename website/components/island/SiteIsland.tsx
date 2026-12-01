@@ -113,7 +113,7 @@ export function SiteIsland() {
     setOpenedBy((current) => (current === 'hover' || current === 'focus' ? 'click' : current ? null : 'click'));
   };
 
-  const restWidth = useTextWidth('Rivertide', LABEL_FONT);
+  const restWidth = useTextWidth('Leafy', LABEL_FONT);
   const chapterWidth = useTextWidth(chapter ?? '', LABEL_FONT);
   const sizes = useMemo(() => siteIslandSizes(small), [small]);
   // Hand focus back to the button before the menu (and the link in it) goes inert.
@@ -136,7 +136,7 @@ export function SiteIsland() {
             aria-controls={open ? menuId : undefined}
             onClick={onTrigger}
           >
-            <span className="sr-only">Rivertide menu</span>
+            <span className="sr-only">Leafy menu</span>
           </button>
         </DynamicIsland>
       </nav>

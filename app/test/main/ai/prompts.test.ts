@@ -122,8 +122,8 @@ describe('agent prompt', () => {
 });
 
 describe('stt prompt', () => {
-  it('always includes Leafy and Rivertide and dedupes terms', () => {
-    expect(buildSttPrompt(['Oxaliplatin', 'leafy', 'Dr. Okafor'])).toBe('Leafy, Rivertide, Oxaliplatin, Dr. Okafor.');
+  it('always includes Leafy once and dedupes terms', () => {
+    expect(buildSttPrompt(['Oxaliplatin', 'leafy', 'Dr. Okafor'])).toBe('Leafy, Oxaliplatin, Dr. Okafor.');
   });
 
   it('stays within the Whisper prompt budget', () => {

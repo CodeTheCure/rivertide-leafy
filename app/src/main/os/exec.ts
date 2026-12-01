@@ -1,5 +1,5 @@
 /**
- * The only way Rivertide runs other programs: `execFile` with an argument array, a timeout and a
+ * The only way Leafy runs other programs: `execFile` with an argument array, a timeout and a
  * bounded output buffer. Never a shell, never string commands. Results are typed, never thrown.
  */
 import { execFile, type ChildProcess } from 'node:child_process';

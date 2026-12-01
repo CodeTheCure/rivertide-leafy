@@ -95,7 +95,7 @@ export function PermissionsSection() {
   return (
     <SectionFrame
       title="Leafy’s permissions"
-      description="Choose what Leafy may do when you give it a command. Rivertide checks these rules itself before every action, so the AI model can’t skip them."
+      description="Choose what Leafy may do when you give it a command. Leafy checks these rules itself before every action, so the AI model can’t skip them."
     >
       <SettingGroup title="Internet">
         <Toggle

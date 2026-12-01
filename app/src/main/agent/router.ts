@@ -5,7 +5,7 @@
  * "I'm going to open up about my feelings" never trigger actions.
  */
 import { extractWhen, parseDurationMinutes, parseNumberWords } from './time-grammar';
-import type { RivertidePage } from './tools/rivertide';
+import type { LeafyPage } from './tools/leafy';
 
 export type Intent =
   | { readonly kind: 'tool'; readonly tool: string; readonly input: Readonly<Record<string, unknown>> }
@@ -23,7 +23,7 @@ type Matcher = (text: string, context: RouterContext) => Intent | null;
 const tool = (name: string, input: Record<string, unknown> = {}): Intent => ({ kind: 'tool', tool: name, input });
 
 const PREFIXES = [
-  /^(?:hey |hi |ok |okay )?(?:leafy|rivertide),?\s+/,
+  /^(?:hey |hi |ok |okay )?(?:leafy|leafy),?\s+/,
   /^(?:please|kindly|just|now|so|um|uh|ok|okay|alright|all right),?\s+/,
   /^(?:can|could|would|will) you(?: please)?\s+/,
   /^(?:i'd like you to|i would like you to|i want you to|i need you to|go ahead and)\s+/,
@@ -184,20 +184,20 @@ const note: Matcher = (text) => {
   return match && match[1].trim() ? tool('create_note', { body: match[1].trim() }) : null;
 };
 
-const PAGES: Readonly<Record<string, RivertidePage>> = {
+const PAGES: Readonly<Record<string, LeafyPage>> = {
   history: 'history', chat: 'chat', knowledge: 'knowledge', 'knowledge base': 'knowledge', insights: 'insights',
   dashboard: 'home', home: 'home', 'home page': 'home', documents: 'documents', notes: 'notes', reminders: 'notes',
   settings: 'settings', preferences: 'settings',
 };
-/** Pages whose names clash with apps or folders need "rivertide"/"your"/"page" to be routed here. */
+/** Pages whose names clash with apps or folders need "leafy"/"your"/"page" to be routed here. */
 const ALWAYS_OURS: ReadonlySet<string> = new Set(['history', 'chat', 'knowledge', 'knowledge base', 'insights', 'dashboard']);
 
-const rivertidePage: Matcher = (text) => {
-  if (/^(?:open|show|show me)\s+(?:rivertide|leafy)$/.test(text)) return tool('open_rivertide', { page: 'home' });
-  const match = /^(?:open|show|go to|show me|take me to|bring up)\s+(?:(my|the|your)\s+)?(rivertide\s+|leafy\s+|leafy's\s+)?(history|chat|knowledge base|knowledge|documents|notes|reminders|insights|settings|dashboard|home page|home|preferences)(\s+(?:page|tab|screen|section|window))?(\s+in\s+rivertide)?$/.exec(text);
+const leafyPage: Matcher = (text) => {
+  if (/^(?:open|show|show me)\s+(?:leafy|leafy)$/.test(text)) return tool('open_leafy', { page: 'home' });
+  const match = /^(?:open|show|go to|show me|take me to|bring up)\s+(?:(my|the|your)\s+)?(leafy\s+|leafy\s+|leafy's\s+)?(history|chat|knowledge base|knowledge|documents|notes|reminders|insights|settings|dashboard|home page|home|preferences)(\s+(?:page|tab|screen|section|window))?(\s+in\s+leafy)?$/.exec(text);
   if (!match) return null;
   const qualified = match[1] === 'your' || Boolean(match[2] || match[4] || match[5]);
-  return ALWAYS_OURS.has(match[3]) || qualified ? tool('open_rivertide', { page: PAGES[match[3]] }) : null;
+  return ALWAYS_OURS.has(match[3]) || qualified ? tool('open_leafy', { page: PAGES[match[3]] }) : null;
 };
 
 const quitApp: Matcher = (text, context) => {
@@ -216,7 +216,7 @@ const openThing: Matcher = (text, context) => {
 
 const MATCHERS: readonly Matcher[] = [
   followUp, startDictation, timeOrDate, battery, timer, reminder, volume, media, darkMode, screenAndLock,
-  files, web, note, rivertidePage, quitApp, openThing,
+  files, web, note, leafyPage, quitApp, openThing,
 ];
 
 /** Parses one utterance into an intent, or null when the LLM should handle it. */

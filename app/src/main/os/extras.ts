@@ -30,11 +30,11 @@ export interface OsExtras {
   activateApp(target: FrontmostApp | null): Promise<boolean>;
 }
 
-export interface RivertideOs extends OsServices {
+export interface LeafyOs extends OsServices {
   readonly extras: OsExtras;
 }
 
 export function osExtras(os: OsServices): OsExtras | null {
-  const candidate = (os as Partial<RivertideOs>).extras;
+  const candidate = (os as Partial<LeafyOs>).extras;
   return candidate && typeof candidate === 'object' ? candidate : null;
 }

@@ -1,5 +1,5 @@
 /**
- * Node client for the native macOS helper (`app/native/rivertide-helper`).
+ * Node client for the native macOS helper (`app/native/leafy-helper`).
  *
  * Speaks the newline-delimited JSON protocol of docs/ARCHITECTURE.md §3.7 over the child's stdio,
  * restarts the helper with exponential backoff whenever it exits, and never throws when the binary

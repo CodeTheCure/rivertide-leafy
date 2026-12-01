@@ -6,7 +6,7 @@ type ThemePreference = Settings['appearance']['theme'];
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-/** Pure: 'system' follows the OS, defaulting to dark (Rivertide is dark-first). */
+/** Pure: 'system' follows the OS, defaulting to dark (Leafy is dark-first). */
 export function resolveTheme(preference: ThemePreference | undefined, systemIsDark: boolean): ResolvedTheme {
   if (preference === 'light') return 'light';
   if (preference === 'dark') return 'dark';

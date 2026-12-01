@@ -97,7 +97,7 @@ export function ShortcutsSection() {
       <SettingGroup title="The fn key">
         <Toggle
           label="Use the fn key"
-          description="Talk to Rivertide with the fn key at the bottom left of your keyboard. Turn this off if fn does something else for you."
+          description="Talk to Leafy with the fn key at the bottom left of your keyboard. Turn this off if fn does something else for you."
           checked={hotkeys.useFn}
           onChange={(useFn) => void update({ hotkeys: { useFn } })}
         />
@@ -115,7 +115,7 @@ export function ShortcutsSection() {
         title="Keyboard shortcuts"
         description={`These work anywhere on your computer. Click a shortcut, then press the new keys. Avoid ${optionSpaceLabel(os)}: ChatGPT and Codex use it.`}
       >
-        {status.error ? <SettingNote tone="warn">Rivertide couldn’t check your shortcuts. {status.error}</SettingNote> : null}
+        {status.error ? <SettingNote tone="warn">Leafy couldn’t check your shortcuts. {status.error}</SettingNote> : null}
         {HOTKEY_ACTIONS.map(({ id, label, description }) => (
           <div key={id} className="settings-hotkey">
             <KeyCapture

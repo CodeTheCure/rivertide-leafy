@@ -16,7 +16,7 @@ describe('data export and wipe', () => {
   let paths: Paths;
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'rivertide-data-'));
+    root = mkdtempSync(join(tmpdir(), 'leafy-data-'));
     paths = {
       userData: join(root, 'user'),
       data: join(root, 'user', 'data'),
@@ -41,7 +41,7 @@ describe('data export and wipe', () => {
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
   it('names exports by local date and time without colons', () => {
-    expect(exportFolderName(NOW)).toBe('Rivertide Export 2026-10-15 14.03');
+    expect(exportFolderName(NOW)).toBe('Leafy Export 2026-10-15 14.03');
   });
 
   it('exports data and documents but never secrets or temp files', async () => {
@@ -54,7 +54,7 @@ describe('data export and wipe', () => {
 
     // Assert
     expect(flushAll).toHaveBeenCalledOnce();
-    expect(destination).toBe(join(paths.exports, 'Rivertide Export 2026-10-15 14.03'));
+    expect(destination).toBe(join(paths.exports, 'Leafy Export 2026-10-15 14.03'));
     expect(readdirSync(join(destination, 'data'))).toEqual(['history.json']);
     expect(readFileSync(join(destination, 'documents', 'doc1.txt'), 'utf8')).toBe('hello');
     expect(readFileSync(join(destination, 'README.txt'), 'utf8')).toContain('API keys are not included');

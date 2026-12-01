@@ -71,7 +71,7 @@ function Shell({ route, useFn }: { readonly route: Route; readonly useFn: boolea
       }}>
         Skip to content
       </a>
-      <Sidebar route={route} voice={voice} useFn={useFn} />
+      <Sidebar route={route} useFn={useFn} />
       <div className="main-col">
         <TitleBar voice={voice} />
         <main id="main" className="main" tabIndex={-1}>
@@ -88,7 +88,7 @@ function Boot({ error, onRetry }: { readonly error: string | null; readonly onRe
     <div className="boot" role={error ? 'alert' : 'status'}>
       <div>
         <LeafySprite mood={error ? 'error' : 'idle'} scale={4} decorative />
-        <p style={{ marginTop: 16 }}>{error ?? 'Opening Rivertide…'}</p>
+        <p style={{ marginTop: 16 }}>{error ?? 'Opening Leafy…'}</p>
         {error ? (
           <div style={{ marginTop: 16 }}>
             <Button variant="primary" onClick={onRetry}>Try again</Button>

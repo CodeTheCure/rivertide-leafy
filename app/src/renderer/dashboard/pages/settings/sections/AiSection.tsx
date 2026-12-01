@@ -15,14 +15,14 @@ export function AiSection() {
   const setSecrets = (status: NonNullable<typeof secrets.data>) => secrets.mutate(() => status);
 
   return (
-    <SectionFrame title="AI" description="Choose which AI services Rivertide uses, and add your keys.">
+    <SectionFrame title="AI" description="Choose which AI services Leafy uses, and add your keys.">
       <SettingGroup
         title="API keys"
         surface={false}
-        description="Keys are encrypted and kept on this computer. Rivertide never shows a saved key again."
+        description="Keys are encrypted and kept on this computer. Leafy never shows a saved key again."
       >
         {secrets.error ? (
-          <PageError message={`Rivertide couldn’t check which keys are saved. ${secrets.error}`} onRetry={secrets.reload} />
+          <PageError message={`Leafy couldn’t check which keys are saved. ${secrets.error}`} onRetry={secrets.reload} />
         ) : null}
         <div className="settings-key-grid">
           {KEYED_PROVIDERS.map((provider) => (

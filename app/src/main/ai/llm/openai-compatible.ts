@@ -43,7 +43,7 @@ export function createOpenAiCompatibleProvider(deps: OpenAiCompatibleDeps): LlmP
     if (apiKey) headers.authorization = `Bearer ${apiKey}`;
     if (providerId === 'openrouter') {
       headers['http-referer'] = 'https://codethecure.org';
-      headers['x-title'] = 'Rivertide';
+      headers['x-title'] = 'Leafy';
     }
     return { url: `${baseUrl.replace(/\/+$/, '')}/chat/completions`, headers };
   }

@@ -1,15 +1,20 @@
 {
   "name": "@rivertide/app",
-  "productName": "Rivertide",
-  "version": "2.0.0",
+  "productName": "Leafy",
+  "version": "2.0.7",
   "private": true,
   "type": "module",
-  "description": "Rivertide by Code the Cure: speak naturally, Rivertide writes clearly. Voice dictation, answers and a desktop assistant named Leafy.",
+  "description": "Leafy by Code the Cure: speak naturally, Leafy writes clearly. Voice dictation, answers and a desktop assistant in one app.",
   "author": {
     "name": "Code the Cure",
     "url": "https://codethecure.org"
   },
   "license": "MIT",
+  "homepage": "https://github.com/CodeTheCure/rivertide-leafy",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CodeTheCure/rivertide-leafy.git"
+  },
   "main": "dist-electron/main.cjs",
   "scripts": {
     "dev": "node scripts/dev.mjs",

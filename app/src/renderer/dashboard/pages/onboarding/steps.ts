@@ -10,8 +10,8 @@ export const STEP_COUNT = STEP_IDS.length;
 export type StepTitle = readonly [string] | readonly [string, string];
 
 export const STEP_TITLES: Readonly<Record<StepId, StepTitle>> = {
-  welcome: ['You speak naturally.', 'Rivertide writes clearly.'],
-  permissions: ['Let Rivertide hear and type'],
+  welcome: ['You speak naturally.', 'Leafy writes clearly.'],
+  permissions: ['Let Leafy hear and type'],
   ai: ['Choose your AI'],
   try: ['Try your first dictation'],
   leafy: ['Meet Leafy, your helper'],

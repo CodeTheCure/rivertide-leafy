@@ -37,7 +37,7 @@ describe('HomePage', () => {
   it('explains insights are not ready yet without a baseline', async () => {
     bridge.setState((s) => ({ ...s, dynamics: s.dynamics.slice(0, 2) }));
     renderUi(<HomePage route={parseRoute('/')} />);
-    expect(await screen.findByText('Insights appear after a few days of talking with Rivertide.')).toBeTruthy();
+    expect(await screen.findByText('Insights appear after a few days of talking with Leafy.')).toBeTruthy();
   });
 
   it('starts dictation from the quick actions', async () => {

@@ -20,7 +20,7 @@ const RESULTS: readonly ResultRow[] = [
 
 /**
  * The Leafy palette as it appears in the app (⌘⇧Space): one search over documents, history and
- * everything Rivertide remembers, with "Ask Leafy" at the bottom. Example content.
+ * everything Leafy remembers, with "Ask Leafy" at the bottom. Example content.
  */
 export function LeafyPalette() {
   return (

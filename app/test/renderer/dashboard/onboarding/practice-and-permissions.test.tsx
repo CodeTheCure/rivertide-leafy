@@ -28,7 +28,7 @@ describe('OnboardingPage practice and permissions steps', () => {
   it('asks for the microphone and shows the new status in words', async () => {
     // Arrange
     bridge.setState((s) => ({ ...s, permissions: { ...s.permissions, microphone: 'not-determined' } }));
-    await renderStep('permissions', 'Let Rivertide hear and type');
+    await renderStep('permissions', 'Let Leafy hear and type');
     const microphone = screen.getByRole('heading', { level: 2, name: 'Microphone' }).closest('li') as HTMLElement;
     await within(microphone).findByText('Not yet');
     expect(screen.getByText('You can do this later in Settings.')).toBeTruthy();
@@ -45,7 +45,7 @@ describe('OnboardingPage practice and permissions steps', () => {
     // Arrange
     const invoke = vi.spyOn(bridge, 'invoke');
     bridge.setState((s) => ({ ...s, permissions: { ...s.permissions, microphone: 'denied' } }));
-    await renderStep('permissions', 'Let Rivertide hear and type');
+    await renderStep('permissions', 'Let Leafy hear and type');
     const microphone = screen.getByRole('heading', { level: 2, name: 'Microphone' }).closest('li') as HTMLElement;
     await within(microphone).findByText('Blocked');
 
@@ -54,7 +54,7 @@ describe('OnboardingPage practice and permissions steps', () => {
 
     // Assert
     expect(within(microphone).queryByRole('button', { name: 'Allow' })).toBeNull();
-    expect(await within(microphone).findByText(/Turn on Rivertide in System Settings/)).toBeTruthy();
+    expect(await within(microphone).findByText(/Turn on Leafy in System Settings/)).toBeTruthy();
     expect(invoke).toHaveBeenCalledWith('permissions:openSettings', { kind: 'microphone' });
   });
 

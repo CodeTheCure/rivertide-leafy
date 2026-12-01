@@ -30,7 +30,7 @@ describe('json-store', () => {
   const readFile = (name = 'notes.json') => JSON.parse(readFileSync(file(name), 'utf8')) as unknown;
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'rivertide-store-'));
+    dir = mkdtempSync(join(tmpdir(), 'leafy-store-'));
     toasts = [];
     logger = memoryLogger();
   });

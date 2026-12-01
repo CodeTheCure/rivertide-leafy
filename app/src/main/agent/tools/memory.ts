@@ -18,7 +18,7 @@ export const titleFromBody = (body: string): string => {
 
 export const createNoteTool = defineTool({
   name: 'create_note',
-  description: 'Save a note in Rivertide (Notes & reminders page). Use for "take a note", "note to self", "write this down".',
+  description: 'Save a note in Leafy (Notes & reminders page). Use for "take a note", "note to self", "write this down".',
   risk: 'act',
   schema: z.object({
     title: z.string().trim().max(200).optional(),
@@ -33,7 +33,7 @@ export const createNoteTool = defineTool({
 
 export const searchNotesTool = defineTool({
   name: 'search_notes',
-  description: 'Search the person’s Rivertide notes.',
+  description: 'Search the person’s Leafy notes.',
   risk: 'read',
   untrustedOutput: true,
   schema: z.object({ query }),
@@ -81,7 +81,7 @@ export const recallFactsTool = defineTool({
 
 export const searchDocumentsTool = defineTool({
   name: 'search_documents',
-  description: 'Search documents the person imported into Rivertide (care plans, letters, discharge notes).',
+  description: 'Search documents the person imported into Leafy (care plans, letters, discharge notes).',
   risk: 'read',
   untrustedOutput: true,
   schema: z.object({ query }),
@@ -97,7 +97,7 @@ export const searchDocumentsTool = defineTool({
 
 export const searchHistoryTool = defineTool({
   name: 'search_history',
-  description: 'Search what the person dictated, asked or commanded before (their Rivertide history).',
+  description: 'Search what the person dictated, asked or commanded before (their Leafy history).',
   risk: 'read',
   untrustedOutput: true,
   schema: z.object({ query, limit: z.number().int().min(1).max(10).optional() }),

@@ -30,7 +30,7 @@ describe('tool registry', () => {
   it('has the full tool set with unique names', () => {
     const names = createAllTools().map((tool) => tool.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(names).toEqual(expect.arrayContaining(['open_app', 'quit_app', 'get_weather', 'compose_email', 'run_shortcut', 'open_rivertide']));
+    expect(names).toEqual(expect.arrayContaining(['open_app', 'quit_app', 'get_weather', 'compose_email', 'run_shortcut', 'open_leafy']));
     expect(names).toHaveLength(34);
   });
 
@@ -64,8 +64,8 @@ describe('toProviderSchema', () => {
 });
 
 describe('file path checks', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rivertide-tools-'));
-  const outside = mkdtempSync(join(tmpdir(), 'rivertide-outside-'));
+  const root = mkdtempSync(join(tmpdir(), 'leafy-tools-'));
+  const outside = mkdtempSync(join(tmpdir(), 'leafy-outside-'));
   writeFileSync(join(root, 'letter.pdf'), 'x');
   writeFileSync(join(root, 'evil.command'), 'x');
   writeFileSync(join(root, 'run-me'), '#!/bin/sh\n', { mode: 0o755 });

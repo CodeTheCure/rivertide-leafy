@@ -64,7 +64,7 @@ const TOOL_ICONS: Readonly<Record<string, IconName>> = {
   run_shortcut: 'zap',
   list_shortcuts: 'list',
   open_system_settings: 'settings',
-  open_rivertide: 'leaf',
+  open_leafy: 'leaf',
   get_weather: 'cloud-sun',
 };
 

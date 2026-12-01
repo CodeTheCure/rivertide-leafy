@@ -52,7 +52,7 @@ export function AboutSection() {
   const renderDetails = () => {
     if (info.loading) return <DetailsSkeleton />;
     if (info.error || !info.data) {
-      return <PageError message={`Rivertide couldn’t read its version details. ${info.error ?? ''}`.trim()} onRetry={info.reload} />;
+      return <PageError message={`Leafy couldn’t read its version details. ${info.error ?? ''}`.trim()} onRetry={info.reload} />;
     }
     return <Details info={info.data} />;
   };
@@ -60,13 +60,13 @@ export function AboutSection() {
   return (
     <SectionFrame title="About">
       <SettingGroup
-        title="Rivertide"
+        title="Leafy"
         actions={info.data?.isDev ? <Badge tone="warn">Development build</Badge> : null}
       >
         {renderDetails()}
       </SettingGroup>
       <SettingGroup title="Who makes it">
-        <p>Rivertide is made by Code the Cure.</p>
+        <p>Leafy is made by Code the Cure.</p>
         <div className="settings-actions">
           <Button variant="quiet" iconEnd={ExternalLink} onClick={() => void openExternal(CODE_THE_CURE_URL)}>
             codethecure.org

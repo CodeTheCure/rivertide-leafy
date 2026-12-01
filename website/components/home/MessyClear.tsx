@@ -36,7 +36,7 @@ function FillWord({ word, progress, start, end }: { readonly word: SpokenWord; r
 function CleanSentence() {
   return (
     <>
-      <p className="rt-label">What Rivertide types</p>
+      <p className="rt-label">What Leafy types</p>
       <p className="messy__sentence">{MESSY_CLEAN}</p>
     </>
   );
@@ -49,7 +49,7 @@ function StaticWord({ word }: { readonly word: SpokenWord }) {
 /**
  * "Messy in, clear out". A real-sounding transcript fills in word by word as you scroll (Code the
  * Cure's filled-word effect), then the ums, restarts and take-backs fade and get struck out, and the
- * sentence Rivertide would type comes into focus underneath.
+ * sentence Leafy would type comes into focus underneath.
  */
 export function MessyClear() {
   const ref = useRef<HTMLElement>(null);

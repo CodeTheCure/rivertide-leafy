@@ -22,8 +22,8 @@ function forkWorker(options: WakeRuntimeOptions): WakeChild {
   const env: Record<string, string> = Object.fromEntries(
     Object.entries(process.env).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
   );
-  if (options.isPackaged) env['RIVERTIDE_ORT_MODULE'] = join(options.resourcesPath, 'node_modules', 'onnxruntime-node');
-  const child = utilityProcess.fork(join(__dirname, WORKER_FILE), [], { serviceName: 'Rivertide Wake Word', env });
+  if (options.isPackaged) env['LEAFY_ORT_MODULE'] = join(options.resourcesPath, 'node_modules', 'onnxruntime-node');
+  const child = utilityProcess.fork(join(__dirname, WORKER_FILE), [], { serviceName: 'Leafy Wake Word', env });
   return {
     postMessage: (message) => child.postMessage(message),
     kill: () => { child.kill(); },

@@ -88,7 +88,7 @@ export function MeetLeafy() {
           <LeafyPalette />
           <p className="meet__caption">
             <Keys keys={['⌘', '⇧', 'Space']} /> opens Leafy anywhere: one search over your files, notes, history and everything
-            Rivertide remembers.
+            Leafy remembers.
           </p>
         </div>
       </div>

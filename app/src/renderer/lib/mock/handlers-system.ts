@@ -21,7 +21,7 @@ function providerName(id: string): string {
 
 function testProvider(ctx: MockContext, kind: 'llm' | 'stt', providerId: string) {
   const info = PROVIDERS.find((p) => p.id === providerId);
-  if (!info) return { ok: false, latencyMs: null, message: 'Rivertide doesn’t know that provider.' };
+  if (!info) return { ok: false, latencyMs: null, message: 'Leafy doesn’t know that provider.' };
   if (providerId === 'ollama') {
     return { ok: false, latencyMs: null, message: 'Couldn’t reach Ollama on this computer. Open the Ollama app, then test again.' };
   }
@@ -66,7 +66,7 @@ export function systemHandlers(ctx: MockContext): Pick<MockHandlers, SystemChann
       platform: 'darwin',
       arch: 'arm64',
       electron: '44.7.2',
-      userDataPath: '~/Library/Application Support/Rivertide',
+      userDataPath: '~/Library/Application Support/Leafy',
       isDev: true,
     }),
     'settings:get': () => ctx.get().settings,
@@ -123,7 +123,7 @@ export function systemHandlers(ctx: MockContext): Pick<MockHandlers, SystemChann
     },
     'window:close': () => OK,
     'window:minimize': () => OK,
-    'data:export': () => ({ path: `~/Downloads/Rivertide export ${dayKey(ctx.now())}` }),
+    'data:export': () => ({ path: `~/Downloads/Leafy export ${dayKey(ctx.now())}` }),
     'data:wipe': () => {
       ctx.set((s) => wipedState(s));
       for (const domain of ['history', 'knowledge', 'dictionary', 'documents', 'chats', 'notes', 'reminders', 'dynamics'] as const) {

@@ -43,7 +43,9 @@ const WINDOWS_PANES: Readonly<Record<SettingsPane, string>> = {
 export interface SystemDeps {
   readonly platform: NodeJS.Platform;
   readonly exec: ExecFn;
-  readonly desktopDir: string;
+  /** Where screenshots are saved (`~/Pictures/Leafy`). */
+  readonly screenshotsDir: string;
+  readonly mkdir: (dir: string) => Promise<void>;
   readonly openExternal: (url: string) => Promise<void>;
   readonly readTextFile: (path: string) => Promise<string | null>;
 }
@@ -66,15 +68,15 @@ export function parsePmsetBattery(stdout: string): BatteryState | null {
   return { percent: Number(match[1]), charging: state === 'charging' || state === 'charged' || state === 'finishing charge', onBattery: /Battery Power/.test(stdout) };
 }
 
-/** "Rivertide screenshot 2026-10-15 at 14.03.22.png" */
+/** "Leafy screenshot 2026-10-15 at 14.03.22.png" */
 export function screenshotName(now: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
   const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  return `Rivertide screenshot ${date} at ${pad(now.getHours())}.${pad(now.getMinutes())}.${pad(now.getSeconds())}.png`;
+  return `Leafy screenshot ${date} at ${pad(now.getHours())}.${pad(now.getMinutes())}.${pad(now.getSeconds())}.png`;
 }
 
 function ensureOk(result: ExecResult, what: string): void {
-  if (!result.ok) throw new OsActionError(`I couldn’t ${what}. Rivertide may need permission in System Settings → Privacy & Security.`, { cause: new Error(result.error ?? 'failed') });
+  if (!result.ok) throw new OsActionError(`I couldn’t ${what}. Leafy may need permission in System Settings → Privacy & Security.`, { cause: new Error(result.error ?? 'failed') });
 }
 
 export function createSystemControls(deps: SystemDeps): SystemControls {
@@ -152,7 +154,8 @@ export function createSystemControls(deps: SystemDeps): SystemControls {
   }
 
   async function screenshot(now: Date): Promise<string> {
-    const path = join(deps.desktopDir, screenshotName(now));
+    await deps.mkdir(deps.screenshotsDir);
+    const path = join(deps.screenshotsDir, screenshotName(now));
     if (mac) ensureOk(await deps.exec('screencapture', ['-x', path], { timeoutMs: 10_000 }), 'take a screenshot');
     else if (linux) ensureOk(await deps.exec('gnome-screenshot', ['-f', path], { timeoutMs: 10_000 }), 'take a screenshot');
     else throw notAvailable('Taking a screenshot');

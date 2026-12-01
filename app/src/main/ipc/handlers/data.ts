@@ -1,7 +1,7 @@
 /**
  * Settings → Privacy: export a copy of everything (never the API keys) and wipe everything.
  */
-import { app, BrowserWindow, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, session, shell } from 'electron';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
@@ -20,9 +20,9 @@ const RELAUNCH_DELAY_MS = 150;
 const MAX_NAME_ATTEMPTS = 100;
 
 const EXPORT_README = [
-  'Rivertide export',
+  'Leafy export',
   '',
-  'This folder is a copy of what Rivertide keeps on your computer:',
+  'This folder is a copy of what Leafy keeps on your computer:',
   '  data/       settings, history, notes, reminders, knowledge, dictionary, chats (JSON files)',
   '  documents/  the text of documents you imported',
   '',
@@ -32,10 +32,10 @@ const EXPORT_README = [
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
-/** "Rivertide Export 2026-10-15 14.03" in local time (dots: colons aren't allowed in Finder names). */
+/** "Leafy Export 2026-10-15 14.03" in local time (dots: colons aren't allowed in Finder names). */
 export function exportFolderName(date: Date): string {
   const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  return `Rivertide Export ${day} ${pad(date.getHours())}.${pad(date.getMinutes())}`;
+  return `Leafy Export ${day} ${pad(date.getHours())}.${pad(date.getMinutes())}`;
 }
 
 /** Secrets (and their backups) and half-written temp files are never exported. */
@@ -73,7 +73,26 @@ export async function wipeData(ctx: AppContext, deps: DataHandlerDeps): Promise<
   deps.closeStores();
   const dirs = [ctx.paths.data, ctx.paths.documents, ctx.paths.media];
   await Promise.all(dirs.map((dir) => rm(dir, { recursive: true, force: true })));
-  ctx.logger.child('data').warn('all Rivertide data was deleted at the user\'s request');
+  ctx.logger.child('data').warn('all Leafy data was deleted at the user\'s request');
+}
+
+/**
+ * A native, cannot-be-forged ask before erasing everything. The renderer's typed "DELETE" proves
+ * intent; this proves the person is really there (and is not just a stray page script).
+ */
+async function confirmWipe(): Promise<boolean> {
+  const options = {
+    type: 'warning' as const,
+    buttons: ['Cancel', 'Delete everything'],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true,
+    message: 'Delete all your Leafy data?',
+    detail: 'Notes, history, chats, documents and settings on this computer are erased, and Leafy restarts like a new install. This cannot be undone.',
+  };
+  const parent = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null;
+  const { response } = parent ? await dialog.showMessageBox(parent, options) : await dialog.showMessageBox(options);
+  return response === 1;
 }
 
 export function registerDataHandlers(ctx: AppContext, handle: Handle, deps: DataHandlerDeps): void {
@@ -84,6 +103,7 @@ export function registerDataHandlers(ctx: AppContext, handle: Handle, deps: Data
     return { path };
   });
   handle('data:wipe', async () => {
+    if (!(await confirmWipe())) throw new Error('Nothing was deleted.');
     await wipeData(ctx, deps);
     await session.defaultSession.clearStorageData().catch((error: unknown) => log.error('could not clear browser storage', { error }));
     // Reply first, then start over with empty data. app.exit() skips will-quit, so destroy the

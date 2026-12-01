@@ -22,7 +22,7 @@ export type Handler<C extends InvokeChannel> = (
 ) => Promise<InvokeResult<C>> | InvokeResult<C>;
 
 export interface HandleOptions {
-  /** Restrict which windows may call this channel. Default: every Rivertide window except engine. */
+  /** Restrict which windows may call this channel. Default: every Leafy window except engine. */
   readonly allow?: readonly WindowKind[];
 }
 

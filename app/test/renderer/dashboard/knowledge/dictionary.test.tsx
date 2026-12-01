@@ -31,7 +31,7 @@ describe('Knowledge — Dictionary', () => {
     const row = within(table).getByRole('rowheader', { name: /Oxaliplatin/ }).closest('tr') as HTMLElement;
     expect(within(row).getByText('ox ally platin')).toBeTruthy();
     expect(within(row).getByText('Added by you')).toBeTruthy();
-    expect(screen.getByText('Add names and medicines Rivertide mishears.')).toBeTruthy();
+    expect(screen.getByText('Add names and medicines Leafy mishears.')).toBeTruthy();
   });
 
   it('adds a word with its mishearings after the form is valid', async () => {

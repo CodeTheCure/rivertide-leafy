@@ -1,6 +1,6 @@
 /**
  * Renderer hardening:
- *  - `app://rivertide/<page>.html` serves the built renderer from `dist/` (no file:// access),
+ *  - `app://leafy/<page>.html` serves the built renderer from `dist/` (no file:// access),
  *    with path-traversal protection and a strict Content-Security-Policy header.
  *  - In development the same CSP (plus the Vite origin, HMR websocket and inline preamble) is
  *    injected into dev-server responses.
@@ -23,6 +23,8 @@ const PROD_CSP_DIRECTIVES = [
   "connect-src 'self'",
   "worker-src 'self' blob:",
   "object-src 'none'",
+  "frame-src 'none'",
+  "form-action 'none'",
   "base-uri 'none'",
   "frame-ancestors 'none'",
 ] as const;
@@ -125,7 +127,7 @@ const textResponse = (status: number, text: string): Response =>
   new Response(text, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 
 /**
- * Serves `distDir` over app://rivertide/ (after `app` is ready). `resolveAppFile` blocks traversal;
+ * Serves `distDir` over app://leafy/ (after `app` is ready). `resolveAppFile` blocks traversal;
  * `realpath` is deliberately not used because it is unreliable inside packaged asar archives.
  */
 export function installAppProtocol(distDir: string, logger: Logger): void {
@@ -149,7 +151,7 @@ export function installAppProtocol(distDir: string, logger: Logger): void {
       const code = (error as NodeJS.ErrnoException).code;
       if (code === 'ENOENT' || code === 'EISDIR') return textResponse(404, 'Not found');
       log.error('could not serve file', { url: request.url, error });
-      return textResponse(500, 'Could not load this part of Rivertide');
+      return textResponse(500, 'Could not load this part of Leafy');
     }
   });
 }
@@ -237,13 +239,13 @@ function guardContents(contents: WebContents, allowedOrigin: string, log: Logger
   contents.on('will-redirect', guardNavigation);
 }
 
-/** Applies to every webContents Rivertide ever creates. Call before creating windows. */
+/** Applies to every webContents Leafy ever creates. Call before creating windows. */
 export function installNavigationGuards(allowedOrigin: string, logger: Logger): void {
   const log = logger.child('navigation');
   app.on('web-contents-created', (_event, contents) => guardContents(contents, allowedOrigin, log));
 }
 
-/** The origin our pages load from: the dev server in development, app://rivertide otherwise. */
+/** The origin our pages load from: the dev server in development, app://leafy otherwise. */
 export function appOrigin(devServerUrl: string | null): string {
   return (devServerUrl && originOf(devServerUrl)) || APP_ORIGIN;
 }

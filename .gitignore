@@ -8,7 +8,7 @@ coverage/
 *.log
 .DS_Store
 reference/
-app/native/rivertide-helper
+app/native/leafy-helper
 app/native/build/
 .env
 .env.*
@@ -17,3 +17,5 @@ app/native/build/
 app/resources/wake-word/melspectrogram.onnx
 app/resources/wake-word/embedding_model.onnx
 app/resources/wake-word/moonshine-*
+# The old standalone Rivertide site: its own repo, merged into website/public/rivertide
+rivertide-website/

@@ -1,9 +1,9 @@
 /**
- * The `window.rivertide` bridge, built over an ipcRenderer-like object. Only channels listed in
+ * The `window.leafy` bridge, built over an ipcRenderer-like object. Only channels listed in
  * shared/ipc-channels.ts pass; validation happens in main (no zod here, the preload stays tiny).
  * `on()` returns an unsubscribe that removes exactly that listener and nothing else.
  */
-import type { InvokeRequest, InvokeResult, RivertideBridge } from '../shared/ipc';
+import type { InvokeRequest, InvokeResult, LeafyBridge } from '../shared/ipc';
 import { EVENT_CHANNELS, INVOKE_CHANNELS, SEND_CHANNELS, type InvokeChannel } from '../shared/ipc-channels';
 
 type IpcListener = (event: unknown, ...args: unknown[]) => void;
@@ -19,16 +19,16 @@ const INVOKE_SET: ReadonlySet<string> = new Set(INVOKE_CHANNELS);
 const SEND_SET: ReadonlySet<string> = new Set(SEND_CHANNELS);
 const EVENT_SET: ReadonlySet<string> = new Set(EVENT_CHANNELS);
 
-export function toBridgePlatform(platform: string): RivertideBridge['platform'] {
+export function toBridgePlatform(platform: string): LeafyBridge['platform'] {
   return platform === 'darwin' || platform === 'win32' ? platform : 'linux';
 }
 
-export function createBridge(ipc: IpcRendererLike, platform: string): RivertideBridge {
+export function createBridge(ipc: IpcRendererLike, platform: string): LeafyBridge {
   const invoke = <C extends InvokeChannel>(channel: C, request: InvokeRequest<C>): Promise<InvokeResult<C>> => {
     if (!INVOKE_SET.has(channel)) return Promise.reject(new Error(`Unknown channel "${String(channel)}".`));
     return ipc.invoke(channel, request) as Promise<InvokeResult<C>>;
   };
-  const bridge: RivertideBridge = {
+  const bridge: LeafyBridge = {
     invoke,
     send(channel, payload) {
       if (!SEND_SET.has(channel)) throw new Error(`Unknown channel "${String(channel)}".`);

@@ -5,7 +5,7 @@
  * build green whether or not the mock file exists yet.
  */
 import type { EventChannel, InvokeChannel } from '@shared/ipc-channels';
-import type { EventPayload, InvokeRequest, InvokeResult, RivertideBridge } from '@shared/ipc';
+import type { EventPayload, InvokeRequest, InvokeResult, LeafyBridge } from '@shared/ipc';
 import { DEFAULT_SETTINGS } from '@shared/settings';
 import { installMockBridge, isElectron } from '../ipc';
 import { reportError } from './bridge';
@@ -43,7 +43,7 @@ function fallbackAnswer(channel: InvokeChannel): unknown {
 }
 
 /** A minimal in-memory bridge. `emit` lets dev harnesses push events. */
-export function createFallbackBridge(): RivertideBridge & { emit<C extends EventChannel>(channel: C, payload: EventPayload<C>): void } {
+export function createFallbackBridge(): LeafyBridge & { emit<C extends EventChannel>(channel: C, payload: EventPayload<C>): void } {
   const listeners = new Map<EventChannel, ReadonlySet<Listener>>();
   return {
     platform: 'darwin',

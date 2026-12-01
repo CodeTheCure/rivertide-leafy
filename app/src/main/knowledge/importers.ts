@@ -132,7 +132,7 @@ async function convertWithTextutil(path: string, name: string, deps: ImporterDep
     });
     return stdout;
   } catch (error) {
-    throw new ImportError(`${name}: Rivertide couldn't read this file. It may be damaged or password-protected. Try saving it again as a PDF.`, { cause: error });
+    throw new ImportError(`${name}: Leafy couldn't read this file. It may be damaged or password-protected. Try saving it again as a PDF.`, { cause: error });
   }
 }
 
@@ -141,7 +141,7 @@ async function readPdf(bytes: Uint8Array, name: string, deps: ImporterDeps): Pro
     return await withTimeout(deps.pdfToText(bytes), PDF_TIMEOUT_MS, `${name}: This PDF took too long to read.`);
   } catch (error) {
     if (error instanceof ImportError) throw error;
-    throw new ImportError(`${name}: Rivertide couldn't read this PDF. It may be damaged, password-protected or only contain scanned images.`, { cause: error });
+    throw new ImportError(`${name}: Leafy couldn't read this PDF. It may be damaged, password-protected or only contain scanned images.`, { cause: error });
   }
 }
 
@@ -157,13 +157,13 @@ export async function extractFileText(path: string, deps: ImporterDeps): Promise
   const kind = kindForExtension(extensionOf(path));
   if (!kind) throw new ImportError(`${name}: This kind of file isn't supported. Try a PDF, Word, text or web page file.`);
   const info = await deps.stat(path).catch((error: unknown) => {
-    throw new ImportError(`${name}: Rivertide couldn't find this file. It may have been moved.`, { cause: error });
+    throw new ImportError(`${name}: Leafy couldn't find this file. It may have been moved.`, { cause: error });
   });
   if (!info.isFile()) throw new ImportError(`${name}: This is a folder, not a file. Pick the files inside it instead.`);
   if (info.size > MAX_FILE_BYTES) throw new ImportError(`${name}: This file is larger than 25 MB. Try splitting it into smaller files.`);
   const raw = await rawText(path, kind, name, deps);
   const text = kind === 'html' ? htmlToText(raw) : normalizeText(raw);
   if (!text) throw new ImportError(`${name}: No readable text was found. If it's a scanned document, it may only contain pictures of text.`);
-  if (text.length > MAX_TEXT_CHARS) throw new ImportError(`${name}: This file has more text than Rivertide can keep (about 2 MB). Try splitting it into smaller files.`);
+  if (text.length > MAX_TEXT_CHARS) throw new ImportError(`${name}: This file has more text than Leafy can keep (about 2 MB). Try splitting it into smaller files.`);
   return { name, kind, text };
 }

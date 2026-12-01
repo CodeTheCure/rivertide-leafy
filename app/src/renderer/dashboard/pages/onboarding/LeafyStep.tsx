@@ -20,7 +20,7 @@ function shortcuts(palette: string): readonly Shortcut[] {
     { keys: 'Control+fn', does: 'Hold to ask a question. The answer appears at your cursor.' },
     { keys: 'Shift+fn', does: 'Hold to give Leafy a command.' },
     { keys: palette, does: 'Open Leafy’s palette.' },
-    { keys: ['Esc'], does: 'Cancel what Rivertide is doing.' },
+    { keys: ['Esc'], does: 'Cancel what Leafy is doing.' },
   ];
 }
 

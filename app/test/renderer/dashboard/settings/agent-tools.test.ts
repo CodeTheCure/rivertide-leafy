@@ -29,10 +29,10 @@ describe('AGENT_TOOLS', () => {
     const read = toolsByRisk('read').map((t) => t.id);
 
     // Assert
-    expect(confirm).toEqual(['quit_app', 'lock_screen', 'sleep_display', 'type_text', 'run_shortcut']);
-    expect(read).toHaveLength(11);
+    expect(confirm).toEqual(['quit_app', 'lock_screen', 'sleep_display', 'take_screenshot', 'read_clipboard', 'type_text', 'run_shortcut']);
+    expect(read).toHaveLength(10);
     expect(read).toContain('get_weather');
-    expect(toolsByRisk('act')).toHaveLength(17);
+    expect(toolsByRisk('act')).toHaveLength(16);
   });
 
   it('flags the tools that use the internet', () => {

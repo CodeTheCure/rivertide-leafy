@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Providers Rivertide can talk to. Keys live in main-only encrypted storage, never here. */
+/** Providers Leafy can talk to. Keys live in main-only encrypted storage, never here. */
 export const LLM_PROVIDER_IDS = ['anthropic', 'groq', 'openai', 'openrouter', 'ollama', 'custom'] as const;
 export const STT_PROVIDER_IDS = ['groq', 'openai', 'custom', 'local'] as const;
 export const LLM_ROLES = ['polish', 'answer', 'agent', 'chat', 'extract'] as const;
@@ -16,6 +16,12 @@ const roleSchema = z.object({
 });
 
 const accelerator = z.string().max(60);
+
+/** A web address an API key may be sent to; other schemes (file:, javascript:) are refused. */
+const providerBaseUrl = z.string().url().max(300).refine(
+  (value) => /^https?:\/\//i.test(value),
+  'Use an address that starts with http:// or https://.',
+);
 
 export const SettingsSchema = z.object({
   version: z.literal(1),
@@ -40,7 +46,7 @@ export const SettingsSchema = z.object({
       extract: roleSchema,
     }),
     /** Base URL overrides (ollama, custom, openrouter mirrors). */
-    baseUrls: z.record(z.string(), z.string().url().max(300)),
+    baseUrls: z.record(z.string(), providerBaseUrl),
   }),
   stt: z.object({
     providerId: z.enum(STT_PROVIDER_IDS),

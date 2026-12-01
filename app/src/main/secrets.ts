@@ -81,7 +81,7 @@ export function createSecretsService(ctx: AppContext, safe: SafeStorageLike = sa
       }
     },
     set(id, value) {
-      if (!SECRET_ID_SET.has(id)) throw new Error('That provider is not one Rivertide knows about.');
+      if (!SECRET_ID_SET.has(id)) throw new Error('That provider is not one Leafy knows about.');
       const trimmed = value.trim();
       if (!trimmed) throw new Error('The key is empty. Paste the whole key and try again.');
       if (!isEncryptionAvailable()) throw new Error(ENCRYPTION_UNAVAILABLE_MESSAGE);

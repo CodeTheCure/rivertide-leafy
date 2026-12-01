@@ -2,7 +2,7 @@
 import type { RenderResult } from '@testing-library/react';
 import type { InvokeChannel } from '@shared/ipc-channels';
 import type { Settings } from '@shared/settings';
-import type { RivertideBridge } from '@shared/ipc';
+import type { LeafyBridge } from '@shared/ipc';
 import { KnowledgePage } from '../../../../src/renderer/dashboard/pages/knowledge/KnowledgePage';
 import { PresentationProvider } from '../../../../src/renderer/dashboard/app-context';
 import { installMockBridge } from '../../../../src/renderer/lib/ipc';
@@ -34,10 +34,10 @@ export function renderWithAppearance(bridge: MockBridge, appearance: Partial<Set
 
 /** Installs a bridge that fails one channel with `message` and forwards everything else to `bridge`. */
 export function failChannel(bridge: MockBridge, channel: InvokeChannel, message: string): void {
-  const failing: RivertideBridge = {
+  const failing: LeafyBridge = {
     ...bridge,
     invoke: ((name: InvokeChannel, request: never) =>
-      name === channel ? Promise.reject(new Error(message)) : bridge.invoke(name, request)) as RivertideBridge['invoke'],
+      name === channel ? Promise.reject(new Error(message)) : bridge.invoke(name, request)) as LeafyBridge['invoke'],
   };
   installMockBridge(failing);
 }

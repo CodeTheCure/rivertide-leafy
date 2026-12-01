@@ -1,5 +1,5 @@
 /**
- * Word-level diff between what the user said (raw transcript) and what Rivertide wrote (output).
+ * Word-level diff between what the user said (raw transcript) and what Leafy wrote (output).
  * Words are compared case- and punctuation-insensitively, so "um," vs "Um" counts as the same word
  * while the original text is preserved for display.
  */

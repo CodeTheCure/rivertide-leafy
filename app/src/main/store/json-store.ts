@@ -129,12 +129,12 @@ export function createStoreRegistry(options: StoreRegistryOptions): StoreRegistr
     const keptAs = setAsideCorrupt(name, file);
     if (backup.ok) {
       logger.warn('unreadable file restored from backup', { store: name, reason: primary.reason, keptAs });
-      toast('info', `Rivertide restored your ${name} from a backup copy because the saved file couldn't be read.`);
+      toast('info', `Leafy restored your ${name} from a backup copy because the saved file couldn't be read.`);
       return { value: backup.value, primaryGood: false, needsWrite: true };
     }
     logger.error('unreadable file and no usable backup; starting fresh', { store: name, reason: primary.reason, keptAs });
-    const kept = keptAs ? ` The old file was kept as ${basename(keptAs)} in Rivertide's data folder.` : '';
-    toast('error', `Rivertide couldn't read your saved ${name}, so that part started fresh.${kept}`);
+    const kept = keptAs ? ` The old file was kept as ${basename(keptAs)} in Leafy's data folder.` : '';
+    toast('error', `Leafy couldn't read your saved ${name}, so that part started fresh.${kept}`);
     return { value: defaults, primaryGood: false, needsWrite: false };
   }
 
@@ -163,7 +163,7 @@ export function createStoreRegistry(options: StoreRegistryOptions): StoreRegistr
         (error: unknown) => {
           dirty = true;
           logger.error('could not save file', { store: name, error });
-          if (!reportedFailure) toast('error', `Rivertide couldn't save your ${name}. It will try again on the next change.`);
+          if (!reportedFailure) toast('error', `Leafy couldn't save your ${name}. It will try again on the next change.`);
           reportedFailure = true;
           throw error;
         },

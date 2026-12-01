@@ -2,7 +2,7 @@
  * Opt-in "Hey Leafy" listening: while enabled, the engine keeps the speech-capture microphone
  * stream open (shared with captures, so a summoned command starts instantly) and streams 80 ms
  * frames of 16 kHz audio to main, where a utility process runs the detector. Nothing is sent while
- * Rivertide records a command or speaks (plus a short tail so Leafy's own voice never wakes it);
+ * Leafy records a command or speaks (plus a short tail so Leafy's own voice never wakes it);
  * the first frame after any pause is marked `fresh` so the detector starts over. Disabling closes
  * the stream so the macOS mic indicator turns off.
  */
@@ -13,7 +13,7 @@ import { describeError, type Reporter } from './report';
 
 export type WakeGate = 'capturing' | 'speaking';
 
-/** After Rivertide stops speaking, keep ignoring the room this long (speaker echo and reverb). */
+/** After Leafy stops speaking, keep ignoring the room this long (speaker echo and reverb). */
 export const SPEECH_TAIL_MS = 700;
 
 export interface WakeStreams {

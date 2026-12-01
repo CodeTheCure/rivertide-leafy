@@ -86,7 +86,7 @@ export function DictionaryDialog({ entry, onClose }: DictionaryDialogProps) {
       open
       onClose={onClose}
       title={entry ? 'Edit word' : 'Add a word'}
-      description="Rivertide swaps what it hears for the spelling you choose."
+      description="Leafy swaps what it hears for the spelling you choose."
       initialFocus={refs.term}
       dismissible={!saving}
       actions={actions}
@@ -95,7 +95,7 @@ export function DictionaryDialog({ entry, onClose }: DictionaryDialogProps) {
         <Field label="Word" help="Spelled the way you want it, like “Oxaliplatin”." error={shownError('term')} required>
           <TextInput ref={refs.term} value={draft.term} autoComplete="off" onChange={(e) => update({ term: e.target.value })} onBlur={() => touch('term')} />
         </Field>
-        <Field label="Replaces" help="What Rivertide hears instead, separated by commas." error={shownError('replaces')} optional>
+        <Field label="Replaces" help="What Leafy hears instead, separated by commas." error={shownError('replaces')} optional>
           <TextInput ref={refs.replaces} value={draft.replaces} autoComplete="off" placeholder="ox ally platin, oxally platin" onChange={(e) => update({ replaces: e.target.value })} onBlur={() => touch('replaces')} />
         </Field>
         <ReplacesPreview raw={draft.replaces} />

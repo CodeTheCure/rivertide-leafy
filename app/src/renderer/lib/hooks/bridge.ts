@@ -10,7 +10,7 @@ import { errorMessage, invoke, on } from '../ipc';
 
 /** Renderer-side error sink. Renderers have no logger service, so this is the single place we print. */
 export function reportError(scope: string, error: unknown): void {
-  console.error(`[rivertide:${scope}]`, errorMessage(error), error);
+  console.error(`[leafy:${scope}]`, errorMessage(error), error);
 }
 
 /** `invoke` that always returns a promise (never throws synchronously). */

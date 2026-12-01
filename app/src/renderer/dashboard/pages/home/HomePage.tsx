@@ -22,13 +22,13 @@ interface Tip {
 }
 
 export const TIPS: readonly Tip[] = [
-  { text: 'Hold fn, speak, and let go. Rivertide writes it where your cursor is.' },
+  { text: 'Hold fn, speak, and let go. Leafy writes it where your cursor is.' },
   { text: 'Press fn twice quickly to keep listening hands-free. Press it again when you’re done.' },
   { text: 'Hold ctrl and fn to ask a question. The answer is pasted for you.' },
   { text: 'Hold shift and fn to ask Leafy to do something, like set a timer.' },
   { text: 'Open Leafy’s palette to search your notes, apps and files.', keys: 'palette' },
-  { text: 'Press Esc any time to cancel what Rivertide is doing.' },
-  { text: 'Add names and medicines Rivertide mishears in Knowledge → Dictionary.' },
+  { text: 'Press Esc any time to cancel what Leafy is doing.' },
+  { text: 'Add names and medicines Leafy mishears in Knowledge → Dictionary.' },
 ];
 
 /** Same tip all day, a different one tomorrow. */
@@ -54,7 +54,7 @@ function Hero({ compact }: { readonly compact: boolean }) {
       />
       <div className="home__hero-text">
         <p className="home__hero-status" role="status">{phase === 'idle' ? 'What would you like to do?' : phaseLabel(phase)}</p>
-        {heard ? <p className="home__hero-heard">“{heard}”</p> : <p className="home__hero-heard">Speak naturally. Rivertide writes clearly.</p>}
+        {heard ? <p className="home__hero-heard">“{heard}”</p> : <p className="home__hero-heard">Speak naturally. Leafy writes clearly.</p>}
         <QuickActions compact={compact} />
       </div>
     </Card>

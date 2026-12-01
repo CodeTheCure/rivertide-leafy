@@ -70,7 +70,7 @@ describe('paste and typing on every platform', () => {
 
 describe('system controls on Windows and Linux', () => {
   const deps = (platform: NodeJS.Platform, exec: ExecFn, files: Record<string, string> = {}) =>
-    createSystemControls({ platform, exec, desktopDir: '/home/me/Desktop', openExternal: vi.fn(async () => undefined), readTextFile: async (path) => files[path] ?? null });
+    createSystemControls({ platform, exec, screenshotsDir: '/home/me/Pictures/Leafy', mkdir: async () => undefined, openExternal: vi.fn(async () => undefined), readTextFile: async (path) => files[path] ?? null });
 
   it('uses pactl, gsettings, loginctl and sysfs on Linux', async () => {
     const { exec, calls } = recording((file, args) => (file === 'pactl' && args[0] === 'get-sink-volume' ? { stdout: 'Volume: front-left: 32768 /  50% / -18 dB' } : file === 'gsettings' ? { stdout: "'prefer-dark'" } : {}));
@@ -83,7 +83,7 @@ describe('system controls on Windows and Linux', () => {
     expect(await linux.battery()).toEqual({ percent: 77, charging: false, onBattery: true });
     await linux.lockScreen();
     await linux.sleepDisplay();
-    expect(await linux.screenshot(new Date(2026, 0, 2, 3, 4, 5))).toBe('/home/me/Desktop/Rivertide screenshot 2026-01-02 at 03.04.05.png');
+    expect(await linux.screenshot(new Date(2026, 0, 2, 3, 4, 5))).toBe('/home/me/Pictures/Leafy/Leafy screenshot 2026-01-02 at 03.04.05.png');
     await linux.openSettings('display');
     expect(calls.map(([file]) => file)).toEqual(['pactl', 'pactl', 'pactl', 'pactl', 'gsettings', 'gsettings', 'loginctl', 'xset', 'gnome-screenshot', 'gnome-control-center']);
   });

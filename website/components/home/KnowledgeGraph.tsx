@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
 /**
- * An example of what Rivertide remembers: people, medicines, appointments and symptoms you have
+ * An example of what Leafy remembers: people, medicines, appointments and symptoms you have
  * mentioned, linked together. HTML nodes keep the text readable at any width; the links are
  * hand-drawn curves in a stretched SVG that draws itself in when it scrolls into view.
  */
@@ -79,7 +79,7 @@ export function KnowledgeGraph() {
       <div className="graph__canvas">
         <Links narrow={false} />
         <Links narrow />
-        <ul className="graph__nodes" aria-label="Example of what Rivertide remembers">
+        <ul className="graph__nodes" aria-label="Example of what Leafy remembers">
           {NODES.map((node, index) => (
             <li
               key={node.id}
@@ -102,7 +102,7 @@ export function KnowledgeGraph() {
         </ul>
       </div>
       <figcaption className="graph__caption">
-        An example. Rivertide keeps this as plain files on your Mac, and you can read, change or delete any of it.
+        An example. Leafy keeps this as plain files on your Mac, and you can read, change or delete any of it.
       </figcaption>
     </figure>
   );

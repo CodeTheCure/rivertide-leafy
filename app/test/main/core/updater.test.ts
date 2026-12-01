@@ -67,7 +67,7 @@ describe('auto updates', () => {
     expect(updater.checkForUpdatesAndNotify).toHaveBeenCalledWith(UPDATE_NOTIFICATION);
   });
 
-  it('downloads in the background, installs on quit and writes to the Rivertide log', async () => {
+  it('downloads in the background, installs on quit and writes to the Leafy log', async () => {
     // Arrange
     const { updater, logger, loadUpdater } = setup();
 

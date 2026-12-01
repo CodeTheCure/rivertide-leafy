@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks a packaged Rivertide.app before it ships (used locally and by .github/workflows/release.yml):
+# Checks a packaged Leafy.app before it ships (used locally and by .github/workflows/release.yml):
 #   - the main executable and the native helper are universal (arm64 + x86_64)
 #   - the app and every nested binary (the helper included) pass a strict, deep signature check
 #   - the app carries entitlements.mac.plist and the Info.plist names/usage strings
@@ -13,7 +13,7 @@
 # --launch     also starts the app with a throwaway data folder and waits until the main process,
 #              the native helper and the audio engine report ready, then kills it
 #
-# Usage: bash scripts/verify-mac-build.sh [--release] [--artifacts] [--launch] [path/to/Rivertide.app]
+# Usage: bash scripts/verify-mac-build.sh [--release] [--artifacts] [--launch] [path/to/Leafy.app]
 set -euo pipefail
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
@@ -26,11 +26,11 @@ APP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 RELEASE_DIR="$APP_DIR/release"
 FUSES_CLI="$APP_DIR/../node_modules/.bin/electron-fuses"
 ASAR_CLI="$APP_DIR/../node_modules/.bin/asar"
-LOG_FILE="$HOME/Library/Logs/Rivertide/rivertide.log"
+LOG_FILE="$HOME/Library/Logs/Leafy/leafy.log"
 LAUNCH_TIMEOUT_S=60
 DISABLED_FUSES=(RunAsNode EnableNodeCliInspectArguments EnableNodeOptionsEnvironmentVariable GrantFileProtocolExtraPrivileges)
 ENABLED_FUSES=(EnableCookieEncryption EnableEmbeddedAsarIntegrityValidation OnlyLoadAppFromAsar)
-READY_MARKERS=('"msg":"Rivertide ready"' '"msg":"native helper ready"' '"msg":"engine ready"')
+READY_MARKERS=('"msg":"Leafy ready"' '"msg":"native helper ready"' '"msg":"engine ready"')
 
 MODE="adhoc"
 CHECK_ARTIFACTS=false
@@ -45,7 +45,7 @@ for arg in "$@"; do
     *) APP="$arg" ;;
   esac
 done
-APP="${APP:-$RELEASE_DIR/mac-universal/Rivertide.app}"
+APP="${APP:-$RELEASE_DIR/mac-universal/Leafy.app}"
 WORK_DIR="$(mktemp -d)"
 DMG_MOUNT=""
 
@@ -69,8 +69,8 @@ check_universal() {
 check_signatures() {
   local app="$1" output
   output="$(codesign --verify --deep --strict --verbose=2 "$app" 2>&1)" || { echo "$output" >&2; fail "app signature is invalid"; }
-  output="$(codesign --verify --strict "$app/Contents/Resources/native/rivertide-helper" 2>&1)" \
-    || { echo "$output" >&2; fail "rivertide-helper is not signed"; }
+  output="$(codesign --verify --strict "$app/Contents/Resources/native/leafy-helper" 2>&1)" \
+    || { echo "$output" >&2; fail "leafy-helper is not signed"; }
   pass "app and nested binaries pass codesign --verify --deep --strict"
   codesign -d --entitlements - --xml "$app" 2>/dev/null | grep -q "com.apple.security.device.audio-input" \
     || fail "app is missing the entitlements from resources/entitlements.mac.plist"
@@ -79,11 +79,11 @@ check_signatures() {
 
 check_info_plist() {
   local app="$1"
-  [[ "$(plist "$app" CFBundleIdentifier)" == "org.codethecure.rivertide" ]] || fail "unexpected CFBundleIdentifier"
-  [[ "$(plist "$app" CFBundleName)" == "Rivertide" ]] || fail "unexpected CFBundleName"
+  [[ "$(plist "$app" CFBundleIdentifier)" == "org.codethecure.leafy" ]] || fail "unexpected CFBundleIdentifier"
+  [[ "$(plist "$app" CFBundleName)" == "Leafy" ]] || fail "unexpected CFBundleName"
   [[ -n "$(plist "$app" NSMicrophoneUsageDescription)" ]] || fail "NSMicrophoneUsageDescription is missing"
   [[ -n "$(plist "$app" ElectronAsarIntegrity)" ]] || fail "ElectronAsarIntegrity is missing (asar integrity fuse would fail)"
-  pass "Info.plist: org.codethecure.rivertide, \"Rivertide\", microphone usage text, asar integrity"
+  pass "Info.plist: org.codethecure.leafy, \"Leafy\", microphone usage text, asar integrity"
 }
 
 check_fuses() {
@@ -100,7 +100,7 @@ check_fuses() {
 }
 
 # `npm run dev` rewrites dist-electron/ as a development bundle; packaging that by mistake would ship
-# an app that uses the "Rivertide Dev" data folder. esbuild folds `isDev` to a constant.
+# an app that uses the "Leafy Dev" data folder. esbuild folds `isDev` to a constant.
 check_production_bundle() {
   local out
   out="$(mktemp -d "$WORK_DIR/bundle.XXXX")"
@@ -114,9 +114,20 @@ check_production_bundle() {
 check_update_config() {
   local config="$1/Contents/Resources/app-update.yml"
   [[ -f "$config" ]] || fail "app-update.yml is missing (electron-updater would stay idle)"
-  grep -q "repo: rivertide-electron" "$config" && grep -q "owner: CodeTheCure" "$config" \
-    || fail "app-update.yml does not point at CodeTheCure/rivertide-electron"
-  pass "app-update.yml → github CodeTheCure/rivertide-electron"
+  grep -q "repo: rivertide-leafy" "$config" && grep -q "owner: CodeTheCure" "$config" \
+    || fail "app-update.yml does not point at CodeTheCure/rivertide-leafy"
+  pass "app-update.yml → github CodeTheCure/rivertide-leafy"
+}
+
+# Without the Apple secrets the build is unsigned (electron-builder finds no identity named "-").
+# That is expected there: only warn, since Gatekeeper handles it on the user's first open.
+check_unsigned() {
+  local output
+  if output="$(codesign --verify --deep --strict --verbose=2 "$1" 2>&1)"; then
+    pass "app and nested binaries pass codesign --verify (non-release build)"
+  else
+    echo "::warning::The app is not signed ($(head -n1 <<<"$output")); people will need to allow it in System Settings on first open."
+  fi
 }
 
 check_developer_id() {
@@ -140,16 +151,20 @@ verify_app() {
   local app="$1"
   [[ -d "$app" ]] || fail "no app at $app (run npm run dist:adhoc or npm run dist:signed first)"
   echo "Verifying $2 ($MODE)"
-  check_universal "$app/Contents/MacOS/Rivertide" "Rivertide"
-  check_universal "$app/Contents/Resources/native/rivertide-helper" "rivertide-helper"
-  check_signatures "$app"
+  check_universal "$app/Contents/MacOS/Leafy" "Leafy"
+  check_universal "$app/Contents/Resources/native/leafy-helper" "leafy-helper"
+  if [[ "$MODE" == "release" ]]; then
+    check_signatures "$app"
+  else
+    check_unsigned "$app"
+  fi
   check_info_plist "$app"
   check_fuses "$app"
   check_production_bundle "$app"
   check_update_config "$app"
   if [[ "$MODE" == "release" ]]; then
-    check_developer_id "$app" "Rivertide.app"
-    check_developer_id "$app/Contents/Resources/native/rivertide-helper" "rivertide-helper"
+    check_developer_id "$app" "Leafy.app"
+    check_developer_id "$app/Contents/Resources/native/leafy-helper" "leafy-helper"
     check_notarized "$app"
   fi
 }
@@ -164,17 +179,17 @@ verify_artifacts() {
   local zip dmg
   zip="$(only_file '*-mac-universal.zip')"
   ditto -x -k "$zip" "$WORK_DIR/zip" || fail "could not unpack $zip"
-  verify_app "$WORK_DIR/zip/Rivertide.app" "$(basename "$zip")"
+  verify_app "$WORK_DIR/zip/Leafy.app" "$(basename "$zip")"
   dmg="$(only_file '*-mac-universal.dmg')"
   DMG_MOUNT="$WORK_DIR/dmg"
   hdiutil attach "$dmg" -nobrowse -readonly -noautoopen -mountpoint "$DMG_MOUNT" -quiet || fail "could not mount $dmg"
-  verify_app "$DMG_MOUNT/Rivertide.app" "$(basename "$dmg")"
+  verify_app "$DMG_MOUNT/Leafy.app" "$(basename "$dmg")"
 }
 
 # Every marker after the first `"isDev":false` start line written since line `$1` of the log.
 launch_ready() {
   local recent marker
-  recent="$(tail -n +"$(($1 + 1))" "$LOG_FILE" 2>/dev/null | sed -n '/"isDev":false.*"Rivertide starting"/,$p')"
+  recent="$(tail -n +"$(($1 + 1))" "$LOG_FILE" 2>/dev/null | sed -n '/"isDev":false.*"Leafy starting"/,$p')"
   for marker in "${READY_MARKERS[@]}"; do
     grep -qF "$marker" <<<"$recent" || return 1
   done
@@ -190,7 +205,7 @@ smoke_launch() {
   local app="$1" start=0 pid second
   [[ -f "$LOG_FILE" ]] && start="$(wc -l <"$LOG_FILE" | tr -d ' ')"
   echo "Launching $app"
-  "$app/Contents/MacOS/Rivertide" --user-data-dir="$WORK_DIR/user-data" >/dev/null 2>&1 &
+  "$app/Contents/MacOS/Leafy" --user-data-dir="$WORK_DIR/user-data" >/dev/null 2>&1 &
   pid=$!
   for ((second = 0; second < LAUNCH_TIMEOUT_S; second++)); do
     if launch_ready "$start"; then
@@ -198,11 +213,11 @@ smoke_launch() {
       pass "launched: main process, native helper and audio engine ready in ~${second}s"
       return 0
     fi
-    kill -0 "$pid" 2>/dev/null || fail "Rivertide exited during launch (see $LOG_FILE and Console crash reports)"
+    kill -0 "$pid" 2>/dev/null || fail "Leafy exited during launch (see $LOG_FILE and Console crash reports)"
     sleep 1
   done
   stop_launched "$pid"
-  fail "Rivertide did not report ready within ${LAUNCH_TIMEOUT_S}s (see $LOG_FILE)"
+  fail "Leafy did not report ready within ${LAUNCH_TIMEOUT_S}s (see $LOG_FILE)"
 }
 
 verify_app "$APP" "$APP"

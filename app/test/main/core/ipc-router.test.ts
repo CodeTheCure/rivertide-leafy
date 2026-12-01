@@ -8,7 +8,7 @@ import type { WindowKind } from '../../../src/main/services';
 import { INVOKE_CHANNELS } from '../../../src/shared/ipc-channels';
 import { fakeContext, fakeWindows, memoryLogger } from './fakes';
 
-const ORIGIN = 'app://rivertide';
+const ORIGIN = 'app://leafy';
 
 type InvokeListener = (event: SenderEvent, ...args: unknown[]) => unknown;
 
@@ -94,7 +94,12 @@ describe('IPC router', () => {
     await expect(handlers.get('leafy:menu')?.(event(5), undefined)).rejects.toThrow(NOT_ALLOWED_MESSAGE);
     await expect(handlers.get('app:info')?.(event(2), undefined)).rejects.toThrow(NOT_ALLOWED_MESSAGE);
     expect(defaultAllow('island:pointer')).toEqual(['island']);
-    expect(defaultAllow('chat:send')).toEqual(['dashboard', 'island', 'leafy', 'palette']);
+    // Personal data and key/settings changes are dashboard-only; read-only settings are shared.
+    expect(defaultAllow('chat:send')).toEqual(['dashboard']);
+    expect(defaultAllow('history:get')).toEqual(['dashboard']);
+    expect(defaultAllow('data:wipe')).toEqual(['dashboard']);
+    expect(defaultAllow('settings:update')).toEqual(['dashboard']);
+    expect(defaultAllow('settings:get')).toEqual(['dashboard', 'island', 'leafy', 'palette']);
   });
 
   it('turns handler errors into plain messages and logs the detail', async () => {

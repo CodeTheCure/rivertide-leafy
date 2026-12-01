@@ -61,7 +61,7 @@ export function createLlmRouter(ctx: AppContext, overrides: RegistryOverrides = 
   }
 
   async function test(providerId: string): Promise<ProviderTestResult> {
-    if (!isLlmProviderId(providerId)) return { ok: false, latencyMs: null, message: 'That AI service isn’t one Rivertide knows.' };
+    if (!isLlmProviderId(providerId)) return { ok: false, latencyMs: null, message: 'That AI service isn’t one Leafy knows.' };
     if (!providers().isProviderConfigured(providerId)) {
       return { ok: false, latencyMs: null, message: new LlmError('not-configured', providerId).message };
     }

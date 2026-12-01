@@ -26,14 +26,14 @@ const PERMISSIONS: readonly PermissionSpec[] = [
     kind: 'microphone',
     icon: Mic,
     title: 'Microphone',
-    why: 'So Rivertide can hear you while you hold fn.',
+    why: 'So Leafy can hear you while you hold fn.',
     state: (status) => microphoneState(status.microphone),
   },
   {
     kind: 'accessibility',
     icon: Accessibility,
     title: 'Accessibility',
-    why: 'So Rivertide can type into other apps and notice the fn key.',
+    why: 'So Leafy can type into other apps and notice the fn key.',
     note: 'macOS may also ask for Input Monitoring. Allow that too, so the fn key works in every app.',
     state: (status) => accessibilityState(status.accessibility),
   },
@@ -106,7 +106,7 @@ function PermissionRow({ spec, status, onStatus }: PermissionRowProps) {
           </div>
         ) : null}
         {opened && state !== 'granted' ? (
-          <p className="onb-perm__note" role="status">Turn on Rivertide in System Settings, then come back. This page updates by itself.</p>
+          <p className="onb-perm__note" role="status">Turn on Leafy in System Settings, then come back. This page updates by itself.</p>
         ) : null}
         {allow.error ? <InlineError>{allow.error}</InlineError> : null}
         {open.error ? <InlineError>{open.error}</InlineError> : null}
@@ -122,8 +122,8 @@ export function PermissionsStep() {
 
   return (
     <>
-      <StepHeader lede="Rivertide needs two macOS permissions to hear you and to type for you." />
-      {error && !status ? <InlineError>{`Rivertide couldn’t check permissions. ${error} It will keep trying.`}</InlineError> : null}
+      <StepHeader lede="Leafy needs two macOS permissions to hear you and to type for you." />
+      {error && !status ? <InlineError>{`Leafy couldn’t check permissions. ${error} It will keep trying.`}</InlineError> : null}
       <ul className="onb-perms">
         {PERMISSIONS.map((spec) => (
           <PermissionRow key={spec.kind} spec={spec} status={status} onStatus={receive} />
@@ -134,7 +134,7 @@ export function PermissionsStep() {
           <Keyboard size={18} strokeWidth={ICON_STROKE} />
         </span>
         <p>
-          In System Settings → Keyboard, set “Press fn key to” → “Do Nothing” so the fn (globe) key is free for Rivertide.
+          In System Settings → Keyboard, set “Press fn key to” → “Do Nothing” so the fn (globe) key is free for Leafy.
         </p>
       </aside>
       <StepFooter

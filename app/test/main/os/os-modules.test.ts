@@ -67,12 +67,12 @@ describe('system controls (macOS commands, never executed for real)', () => {
     expect(parsePmsetBattery("Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t85%; discharging; 4:12 remaining present: true")).toEqual({ percent: 85, charging: false, onBattery: true });
     expect(parsePmsetBattery("Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t100%; charged; 0:00 remaining")).toEqual({ percent: 100, charging: true, onBattery: false });
     expect(parsePmsetBattery("Now drawing from 'AC Power'")).toBeNull();
-    expect(screenshotName(new Date(2026, 9, 15, 14, 3, 7))).toBe('Rivertide screenshot 2026-10-15 at 14.03.07.png');
+    expect(screenshotName(new Date(2026, 9, 15, 14, 3, 7))).toBe('Leafy screenshot 2026-10-15 at 14.03.07.png');
   });
 
   it('builds the right commands', async () => {
     const { exec, calls } = recordingExec((file) => (file === 'osascript' ? { stdout: 'output volume:40, output muted:false' } : {}));
-    const system = createSystemControls({ platform: 'darwin', exec, desktopDir: '/Users/me/Desktop', openExternal: vi.fn(), readTextFile: async () => null });
+    const system = createSystemControls({ platform: 'darwin', exec, screenshotsDir: '/Users/me/Pictures/Leafy', mkdir: async () => undefined, openExternal: vi.fn(), readTextFile: async () => null });
 
     expect(await system.changeVolume(10)).toEqual({ level: 50, muted: false });
     await system.setVolume(150);
@@ -87,17 +87,17 @@ describe('system controls (macOS commands, never executed for real)', () => {
       ['osascript', ['-e', 'set volume output volume 100 without output muted']],
       ['osascript', ['-e', 'tell application "System Events" to tell appearance preferences to set dark mode to true']],
       ['pmset', ['displaysleepnow']],
-      ['screencapture', ['-x', '/Users/me/Desktop/Rivertide screenshot 2026-10-15 at 14.03.07.png']],
+      ['screencapture', ['-x', '/Users/me/Pictures/Leafy/Leafy screenshot 2026-10-15 at 14.03.07.png']],
       ['open', ['x-apple.systempreferences:com.apple.preference.sound']],
     ]);
-    expect(path).toBe('/Users/me/Desktop/Rivertide screenshot 2026-10-15 at 14.03.07.png');
+    expect(path).toBe('/Users/me/Pictures/Leafy/Leafy screenshot 2026-10-15 at 14.03.07.png');
   });
 
   it('explains permission problems and unavailable features', async () => {
     const failing = recordingExec(() => ({ ok: false, error: 'exited with code 1' })).exec;
-    const mac = createSystemControls({ platform: 'darwin', exec: failing, desktopDir: '/d', openExternal: vi.fn(), readTextFile: async () => null });
+    const mac = createSystemControls({ platform: 'darwin', exec: failing, screenshotsDir: '/d', mkdir: async () => undefined, openExternal: vi.fn(), readTextFile: async () => null });
     await expect(mac.lockScreen()).rejects.toThrow(/Privacy & Security/);
-    const windows = createSystemControls({ platform: 'win32', exec: failing, desktopDir: '/d', openExternal: vi.fn(), readTextFile: async () => null });
+    const windows = createSystemControls({ platform: 'win32', exec: failing, screenshotsDir: '/d', mkdir: async () => undefined, openExternal: vi.fn(), readTextFile: async () => null });
     await expect(windows.setDarkMode(true)).rejects.toThrow('Switching dark mode isn’t available on this computer yet.');
   });
 });
@@ -208,12 +208,12 @@ describe('media, shortcuts and the native helper host', () => {
 
   it('finds the helper next to the app code when running unpackaged (`electron .`)', () => {
     const electronResources = '/repo/node_modules/electron/dist/Electron.app/Contents/Resources';
-    expect(helperBinaryPath({ isPackaged: false, appPath: '/repo/app', resourcesPath: electronResources })).toBe('/repo/app/native/rivertide-helper');
+    expect(helperBinaryPath({ isPackaged: false, appPath: '/repo/app', resourcesPath: electronResources })).toBe('/repo/app/native/leafy-helper');
   });
 
   it('finds the helper in the bundle resources when packaged', () => {
-    expect(helperBinaryPath({ isPackaged: true, appPath: '/Applications/Rivertide.app/Contents/Resources/app.asar', resourcesPath: '/Applications/Rivertide.app/Contents/Resources' }))
-      .toBe('/Applications/Rivertide.app/Contents/Resources/native/rivertide-helper');
+    expect(helperBinaryPath({ isPackaged: true, appPath: '/Applications/Leafy.app/Contents/Resources/app.asar', resourcesPath: '/Applications/Leafy.app/Contents/Resources' }))
+      .toBe('/Applications/Leafy.app/Contents/Resources/native/leafy-helper');
   });
 
   it('tracks helper status and fans out fn keys', () => {

@@ -11,7 +11,7 @@ const port = process.parentPort;
 const host = createWorkerHost({
   emit: (event) => port.postMessage(event),
   load: async (modelDir) => {
-    const ort = loadOrt(process.env['RIVERTIDE_ORT_MODULE']);
+    const ort = loadOrt(process.env['LEAFY_ORT_MODULE']);
     const [features, moonshine, vocab] = await Promise.all([
       createFeatureRunner(ort, modelDir),
       createMoonshineRunner(ort, modelDir),

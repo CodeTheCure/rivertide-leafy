@@ -53,7 +53,7 @@ export function whisperArgs(input: Omit<LocalSttInput, 'binary' | 'signal'>, wav
 }
 
 export async function transcribeLocal(exec: ExecFn, input: LocalSttInput, wav: Uint8Array): Promise<ParsedTranscription> {
-  const wavPath = join(tmpdir(), `rivertide-${randomBytes(6).toString('hex')}.wav`);
+  const wavPath = join(tmpdir(), `leafy-${randomBytes(6).toString('hex')}.wav`);
   try {
     await writeFile(wavPath, wav, { mode: 0o600 });
     const result = await exec(input.binary, whisperArgs(input, wavPath), { timeoutMs: LOCAL_STT_TIMEOUT_MS, signal: input.signal });

@@ -1,9 +1,9 @@
 /**
- * Automatic updates from GitHub releases (CodeTheCure/rivertide-electron) with electron-updater.
+ * Automatic updates from GitHub releases (CodeTheCure/rivertide-leafy) with electron-updater.
  *
  * Packaged builds only: electron-builder writes `Contents/Resources/app-update.yml` from the
  * `publish` block in electron-builder.yml, and only published (not draft) releases are offered.
- * Updates download in the background and install the next time Rivertide quits; a notification
+ * Updates download in the background and install the next time Leafy quits; a notification
  * says when one is ready. On macOS Squirrel.Mac installs the release's zip and only accepts an
  * update signed by the same Developer ID, so an ad-hoc local build just logs an error.
  */
@@ -14,8 +14,8 @@ export const UPDATE_CHECK_DELAY_MS = 30_000;
 export const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 export const UPDATE_NOTIFICATION = Object.freeze({
-  title: 'A Rivertide update is ready',
-  body: 'Version {version} will be installed the next time you quit Rivertide.',
+  title: 'A Leafy update is ready',
+  body: 'Version {version} will be installed the next time you quit Leafy.',
 });
 
 /** electron-updater's logger shape (messages are usually strings, sometimes errors). */
@@ -90,7 +90,7 @@ export function startAutoUpdates(options: AutoUpdateOptions): () => void {
 
   const updater = (): Promise<UpdaterLike> => {
     // Once an update is staged, checking again would re-stage it and repeat the notification;
-    // it installs when Rivertide quits.
+    // it installs when Leafy quits.
     ready ??= loadUpdater()
       .then((loaded) => configure(loaded, log, stop))
       .catch((error: unknown) => {

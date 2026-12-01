@@ -49,7 +49,7 @@ export function FogCard({ dynamics }: { readonly dynamics: Loadable<DynamicsSumm
   let body;
   if (dynamics.error) body = <PageError message={dynamics.error} onRetry={dynamics.reload} />;
   else if (!data) body = <Skeleton height={48} />;
-  else if (!data.baselineReady || !data.latest) body = <p className="muted">Insights appear after a few days of talking with Rivertide.</p>;
+  else if (!data.baselineReady || !data.latest) body = <p className="muted">Insights appear after a few days of talking with Leafy.</p>;
   else {
     body = (
       <div className="home-fog">

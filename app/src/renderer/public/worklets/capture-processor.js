@@ -1,5 +1,5 @@
 /**
- * Rivertide capture worklet: mixes the input to mono and posts ~20 ms Float32 blocks to the
+ * Leafy capture worklet: mixes the input to mono and posts ~20 ms Float32 blocks to the
  * engine's main thread (transferring the buffer, no copies). Messages in:
  *   { type: 'flush' } — post the partially filled block now
  *   { type: 'stop' }  — flush and stop processing (the node can then be garbage collected)

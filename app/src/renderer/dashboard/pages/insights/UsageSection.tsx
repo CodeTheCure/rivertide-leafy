@@ -1,4 +1,4 @@
-/** Usage: the KPI row, words per day, and the apps Rivertide was used in most. */
+/** Usage: the KPI row, words per day, and the apps Leafy was used in most. */
 import { useMemo, useState } from 'react';
 import type { DataDomain, UsageSummary } from '@shared/types';
 import { invoke } from '../../../lib/ipc';
@@ -15,7 +15,7 @@ import { formatDayLabel, hasData, topApps, wordsSeries, type RangeDays } from '.
 const USAGE_DOMAINS: readonly DataDomain[] = ['history'];
 const HEADING_ID = 'insights-usage-heading';
 export const WORDS_CHART_HEIGHT = 216;
-export const USAGE_ERROR = 'Your usage numbers didn’t load. Try again, or restart Rivertide if this keeps happening.';
+export const USAGE_ERROR = 'Your usage numbers didn’t load. Try again, or restart Leafy if this keeps happening.';
 
 const formatWords = (value: number) => formatCompact(value);
 const wordsLabel = (value: number) => pluralize(value, 'word');
@@ -51,17 +51,17 @@ export function UsageSection({ days, calm }: { readonly days: RangeDays; readonl
 
   return (
     <section className="ins-section" aria-labelledby={HEADING_ID}>
-      <SectionHeader id={HEADING_ID} title="Usage" description="How much you talked with Rivertide." actions={toggle} />
+      <SectionHeader id={HEADING_ID} title="Usage" description="How much you talked with Leafy." actions={toggle} />
       {query.error ? <PageError message={USAGE_ERROR} onRetry={query.reload} /> : null}
       {usage ? (
         <div className={cx('ins-stack', query.refreshing && 'ins-refreshing')} aria-busy={query.refreshing}>
           <KpiRow usage={usage} days={days} />
           {calm ? null : (
             <div className="ins-usage-grid">
-              <ChartFigure title="Words per day" explanation="How many words you spoke to Rivertide each day.">
+              <ChartFigure title="Words per day" explanation="How many words you spoke to Leafy each day.">
                 <WordsBody usage={usage} showTable={showTable} />
               </ChartFigure>
-              <ChartFigure title="Top apps" explanation="Where you used Rivertide most.">
+              <ChartFigure title="Top apps" explanation="Where you used Leafy most.">
                 <AppsBody usage={usage} showTable={showTable} />
               </ChartFigure>
             </div>

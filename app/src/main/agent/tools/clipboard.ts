@@ -19,10 +19,11 @@ export const copyToClipboardTool = defineTool({
 export const readClipboardTool = defineTool({
   name: 'read_clipboard',
   description: 'Read the text currently on the clipboard (only when the person asks about it).',
-  risk: 'read',
+  risk: 'confirm',
   untrustedOutput: true,
   schema: z.object({}),
   title: () => 'Read the clipboard',
+  confirmText: () => 'Let Leafy read what’s on the clipboard? It may contain private information such as passwords.',
   async run(_input, context) {
     if (!context.os) return fail('Reading the clipboard isn’t available on this computer yet.');
     try {
@@ -47,6 +48,6 @@ export const typeTextTool = defineTool({
   confirmText: ({ text }) => `Type this where your cursor is? “${text}”`,
   async run({ text }, context) {
     const typed = await context.app.os.typeText(text);
-    return typed ? ok('Typed it.') : fail('I couldn’t type there. Rivertide may need Accessibility permission in System Settings.');
+    return typed ? ok('Typed it.') : fail('I couldn’t type there. Leafy may need Accessibility permission in System Settings.');
   },
 });

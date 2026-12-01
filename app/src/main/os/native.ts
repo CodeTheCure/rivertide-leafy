@@ -15,11 +15,11 @@ export interface HelperPathInput {
   readonly resourcesPath: string;
 }
 
-/** Unpackaged: `<app.getAppPath()>/native/rivertide-helper`; packaged: `<resourcesPath>/native/rivertide-helper`. */
+/** Unpackaged: `<app.getAppPath()>/native/leafy-helper`; packaged: `<resourcesPath>/native/leafy-helper`. */
 export function helperBinaryPath(input: HelperPathInput): string {
   return input.isPackaged
-    ? join(input.resourcesPath, 'native', 'rivertide-helper')
-    : join(input.appPath, 'native', 'rivertide-helper');
+    ? join(input.resourcesPath, 'native', 'leafy-helper')
+    : join(input.appPath, 'native', 'leafy-helper');
 }
 
 export interface HelperHost {

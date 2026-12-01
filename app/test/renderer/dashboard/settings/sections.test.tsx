@@ -207,7 +207,7 @@ describe('Settings sections', () => {
     it('saves the end-of-speech pause in milliseconds when the slider is released', async () => {
       // Arrange
       renderSettings('/settings/voice');
-      const slider = screen.getByRole('slider', { name: /Pause before Rivertide stops listening/ });
+      const slider = screen.getByRole('slider', { name: /Pause before Leafy stops listening/ });
 
       // Act
       fireEvent.change(slider, { target: { value: '3.5' } });
@@ -238,7 +238,7 @@ describe('Settings sections', () => {
 
       // Assert
       expect(await screen.findByText('2.0.0')).toBeTruthy();
-      expect(screen.getByText('Rivertide is made by Code the Cure.')).toBeTruthy();
+      expect(screen.getByText('Leafy is made by Code the Cure.')).toBeTruthy();
     });
   });
 });

@@ -261,7 +261,7 @@ describe('voice service — engine events', () => {
     const { fake, voice } = setup();
     voice.start('dictate', 'hotkey');
     voice.onEngineError('mic', 'NotAllowedError: Permission denied');
-    expect(lastSnapshot(fake).error).toEqual({ code: 'mic-denied', message: 'Rivertide can’t hear you yet — allow the microphone in System Settings.' });
+    expect(lastSnapshot(fake).error).toEqual({ code: 'mic-denied', message: 'Leafy can’t hear you yet — allow the microphone in System Settings.' });
     expect(fake.bus.of('toast')[0]).toMatchObject({ kind: 'error' });
   });
 

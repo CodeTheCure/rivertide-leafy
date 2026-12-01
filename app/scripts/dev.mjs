@@ -2,7 +2,7 @@
 /**
  * `npm run dev`: Vite dev server (renderer, HMR) + esbuild watch (main/preload) + Electron.
  * Electron is restarted whenever the main or preload bundle changes, and every child process
- * is stopped when this script exits (Ctrl+C) or when you quit Rivertide.
+ * is stopped when this script exits (Ctrl+C) or when you quit Leafy.
  */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -28,7 +28,7 @@ function log(message) {
 function electronEnv() {
   // Some terminals (e.g. VS Code's) export ELECTRON_RUN_AS_NODE, which would start Electron as plain Node.
   const { ELECTRON_RUN_AS_NODE: _ignored, ...env } = process.env;
-  return { ...env, NODE_ENV: 'development', RIVERTIDE_DEV_SERVER_URL: DEV_SERVER_URL };
+  return { ...env, NODE_ENV: 'development', LEAFY_DEV_SERVER_URL: DEV_SERVER_URL };
 }
 
 function createElectronRunner(onQuit) {

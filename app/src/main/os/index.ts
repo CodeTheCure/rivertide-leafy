@@ -1,18 +1,18 @@
 /**
- * `createOsServices(ctx)` — everything Rivertide does to the computer: paste, apps, files, URLs,
+ * `createOsServices(ctx)` — everything Leafy does to the computer: paste, apps, files, URLs,
  * plus `extras` (system controls, media keys, Shortcuts, notifications). Electron is only touched
  * here; the modules it wires are Electron-free and unit-tested.
  */
 import { app, shell } from 'electron';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { isAbsolute } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import type { AppContext, FileHit } from '../services';
 import type { FrontmostApp } from '../../shared/types';
 import { createAppsService, type AppsService } from './apps';
 import { OsActionError } from './errors';
 import { runAppleScript, runFile } from './exec';
-import type { OsExtras, RivertideOs } from './extras';
+import type { OsExtras, LeafyOs } from './extras';
 import { searchFiles } from './files';
 import { createMediaControls, type MediaKey } from './media';
 import { createHelperHost, helperBinaryPath, type HelperHost } from './native';
@@ -35,7 +35,7 @@ interface Parts {
   readonly extras: OsExtras;
 }
 
-export function createOsServices(ctx: AppContext): RivertideOs {
+export function createOsServices(ctx: AppContext): LeafyOs {
   let built: Parts | null = null;
   // Built on first use: factories may only store ctx while the context is being assembled.
   const parts = (): Parts => (built ??= buildParts(ctx));
@@ -124,7 +124,10 @@ function buildParts(ctx: AppContext): Parts {
     openPath: (path) => shell.openPath(path),
   });
   const system = createSystemControls({
-    platform: ctx.platform, exec: runFile, desktopDir: app.getPath('desktop'),
+    platform: ctx.platform, exec: runFile,
+    // Screenshots are files the person keeps, so they go in Pictures rather than Leafy's own data.
+    screenshotsDir: join(app.getPath('pictures'), 'Leafy'),
+    mkdir: (dir) => mkdir(dir, { recursive: true, mode: 0o700 }).then(() => undefined),
     openExternal: (url) => shell.openExternal(url),
     readTextFile: (path) => readFile(path, 'utf8').catch(() => null),
   });

@@ -3,7 +3,7 @@ import type { SecretStatus } from '@shared/ipc';
 import { PROVIDERS, STT_PROVIDER_IDS, type SettingsPatch, type SttProviderId } from '@shared/settings';
 import { Field, Select, type SelectOption } from '../../../../ui/components';
 import { useSettings, useUpdateSettings } from '../../../state/settings-store';
-import { providerName, sttModelFor, validateHttpUrl, validateLanguage, validateModel, validatePath } from '../model/settings-model';
+import { CLEARTEXT_WARNING, isCleartextRemote, providerName, sttModelFor, validateHttpUrl, validateLanguage, validateModel, validatePath } from '../model/settings-model';
 import { SettingGroup, SettingNote } from '../parts/layout';
 import { ProviderKeyCard } from '../parts/ProviderKeyCard';
 import { ProviderTest } from '../parts/ProviderTest';
@@ -31,6 +31,7 @@ function CustomServer({ secrets, onSecrets, baseUrl, onBaseUrl }: SpeechToTextSe
         validate={(url) => validateHttpUrl(url, { required: true })}
         onSave={onBaseUrl}
       />
+      {isCleartextRemote(baseUrl) ? <SettingNote tone="warn">{CLEARTEXT_WARNING}</SettingNote> : null}
       <ProviderKeyCard
         secretId="stt-custom"
         name="Custom speech-to-text"

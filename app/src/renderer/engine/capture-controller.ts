@@ -29,7 +29,7 @@ export interface CaptureDeps {
   readonly now?: () => number;
 }
 
-const FALLBACK_NOTE = 'The chosen microphone is not available, so Rivertide is using the default microphone.';
+const FALLBACK_NOTE = 'The chosen microphone is not available, so Leafy is using the default microphone.';
 const DISCONNECTED = 'The microphone was disconnected. Please check it and try again.';
 
 /** Maps how a capture ended (and what it produced) onto the `engine:capture` payload. */

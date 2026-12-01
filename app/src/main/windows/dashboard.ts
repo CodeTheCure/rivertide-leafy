@@ -25,11 +25,11 @@ export function createDashboard(env: WindowEnv, isQuitting: () => boolean, onFir
       height: DASHBOARD_SIZE.height,
       minWidth: DASHBOARD_MIN_SIZE.width,
       minHeight: DASHBOARD_MIN_SIZE.height,
-      title: 'Rivertide',
+      title: 'Leafy',
       backgroundColor: BACKGROUND,
       titleBarStyle: env.isMac ? 'hiddenInset' : 'default',
       autoHideMenuBar: !env.isMac,
-    }, { spellcheck: true });
+    }, { spellcheck: true, autoplayPolicy: 'no-user-gesture-required' });
     created.once('ready-to-show', () => {
       if (!created.isDestroyed()) created.show();
     });
@@ -49,7 +49,7 @@ export function createDashboard(env: WindowEnv, isQuitting: () => boolean, onFir
     if (target.isMinimized()) target.restore();
     target.show();
     target.focus();
-    // Leafy and the palette never activate the app, so bring Rivertide forward explicitly.
+    // Leafy and the palette never activate the app, so bring Leafy forward explicitly.
     if (env.isMac) app.focus({ steal: true });
   };
 

@@ -5,7 +5,7 @@
 
 /** ~224 tokens at a conservative ~3.2 characters per token. */
 export const STT_PROMPT_MAX_CHARS = 700;
-const ALWAYS_INCLUDED = ['Leafy', 'Rivertide'] as const;
+const ALWAYS_INCLUDED = ['Leafy', 'Leafy'] as const;
 
 export function buildSttPrompt(terms: readonly string[]): string {
   const seen = new Set<string>();

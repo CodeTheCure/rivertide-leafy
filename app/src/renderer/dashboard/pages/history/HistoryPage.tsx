@@ -80,7 +80,7 @@ export function HistoryPage({ route }: PageComponentProps) {
   };
 
   return (
-    <Page title="History" description={calm ? undefined : 'Everything you said to Rivertide, and what it wrote. Only on this computer.'} layout="split">
+    <Page title="History" description={calm ? undefined : 'Everything you said to Leafy, and what it wrote. Only on this computer.'} layout="split">
       {calm ? null : <Toolbar query={query} setQuery={setQuery} mode={mode} setMode={setMode} />}
       {list.error && list.items.length === 0 ? <PageError message={list.error} onRetry={list.reload} /> : (
         <div className="split">

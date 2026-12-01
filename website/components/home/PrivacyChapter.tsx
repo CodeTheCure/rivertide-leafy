@@ -13,7 +13,7 @@ export function PrivacyChapter() {
           No account and no Code the Cure servers. You choose who turns your voice into text, or keep all of it on your Mac.
         </p>
         <div className="rt-reveal privacy-chapter__table">
-          <DataFlowTable caption="Where Rivertide sends each kind of data" />
+          <DataFlowTable caption="Where Leafy sends each kind of data" />
         </div>
         <p className="privacy-chapter__more rt-reveal">
           <Link href="/privacy/" className="rt-inline-link">

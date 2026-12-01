@@ -10,10 +10,10 @@ export function Hero() {
           <h1 id="hero-title" className="rt-display hero__title rt-unblur">
             You speak naturally.
             <br />
-            <span className="rt-beat">Rivertide writes clearly.</span>
+            <span className="rt-beat">Leafy writes clearly.</span>
           </h1>
           <p className="rt-lede hero__lede">
-            Hold one key and talk. Rivertide types the sentence you meant, right where your cursor is.
+            Hold one key and talk. Leafy types the sentence you meant, right where your cursor is.
           </p>
           <div className="hero__actions">
             <DownloadButton />

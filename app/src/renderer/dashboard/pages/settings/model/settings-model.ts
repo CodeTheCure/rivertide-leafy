@@ -38,6 +38,21 @@ export function validateHttpUrl(value: string, options: { readonly required?: bo
   }
 }
 
+/** True when a saved address would send data unencrypted to another machine (plain http, not loopback). */
+export function isCleartextRemote(value: string): boolean {
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'http:') return false;
+    const host = url.hostname.toLowerCase();
+    return !(host === 'localhost' || host.endsWith('.localhost') || host === '[::1]' || host === '::1' || /^127\./.test(host));
+  } catch {
+    return false;
+  }
+}
+
+/** The warning shown under a server address that travels in the clear. */
+export const CLEARTEXT_WARNING = 'This address is not encrypted (http://), so anything sent to it — including your API key — can be read on the network. Use https:// unless the server is on this computer.';
+
 /** 'auto' or a two-letter ISO-639-1 code. */
 export function validateLanguage(value: string): string | null {
   const code = value.trim().toLowerCase();

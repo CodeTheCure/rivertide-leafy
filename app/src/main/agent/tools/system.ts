@@ -139,14 +139,15 @@ export const sleepDisplayTool = defineTool({
 
 export const takeScreenshotTool = defineTool({
   name: 'take_screenshot',
-  description: 'Take a screenshot of the whole screen and save it to the Desktop.',
-  risk: 'act',
+  description: 'Take a screenshot of the whole screen and save it to the Pictures/Leafy folder.',
+  risk: 'confirm',
   schema: z.object({}),
   title: () => 'Take a screenshot',
+  confirmText: () => 'Take a screenshot of your whole screen and save it to Pictures/Leafy? It may capture private information.',
   run: (_input, context) => withExtras(context, 'I couldn’t take a screenshot.', async (os) => {
     const path = await os.system.screenshot(context.now());
     context.remember({ kind: 'files', items: [{ path, name: basename(path), kind: 'png', modifiedAt: context.now().toISOString() }] });
-    return ok('Saved a screenshot to your Desktop.', { path });
+    return ok('Saved a screenshot to Pictures/Leafy.', { path });
   }),
 });
 

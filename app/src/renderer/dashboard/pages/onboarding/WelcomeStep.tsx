@@ -33,7 +33,7 @@ export function WelcomeStep() {
       const saved = await save.run(async () => {
         if (!(await update({ profile: { name: trimmed } }))) throw new Error('The save didn’t go through.');
         return true;
-      }, () => 'Rivertide couldn’t save your name. Try again in a moment.');
+      }, () => 'Leafy couldn’t save your name. Try again in a moment.');
       if (!saved || !save.isMounted()) return;
     }
     goNext();
@@ -52,7 +52,7 @@ export function WelcomeStep() {
           </li>
         ))}
       </ul>
-      <Field label="What should Rivertide call you?" optional help="Leafy uses it to greet you. You can change it later.">
+      <Field label="What should Leafy call you?" optional help="Leafy uses it to greet you. You can change it later.">
         <TextInput
           value={name}
           maxLength={NAME_MAX}

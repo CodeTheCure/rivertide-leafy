@@ -8,7 +8,7 @@ import { ModeBadge } from '../../components/ModeBadge';
 import { sideOf, wordDiff, type DiffPart } from '../../lib/diff';
 
 const HEADINGS = {
-  dictate: { raw: 'What you said', output: 'What Rivertide wrote' },
+  dictate: { raw: 'What you said', output: 'What Leafy wrote' },
   ask: { raw: 'What you asked', output: 'The answer' },
   command: { raw: 'What you asked Leafy', output: 'Leafy’s reply' },
 } as const;

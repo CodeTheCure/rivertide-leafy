@@ -1,5 +1,5 @@
-appId: org.codethecure.rivertide
-productName: Rivertide
+appId: org.codethecure.leafy
+productName: Leafy
 copyright: Copyright © 2026 Code the Cure
 directories:
   output: release
@@ -9,8 +9,6 @@ files:
   - dist-electron/**/*
   - package.json
 extraResources:
-  - from: native/rivertide-helper
-    to: native/rivertide-helper
   # "Hey Leafy" (ARCHITECTURE §3.13): the models (run `npm run fetch:wake-models` first; `build`
   # does) and the onnxruntime native module the wake-word utility process requires at run time.
   - from: resources/wake-word
@@ -37,6 +35,11 @@ electronFuses:
 mac:
   category: public.app-category.productivity
   minimumSystemVersion: "13.0"
+  # The fn-key helper is a Swift binary, so only the macOS app carries it (Windows and Linux
+  # builds must not reference a file that `npm run build:native` skipped).
+  extraResources:
+    - from: native/leafy-helper
+      to: native/leafy-helper
   # One universal (Apple Silicon + Intel) build. The DMG is what people download; the zip is what
   # electron-updater (Squirrel.Mac) installs updates from, so both must be published.
   target:
@@ -53,26 +56,39 @@ mac:
   # nested binary (hardened runtime, timestamp) before the app itself.
   # onnxruntime-node only ships Apple-silicon binaries; both per-arch builds carry the same files,
   # and on Intel Macs the app says "Hey Leafy" needs Apple silicon instead of loading them.
-  x64ArchFiles: Contents/Resources/{native/rivertide-helper,node_modules/onnxruntime-node/bin/**}
+  x64ArchFiles: Contents/Resources/{native/leafy-helper,node_modules/onnxruntime-node/bin/**}
   # Runs only when APPLE_API_KEY + APPLE_API_KEY_ID + APPLE_API_ISSUER are set (see README → Releases).
   notarize: true
   extendInfo:
-    NSMicrophoneUsageDescription: Rivertide listens while you hold fn (or after a double clap, or for “Hey Leafy” if you turn it on) so it can turn your speech into text.
-    NSAppleEventsUsageDescription: Rivertide uses Apple Events to change volume and appearance and to run your Shortcuts when you ask it to.
+    NSMicrophoneUsageDescription: Leafy listens while you hold fn (or after a double clap, or for “Hey Leafy” if you turn it on) so it can turn your speech into text.
+    NSAppleEventsUsageDescription: Leafy uses Apple Events to change volume and appearance and to run your Shortcuts when you ask it to.
 dmg:
   artifactName: ${productName}-${version}-mac-${arch}.${ext}
 win:
   target: [nsis]
+  # No spaces in the file name, so shell globs and release checks are unambiguous.
+  artifactName: ${productName}-${version}-win-${arch}.${ext}
 linux:
   target: [AppImage, deb]
   category: Utility
+  # electron-builder derives the executable name from the scoped package name (@rivertide/app →
+  # "@rivertideapp"); AppImage rejects the @, so name it explicitly.
+  executableName: leafy
+deb:
+  # The scoped package name would make the .deb "@rivertide/app_<version>_amd64.deb", a path fpm
+  # cannot create; name both the package and the file plainly.
+  packageName: leafy
+  artifactName: leafy_${version}_${arch}.${ext}
+  # Debian metadata needs a maintainer; app/package.json's author has no email, so name one here.
+  maintainer: Code the Cure <CodeTheCure@users.noreply.github.com>
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
 publish:
   provider: github
   owner: CodeTheCure
-  repo: rivertide-electron
-  # Releases are created as drafts; a maintainer checks the notarized build and presses Publish.
-  # electron-updater and the website's "Download for Mac" only see published releases.
-  releaseType: draft
+  repo: rivertide-leafy
+  # The release workflow publishes with `gh release` after every platform has built and been
+  # verified, so parallel build jobs never race to create the release. This block stays because
+  # electron-builder only writes latest*.yml (what auto-update reads) when it has a publish target.
+  releaseType: release

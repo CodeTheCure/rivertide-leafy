@@ -27,8 +27,8 @@ const MESSAGES: Readonly<Record<SttErrorCode, (name: string) => string>> = {
   cancelled: () => 'Stopped.',
   'bad-request': (name) => `${name} couldn’t transcribe that recording. Check the speech model in Settings → AI.`,
   server: (name) => `${name} had a problem on its side. Try again in a moment.`,
-  'invalid-output': (name) => `${name} sent back something Rivertide couldn’t read. Try again.`,
-  'local-missing': () => 'Rivertide couldn’t find whisper-cli or its model file. Check Settings → AI.',
+  'invalid-output': (name) => `${name} sent back something Leafy couldn’t read. Try again.`,
+  'local-missing': () => 'Leafy couldn’t find whisper-cli or its model file. Check Settings → AI.',
   'local-failed': () => 'The on-device transcriber stopped unexpectedly. Try again.',
 };
 

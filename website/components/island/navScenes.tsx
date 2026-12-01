@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Download, X } from 'lucide-react';
 import type { MotionValue } from 'motion/react';
 import type { IslandScene, IslandSize, IslandSizes } from '@rivertide/island';
-import { DOWNLOAD_URL, NAV_LINKS } from '@/lib/site';
+import { DOWNLOAD_URL, NAV_LINKS, withBase } from '@/lib/site';
 import { IslandLeafy, IslandText, ProgressRing } from './IslandBits';
 
 export const ISLAND_HEIGHT = 36;
@@ -16,7 +16,8 @@ const LEAFY_WIDTH = 24;
 const ROW_GAP = 8;
 /** Progress ring (18) + gap (5) + "100%" in 11px mono. */
 const PROGRESS_WIDTH = 18 + 5 + 28;
-const MENU_HEIGHT = 224;
+/** Padding (16) + head (44) + 3 link rows (48 × 3 + 6 × 2 gaps) + the Download button (46) + gaps. */
+const MENU_HEIGHT = 280;
 const MENU_MAX_WIDTH = 360;
 const MENU_MARGIN = 24;
 
@@ -46,7 +47,7 @@ export function restScene(labelWidth: number): IslandScene {
     id: 'rest',
     mode: 'compact',
     size: { width: PAD * 2 + LEAFY_WIDTH + ROW_GAP + labelWidth + 2, height: ISLAND_HEIGHT },
-    leading: leafyRow('Rivertide'),
+    leading: leafyRow('Leafy'),
   };
 }
 
@@ -77,22 +78,29 @@ export function menuScene({ size, menuId, onNavigate }: MenuSceneOptions): Islan
     body: (
       <div className="rt-menu" id={menuId}>
         <div className="rt-menu__head" aria-hidden="true">
-          {leafyRow('Rivertide', 'greeting')}
+          {leafyRow('Leafy', 'greeting')}
           <X size={16} strokeWidth={1.75} className="rt-menu__close" />
         </div>
         <ul className="rt-menu__links">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} className="rt-menu__link" onClick={onNavigate}>
-                <span>{link.label}</span>
-                <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
-              </Link>
+              {link.plain ? (
+                <a href={withBase(link.href)} className="rt-menu__link" onClick={onNavigate}>
+                  <span>{link.label}</span>
+                  <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                </a>
+              ) : (
+                <Link href={link.href} className="rt-menu__link" onClick={onNavigate}>
+                  <span>{link.label}</span>
+                  <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+              )}
             </li>
           ))}
         </ul>
         <a href={DOWNLOAD_URL} className="rt-menu__cta" onClick={onNavigate}>
           <Download size={16} strokeWidth={1.75} aria-hidden="true" />
-          Download for Mac
+          Download Leafy for Mac
         </a>
       </div>
     ),

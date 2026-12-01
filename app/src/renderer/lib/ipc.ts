@@ -1,36 +1,40 @@
 /**
- * Typed renderer-side access to the preload bridge (`window.rivertide`).
+ * Typed renderer-side access to the preload bridge (`window.leafy`).
  * In `npm run dev:web` (plain browser, no Electron) a mock bridge is installed instead,
  * so every window can be developed and screenshotted without the main process.
  */
 import type { EventChannel, InvokeChannel, SendChannel } from '@shared/ipc-channels';
-import type { EventPayload, InvokeRequest, InvokeResult, RivertideBridge, SendPayload } from '@shared/ipc';
+import type { EventPayload, InvokeRequest, InvokeResult, LeafyBridge, SendPayload } from '@shared/ipc';
 
 declare global {
   interface Window {
-    rivertide?: RivertideBridge;
+    leafy?: LeafyBridge;
   }
 }
 
-let mockBridge: RivertideBridge | null = null;
+let mockBridge: LeafyBridge | null = null;
 
 /** Lets the browser dev harness supply a fake bridge (see lib/mock-bridge.ts). */
-export function installMockBridge(bridge: RivertideBridge): void {
+export function installMockBridge(bridge: LeafyBridge): void {
   mockBridge = bridge;
 }
 
-export function bridge(): RivertideBridge {
-  const real = typeof window !== 'undefined' ? window.rivertide : undefined;
+export function bridge(): LeafyBridge {
+  const real = typeof window !== 'undefined' ? window.leafy : undefined;
   const active = real ?? mockBridge;
-  if (!active) throw new Error('Rivertide bridge is not available in this window.');
+  if (!active) throw new Error('Leafy bridge is not available in this window.');
   return active;
 }
 
 export function isElectron(): boolean {
-  return typeof window !== 'undefined' && window.rivertide !== undefined;
+  return typeof window !== 'undefined' && window.leafy !== undefined;
 }
 
-export function invoke<C extends InvokeChannel>(channel: C, request: InvokeRequest<C>): Promise<InvokeResult<C>> {
+/** The mock bridge's fixed clock when one is installed, else the real time. */
+export function bridgeNow(): Date {
+  const clock = (mockBridge as { now?: () => Date } | null)?.now;
+  return clock ? clock() : new Date();
+}export function invoke<C extends InvokeChannel>(channel: C, request: InvokeRequest<C>): Promise<InvokeResult<C>> {
   return bridge().invoke(channel, request);
 }
 
@@ -43,7 +47,7 @@ export function on<C extends EventChannel>(channel: C, listener: (payload: Event
   return bridge().on(channel, listener);
 }
 
-export function platform(): RivertideBridge['platform'] {
+export function platform(): LeafyBridge['platform'] {
   return bridge().platform;
 }
 

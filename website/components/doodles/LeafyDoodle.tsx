@@ -1,10 +1,10 @@
 import { Doodle, Stroke } from './Doodle';
 
 /**
- * Code the Cure's own Rivertide doodle (HomeDoodle kind="rivertide" on codethecure.org):
+ * Code the Cure's own Leafy doodle (HomeDoodle kind="rivertide" on codethecure.org):
  * a microphone with sound around it, an arrow, and a checked-off list.
  */
-export function RivertideDoodle({ className }: { readonly className?: string }) {
+export function LeafyDoodle({ className }: { readonly className?: string }) {
   return (
     <Doodle viewBox="0 0 320 190" className={className}>
       <Stroke order={0} d="M20 169 Q157 165 299 170" />
