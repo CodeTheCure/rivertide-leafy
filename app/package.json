@@ -1,7 +1,7 @@
 {
   "name": "@rivertide/app",
   "productName": "Leafy",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "private": true,
   "type": "module",
   "description": "Leafy by Code the Cure: speak naturally, Leafy writes clearly. Voice dictation, answers and a desktop assistant in one app.",
