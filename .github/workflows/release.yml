@@ -6,8 +6,9 @@
 #
 # macOS: universal (Apple silicon + Intel) DMG + zip. When the signing secrets are present the app
 # is signed with the Developer ID certificate, notarized, stapled and verified (including a test
-# launch) before anything is uploaded; without them the build is unsigned and Gatekeeper asks
-# people to allow it on first open.
+# launch) before anything is uploaded. Without them the macOS build is still produced (so the
+# pipeline works before the certificate exists), but it is unsigned and unhardened, so the publish
+# job refuses to publish it unless the repository variable ALLOW_UNSIGNED_RELEASE is 'true'.
 # Windows: NSIS installer. Linux: AppImage + .deb.
 #
 # Every job only builds and attaches its files to the run. One publish job verifies the complete
@@ -148,6 +149,9 @@ jobs:
     needs: prepare
     runs-on: macos-15
     timeout-minutes: 75
+    outputs:
+      # 'signed' or 'adhoc'; the publish job refuses an unsigned build (see "Require a signed build").
+      signing: ${{ steps.signing.outputs.mode }}
     # Protect this environment (required reviewers, v* tags only) so signing secrets are released
     # to a run only after someone approves it.
     environment: release
@@ -191,8 +195,10 @@ jobs:
           if [[ ${#missing[@]} -eq 0 ]]; then
             echo "mode=signed" >> "$GITHUB_OUTPUT"
           else
-            # Missing Apple secrets are not fatal: ship an unsigned build rather than block every
-            # release. Add the secrets and the next run signs and notarizes automatically.
+            # Missing Apple secrets are not fatal here: the unsigned build still runs the checks
+            # below, so the pipeline works before the certificate exists. The publish job then
+            # refuses to publish it unless ALLOW_UNSIGNED_RELEASE is 'true'. Add the secrets and the
+            # next run signs and notarizes automatically.
             echo "::warning::Signing secrets missing (${missing[*]}). Building macOS unsigned: Gatekeeper will ask people to allow the app on first open, and macOS auto-update needs a signed build."
             echo "mode=adhoc" >> "$GITHUB_OUTPUT"
           fi
@@ -344,8 +350,25 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Require a signed macOS build
+        env:
+          SIGNING: ${{ needs.mac.outputs.signing }}
+          ALLOW_UNSIGNED: ${{ vars.ALLOW_UNSIGNED_RELEASE }}
+        run: |
+          set -euo pipefail
+          if [[ "$SIGNING" == "signed" ]]; then
+            echo "The macOS build is signed, notarized and verified."
+            exit 0
+          fi
+          if [[ "$ALLOW_UNSIGNED" == "true" ]]; then
+            echo "::warning::Publishing an unsigned, unhardened macOS build because ALLOW_UNSIGNED_RELEASE=true. Gatekeeper will ask people to allow it, and macOS auto-update stays off until a signed build ships."
+            exit 0
+          fi
+          echo "::error::The macOS build is unsigned and unhardened, so this release was not published. Add the Apple signing secrets (app/README.md → Releases), or set the repository variable ALLOW_UNSIGNED_RELEASE=true to publish it anyway."
+          exit 1
+
       - name: Collect the files from every platform
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           path: dist
           merge-multiple: true

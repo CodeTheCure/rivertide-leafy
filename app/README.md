@@ -134,14 +134,18 @@ group serialises it and publishing is idempotent, so nothing breaks, it just bui
 **Dry run:** Actions → Release → Run workflow, leave `publish` unticked. It does everything except
 publishing and attaches every platform's files to the run. With the secrets in place the Mac build
 is fully signed and notarized; without them it builds unsigned and says so, so the pipeline works
-before the certificate exists.
+before the certificate exists — but a real release then refuses to publish (see below).
 
 ### Secrets for signing macOS (optional)
 
-The five `MACOS_*` / `APPLE_*` secrets below are optional. Without them a release still publishes:
-the macOS build is unsigned, so Gatekeeper asks people to allow it on first open (System Settings →
-Privacy & Security → Open Anyway), and macOS auto-update stays off until a signed build is shipped.
-Add them and the next release is signed and notarized with no other changes.
+The five `MACOS_*` / `APPLE_*` secrets below are optional for *building*, but a release will not
+publish without them. The macOS build is still produced when they are missing — unsigned and
+without the hardened runtime, so Gatekeeper would ask people to allow it on first open and
+macOS auto-update stays off — and the `publish` job then refuses to publish it, because shipping
+that as a normal release trains people to click through Gatekeeper. To publish anyway while the
+certificate is being arranged, set the repository variable `ALLOW_UNSIGNED_RELEASE=true`
+(Settings → Variables). Add the secrets and the next release is signed and notarized with no other
+changes.
 
 The Mac job runs in a GitHub **environment named `release`**. Create it under the repository's
 Settings → Environments, add the secrets below to it, and protect it: required reviewers (so a run
