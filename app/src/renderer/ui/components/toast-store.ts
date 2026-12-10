@@ -1,17 +1,19 @@
 /** Toast queue shared by every component in a window. Errors stay until dismissed. */
-import { create } from 'zustand';
+
+import { create } from "zustand";
 
 export const TOAST_DEFAULT_MS = 5000;
 const MAX_TOASTS = 4;
+const DEDUP_WINDOW_MS = 2000;
 
-export type ToastKind = 'info' | 'success' | 'error';
-export type ToastCloseReason = 'timeout' | 'dismissed' | 'action';
+export type ToastKind = "info" | "success" | "error";
+export type ToastCloseReason = "timeout" | "dismissed" | "action";
 
 export interface ToastInput {
   readonly kind: ToastKind;
   readonly message: string;
-  /** One action, e.g. Undo or Retry. `shortcut: 'undo'` also binds ⌘Z / Ctrl+Z outside text fields. */
-  readonly action?: { readonly label: string; readonly onClick: () => void; readonly shortcut?: 'undo' };
+  /** One action, e.g. Undo or Retry. `shortcut: undo` also binds ⌘Z / Ctrl+Z outside text fields. */
+  readonly action?: { readonly label: string; readonly onClick: () => void; readonly shortcut?: "undo" };
   /** null keeps it until dismissed. Defaults: errors null, others 5 s. */
   readonly durationMs?: number | null;
   readonly onClose?: (reason: ToastCloseReason) => void;
@@ -20,6 +22,7 @@ export interface ToastInput {
 export interface ToastItem extends ToastInput {
   readonly id: number;
   readonly durationMs: number | null;
+  readonly createdAt?: number;
 }
 
 interface ToastState {
@@ -35,21 +38,26 @@ let nextId = 1;
 export const useToastStore = create<ToastState>((set, get) => ({
   toasts: [],
   push: (toast) => {
+    const now = Date.now();
+    const existing = get().toasts.find(
+      (t) => t.kind === toast.kind && t.message === toast.message && (t.createdAt === undefined || now - t.createdAt < DEDUP_WINDOW_MS),
+    );
+    if (existing) return existing.id;
     const id = nextId;
     nextId += 1;
-    const durationMs = toast.durationMs !== undefined ? toast.durationMs : toast.kind === 'error' ? null : TOAST_DEFAULT_MS;
-    const item: ToastItem = { ...toast, id, durationMs };
+    const durationMs = toast.durationMs !== undefined ? toast.durationMs : toast.kind === "error" ? null : TOAST_DEFAULT_MS;
+    const item: ToastItem = { ...toast, id, durationMs, createdAt: now };
     const overflow = get().toasts.length + 1 - MAX_TOASTS;
     const dropped = overflow > 0 ? get().toasts.slice(0, overflow) : [];
     set((state) => ({ toasts: [...state.toasts.slice(Math.max(0, overflow)), item] }));
-    dropped.forEach((t) => t.onClose?.('timeout'));
+    dropped.forEach((t) => t.onClose?.("timeout"));
     return id;
   },
   undoLatest: () => {
-    const latest = [...get().toasts].reverse().find((t) => t.action?.shortcut === 'undo');
+    const latest = [...get().toasts].reverse().find((t) => t.action?.shortcut === "undo");
     if (!latest?.action) return false;
     latest.action.onClick();
-    get().close(latest.id, 'action');
+    get().close(latest.id, "action");
     return true;
   },
   close: (id, reason) => {
@@ -62,8 +70,8 @@ export const useToastStore = create<ToastState>((set, get) => ({
 
 /** Imperative helpers for non-React code paths. */
 export const toast = {
-  info: (message: string, extra: Partial<ToastInput> = {}) => useToastStore.getState().push({ kind: 'info', message, ...extra }),
-  success: (message: string, extra: Partial<ToastInput> = {}) => useToastStore.getState().push({ kind: 'success', message, ...extra }),
-  error: (message: string, extra: Partial<ToastInput> = {}) => useToastStore.getState().push({ kind: 'error', message, ...extra }),
-  close: (id: number) => useToastStore.getState().close(id, 'dismissed'),
+  info: (message: string, extra: Partial<ToastInput> = {}) => useToastStore.getState().push({ kind: "info", message, ...extra }),
+  success: (message: string, extra: Partial<ToastInput> = {}) => useToastStore.getState().push({ kind: "success", message, ...extra }),
+  error: (message: string, extra: Partial<ToastInput> = {}) => useToastStore.getState().push({ kind: "error", message, ...extra }),
+  close: (id: number) => useToastStore.getState().close(id, "dismissed"),
 };

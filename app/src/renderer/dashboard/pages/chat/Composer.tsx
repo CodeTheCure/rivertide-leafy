@@ -60,7 +60,12 @@ export function Composer({ onSend, busy, useFn }: ComposerProps) {
         aria-describedby="chat-hint"
       />
       <p id="chat-hint" className="chat-composer__hint">
-        {useFn ? <>Hold <Kbd>fn</Kbd> to dictate into this box</> : 'Enter sends, Shift+Enter adds a line'}
+        <span>{useFn ? <>Hold <Kbd>fn</Kbd> to dictate into this box</> : 'Enter sends, Shift+Enter adds a line'}</span>
+        {text.length > 0 ? (
+          <span className="chat-composer__count" aria-label="Character count">
+            {' · '}{text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
+          </span>
+        ) : null}
       </p>
       <span className="chat-composer__send" style={{ position: 'relative' }}>
         <button type="submit" className="chat-send" aria-label="Send" disabled={!text.trim() || busy}>

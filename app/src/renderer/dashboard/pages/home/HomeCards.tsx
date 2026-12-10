@@ -77,14 +77,15 @@ interface ListCardProps<T> {
 }
 
 export function RecentActivity({ items, error, reload, now }: ListCardProps<HistoryItem>) {
+  const validItems = items?.filter((item) => item.status === 'ok' && Boolean((item.output || item.raw).trim()));
   let body;
   if (error) body = <PageError message={error} onRetry={reload} />;
-  else if (!items) body = <div style={{ display: 'grid', gap: 8 }}>{[0, 1, 2].map((i) => <Skeleton key={i} height={44} />)}</div>;
-  else if (items.length === 0) body = <p className="muted">Nothing yet today. Hold fn and say something to get started.</p>;
+  else if (!validItems) body = <div style={{ display: 'grid', gap: 8 }}>{[0, 1, 2].map((i) => <Skeleton key={i} height={44} />)}</div>;
+  else if (validItems.length === 0) body = <p className="muted">Nothing yet today. Hold fn and say something to get started.</p>;
   else {
     body = (
       <ul className="home-list">
-        {items.map((item) => (
+        {validItems.map((item) => (
           <li key={item.id}>
             <a className="home-row" href={`#/history/${item.id}`}>
               <span className="home-row__time">{formatClock(item.createdAt)}</span>

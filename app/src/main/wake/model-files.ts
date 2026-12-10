@@ -4,7 +4,7 @@
  * the others are fetched with pinned checksums by scripts/fetch-wake-models.mjs.
  */
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 
 export const MODEL_FILES = {
   classifier: 'hey_leafy.onnx',
@@ -17,9 +17,11 @@ export const MODEL_FILES = {
 
 /** The model folder for this build: `resourcesRoot` is ctx.paths.resources. */
 export function wakeModelDir(resourcesRoot: string, isPackaged: boolean): string {
-  return isPackaged ? join(resourcesRoot, 'wake-word') : join(resourcesRoot, 'resources', 'wake-word');
+  const joinPath = resourcesRoot.startsWith('/') ? posix.join : join;
+  return isPackaged ? joinPath(resourcesRoot, 'wake-word') : joinPath(resourcesRoot, 'resources', 'wake-word');
 }
 
 export function missingModelFiles(dir: string, exists: (path: string) => boolean = existsSync): readonly string[] {
-  return Object.values(MODEL_FILES).filter((name) => !exists(join(dir, name)));
+  const joinPath = dir.startsWith('/') ? posix.join : join;
+  return Object.values(MODEL_FILES).filter((name) => !exists(joinPath(dir, name)));
 }

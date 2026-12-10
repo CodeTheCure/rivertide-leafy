@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { Info, Keyboard, Lock, Mic, ShieldCheck, SlidersHorizontal, Sparkles, Sprout, type LucideIcon } from 'lucide-react';
+import { navigate } from '../../../lib/router';
 import { ICON_STROKE } from '../../../ui/components';
 import { useCalm } from '../../app-context';
 import { Page, type PageComponentProps } from '../../shell/Page';
@@ -46,7 +47,16 @@ function SettingsNav({ active, calm }: { readonly active: SettingsSectionId; rea
           const Icon = SECTION_ICONS[id];
           return (
             <li key={id}>
-              <a className="settings-nav__link" href={sectionHref(id)} aria-current={id === active ? 'page' : undefined}>
+              <a
+                className="settings-nav__link"
+                href={sectionHref(id)}
+                aria-current={id === active ? 'page' : undefined}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                  event.preventDefault();
+                  navigate(`/settings/${id}`);
+                }}
+              >
                 <Icon size={18} strokeWidth={ICON_STROKE} aria-hidden />
                 {label}
               </a>

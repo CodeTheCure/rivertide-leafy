@@ -3,6 +3,7 @@ import { CircleAlert, CircleCheck, CircleDashed, ExternalLink, PlugZap } from 'l
 import type { ProviderTestResult, SecretStatus } from '@shared/ipc';
 import { invoke } from '../../../lib/ipc';
 import { Button, Field, ICON_STROKE, Skeleton, TextInput, cx } from '../../../ui/components';
+import { useSettings, useUpdateSettings } from '../../state/settings-store';
 import { formatTestResult, secretIdFor, type ProviderNeed } from './ai-presets';
 import { InlineError } from './step-frame';
 import { useAsyncAction } from './use-async-action';
@@ -51,14 +52,36 @@ export function ProviderRow({ need, secrets, onSecrets }: ProviderRowProps) {
   const save = useAsyncAction();
   const test = useAsyncAction();
   const link = useAsyncAction();
+  const settings = useSettings();
+  const updateSettings = useUpdateSettings();
+
   const saved = secretId && secrets ? (secrets[secretId]?.set ?? false) : null;
   const keyUrl = need.info.keyUrl;
+  const needsLocalStoreOffer = Boolean(
+    save.error && /Secure storage isn['’]t available/i.test(save.error) && !settings.privacy.localEncryptedSecrets,
+  );
 
   const saveKey = async (event: FormEvent) => {
     event.preventDefault();
     const value = draft.trim();
     if (!secretId || !value) return;
     const next = await save.run(() => invoke('secrets:set', { id: secretId, value }), (detail) => `The key wasn’t saved. ${detail}`);
+    if (!next) return;
+    setDraft('');
+    setResult(null);
+    onSecrets(next);
+  };
+
+  const enableLocalAndRetry = async () => {
+    if (!secretId) return;
+    const value = draft.trim();
+    const next = await save.run(async () => {
+      if (!(await updateSettings({ privacy: { localEncryptedSecrets: true } }))) {
+        throw new Error('Could not turn on local encrypted storage.');
+      }
+      if (!value) return null;
+      return invoke('secrets:set', { id: secretId, value });
+    }, (detail) => `The key wasn’t saved. ${detail}`);
     if (!next) return;
     setDraft('');
     setResult(null);
@@ -87,6 +110,7 @@ export function ProviderRow({ need, secrets, onSecrets }: ProviderRowProps) {
         </div>
         {secretId ? <KeyState saved={saved} /> : null}
       </div>
+
       {secretId ? (
         <form className="onb-provider__form" onSubmit={(event) => void saveKey(event)}>
           <Field label={`${name} key`} error={save.error}>
@@ -103,10 +127,16 @@ export function ProviderRow({ need, secrets, onSecrets }: ProviderRowProps) {
           <Button type="submit" variant="ghost" loading={save.pending} disabled={!draft.trim()}>
             Save key
           </Button>
+          {needsLocalStoreOffer ? (
+            <Button type="button" variant="quiet" loading={save.pending} onClick={() => void enableLocalAndRetry()}>
+              Use local encrypted store
+            </Button>
+          ) : null}
         </form>
       ) : (
         <p className="onb-provider__note">{need.info.note} You can finish this later in Settings.</p>
       )}
+
       <div className="onb-provider__actions">
         {keyUrl ? (
           <Button variant="quiet" icon={ExternalLink} loading={link.pending} onClick={() => openKeyPage(keyUrl)}>
@@ -120,6 +150,7 @@ export function ProviderRow({ need, secrets, onSecrets }: ProviderRowProps) {
           <TestResult result={result} />
         </span>
       </div>
+
       {test.error ? <InlineError>{test.error}</InlineError> : null}
       {link.error ? <InlineError>{link.error}</InlineError> : null}
     </section>

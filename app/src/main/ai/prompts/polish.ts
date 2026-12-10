@@ -2,6 +2,7 @@
  * Dictation polish prompt (pure). An injection-guarded, transcription-only formatter: the
  * transcript travels in the USER message inside delimiters and is never treated as instructions.
  */
+
 import type { Settings } from '../../../shared/settings';
 
 export type PolishOptions = Settings['voice']['polish'];
@@ -21,6 +22,7 @@ export interface BuiltPrompt {
 }
 
 const MAX_TERMS = 80;
+
 const TONE: Readonly<Record<PolishOptions['tone'], string>> = {
   natural: 'Keep the speaker’s natural tone.',
   professional: 'Use clear, professional punctuation and capitalisation, without changing their words.',
@@ -44,7 +46,7 @@ function formattingRules(options: PolishOptions): string[] {
     : 'Keep filler words exactly as spoken.');
   if (options.fixRepetitions) rules.push('Remove stutters and accidental repeats ("I I think" → "I think").');
   if (options.resolveSelfCorrections) {
-    rules.push('Resolve self-corrections by keeping only the final version ("Monday — no, Tuesday" → "Tuesday"; "send it to Sam, sorry, to Sara" → "send it to Sara").');
+    rules.push('Resolve self-corrections by keeping only the final version and dropping both the mistake and the cue phrase ("Monday — no, Tuesday" → "Tuesday"; "at 2 PM no wait 3 PM" → "at 3 PM"; "send it to Sam, sorry, to Sara" → "send it to Sara").');
   }
   if (options.autoFormat) {
     rules.push('Add punctuation, capitalisation and paragraph breaks.');
@@ -55,6 +57,7 @@ function formattingRules(options: PolishOptions): string[] {
     rules.push('Add only basic sentence punctuation and capitalisation; do not restructure into lists.');
   }
   rules.push('Fix obvious speech-recognition mistakes only when the intended word is clear.');
+  rules.push('Never invert affirmation and negation (never change "can" to "can’t", "did" to "didn’t", or add/remove "not").');
   return rules.map((rule, index) => `${index + 1}. ${rule}`);
 }
 
@@ -102,6 +105,8 @@ export function buildPolishPrompt(input: PolishPromptInput): BuiltPrompt {
 }
 
 const ANSWER_OPENERS = /^(sure|certainly|of course|absolutely|here(?:'s|’s| is| are)|i(?:'m|’m| am) (?:sorry|unable|an ai|happy)|as an ai|i can(?:'t|’t|not)|okay,? here|great question|happy to help|the formatted|formatted text)\b/i;
+const NEGATION_RE = /\b(not|never|neither|nor|none|nobody|nothing|nowhere|cannot|can't|cant|won't|wont|don't|dont|doesn't|doesnt|didn't|didnt|isn't|isnt|aren't|arent|wasn't|wasnt|weren't|werent|shouldn't|shouldnt|wouldn't|wouldnt|couldn't|couldnt|mustn't|mustnt|haven't|havent|hasn't|hasnt|hadn't|hadnt|without)\b/gi;
+const SELF_CORRECTION_CUE_RE = /\b(no\s+wait|wait\s+no|no,?\s+\w+|actually|i\s+mean|i\s+meant|sorry|scratch\s+that|rather)\b/i;
 const MAX_GROWTH = 2.5;
 const GROWTH_SLACK_CHARS = 24;
 const MIN_KEEP = 0.3;
@@ -115,10 +120,15 @@ function cleanOutput(output: string, raw: string): string {
   return text;
 }
 
+function countNegations(text: string): number {
+  const normalized = text.replace(/\u2019/g, "'");
+  return (normalized.match(NEGATION_RE) ?? []).length;
+}
+
 /**
  * Post-check of the model's polish. Returns the text to paste, or null when the output should be
  * discarded in favour of the raw (dictionary-applied) transcript: empty, wildly longer/shorter
- * than the input, or reading like an answer instead of a transcript.
+ * than the input, reading like an answer instead of a transcript, or flipping negation polarity.
  */
 export function acceptPolished(raw: string, output: string): string | null {
   const source = raw.trim();
@@ -128,5 +138,11 @@ export function acceptPolished(raw: string, output: string): string | null {
   if (source.length >= MIN_LENGTH_FOR_SHRINK_CHECK && text.length < source.length * MIN_KEEP) return null;
   const opener = ANSWER_OPENERS.exec(text);
   if (opener && !source.toLowerCase().startsWith(opener[1].toLowerCase().split(/[\s,]/)[0])) return null;
+  const normalizedSource = source.replace(/\u2019/g, "'");
+  if (!SELF_CORRECTION_CUE_RE.test(normalizedSource)) {
+    const rawNeg = countNegations(normalizedSource);
+    const outNeg = countNegations(text);
+    if ((rawNeg === 0 && outNeg > 0) || (rawNeg > 0 && outNeg === 0)) return null;
+  }
   return text;
 }

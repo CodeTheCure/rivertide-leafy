@@ -1,5 +1,5 @@
 /** File tools: search_files, open_file, reveal_file. Paths are resolved and checked before use. */
-import { realpath, stat } from 'node:fs/promises';
+import { open, realpath, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, extname, isAbsolute, relative, resolve } from 'node:path';
 import { z } from 'zod';
@@ -16,6 +16,23 @@ const ALLOWED_ROOTS = (): readonly string[] => [homedir(), '/Volumes'];
 export type PathCheck = { readonly ok: true; readonly path: string } | { readonly ok: false; readonly message: string };
 
 const EXECUTABLE_BITS = 0o111;
+
+async function hasExecutableHeader(filePath: string): Promise<boolean> {
+  let handle: Awaited<ReturnType<typeof open>> | null = null;
+  try {
+    handle = await open(filePath, 'r');
+    const buf = Buffer.alloc(4);
+    const { bytesRead } = await handle.read(buf, 0, 4, 0);
+    if (bytesRead >= 2 && buf[0] === 0x23 && buf[1] === 0x21) return true;
+    if (bytesRead >= 2 && buf[0] === 0x4d && buf[1] === 0x5a) return true;
+    if (bytesRead >= 4 && buf[0] === 0x7f && buf[1] === 0x45 && buf[2] === 0x4c && buf[3] === 0x46) return true;
+    return false;
+  } catch {
+    return false;
+  } finally {
+    await handle?.close().catch(() => undefined);
+  }
+}
 const insideAny = (path: string, roots: readonly string[]): boolean => roots.some((root) => {
   const rel = relative(root, path);
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
@@ -40,7 +57,8 @@ export async function checkPath(raw: string, options: { readonly allowExecutable
   const realRoots = await Promise.all(roots.map((root) => realpath(root).catch(() => root)));
   if (!insideAny(path, realRoots)) return { ok: false, message: 'I can only open files in your home folder or on a connected drive.' };
   const extension = extname(path).toLowerCase();
-  const isProgram = BLOCKED_EXTENSIONS.has(extension) || (extension === '' && info.isFile() && (Number(info.mode) & EXECUTABLE_BITS) !== 0);
+  const isExecutableFile = extension === '' && info.isFile() && ((Number(info.mode) & EXECUTABLE_BITS) !== 0 || (process.platform === 'win32' && await hasExecutableHeader(path)));
+  const isProgram = BLOCKED_EXTENSIONS.has(extension) || isExecutableFile;
   if (!options.allowExecutables && isProgram) {
     return { ok: false, message: 'That’s a program or installer, so I won’t open it from here. I can show it in its folder instead.' };
   }

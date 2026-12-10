@@ -3,7 +3,7 @@
  * macOS is complete; cheap Windows/Linux equivalents exist where a built-in command does the job,
  * everything else throws a friendly "isn't available on this computer" error.
  */
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import type { ExecFn, ExecResult } from './exec';
 import { runAppleScript } from './exec';
 import { notAvailable, OsActionError } from './errors';
@@ -155,7 +155,8 @@ export function createSystemControls(deps: SystemDeps): SystemControls {
 
   async function screenshot(now: Date): Promise<string> {
     await deps.mkdir(deps.screenshotsDir);
-    const path = join(deps.screenshotsDir, screenshotName(now));
+    const joinPath = mac || linux || deps.screenshotsDir.startsWith('/') ? posix.join : join;
+    const path = joinPath(deps.screenshotsDir, screenshotName(now));
     if (mac) ensureOk(await deps.exec('screencapture', ['-x', path], { timeoutMs: 10_000 }), 'take a screenshot');
     else if (linux) ensureOk(await deps.exec('gnome-screenshot', ['-f', path], { timeoutMs: 10_000 }), 'take a screenshot');
     else throw notAvailable('Taking a screenshot');

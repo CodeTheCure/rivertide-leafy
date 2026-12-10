@@ -2,7 +2,10 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { createSttService } from '../../../src/main/ai/stt';
 import { isHallucination, parseTranscription, parseWhisperCliOutput, silentWav, wavDurationMs } from '../../../src/main/ai/stt/guard';
-import { findWhisperCli, transcribeLocal, whisperArgs } from '../../../src/main/ai/stt/local';
+import { ensureLinuxSharedLibraryLinks, findWhisperCli, transcribeLocal, whisperArgs } from '../../../src/main/ai/stt/local';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { buildTranscriptionForm, supportsVerboseJson, transcribeRemote, type RemoteSttConfig } from '../../../src/main/ai/stt/remote';
 import type { ExecFn } from '../../../src/main/os/exec';
 import { createFakeContext } from '../agent/fake-context';
@@ -155,5 +158,22 @@ describe('createSttService', () => {
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ text: '' })));
     const result = await createSttService(ctx, { fetchImpl: fetchImpl as unknown as typeof fetch }).test('groq');
     expect(result.ok).toBe(true);
+  });
+
+  it('creates missing Linux SONAME symlinks beside whisper-cli', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'leafy-whisper-'));
+    try {
+      const binary = join(dir, 'whisper-cli');
+      writeFileSync(binary, '');
+      writeFileSync(join(dir, 'libwhisper.so'), '');
+      writeFileSync(join(dir, 'libggml.so'), '');
+      ensureLinuxSharedLibraryLinks(binary);
+      if (process.platform === 'linux') {
+        expect(existsSync(join(dir, 'libwhisper.so.1'))).toBe(true);
+        expect(existsSync(join(dir, 'libggml.so.0'))).toBe(true);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

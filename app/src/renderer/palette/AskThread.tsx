@@ -3,6 +3,7 @@ import { CircleAlert } from 'lucide-react';
 import type { PendingConfirmation, VoiceSnapshot } from '@shared/types';
 import type { AgentRunState, RunBook } from '../lib/hooks/agentRun';
 import { isBusyPhase, phaseStatus } from '../lib/hooks/voiceCopy';
+import { Markdown } from '../ui/components/Markdown';
 import { ConfirmCard, RunView, Thinking } from './RunView';
 import type { Turn } from './usePaletteAgent';
 
@@ -80,7 +81,7 @@ export function VoiceView({ snapshot, run, pending, onAnswer }: VoiceViewProps) 
         {(snapshot.phase === 'transcribing' || working) && status ? <Thinking label={status} /> : null}
         {run ? <RunView run={run} pending={pending} onAnswer={onAnswer} /> : null}
         {!run && pending ? <ConfirmCard confirmation={pending} onAnswer={onAnswer} /> : null}
-        {reply ? <div className="pl-reply">{reply}</div> : null}
+        {reply ? <div className="pl-reply"><Markdown text={reply} /></div> : null}
         {!run && !reply && snapshot.phase === 'done' ? <p className="pl-done">{status}</p> : null}
         {failed ? (
           <p className="pl-error">

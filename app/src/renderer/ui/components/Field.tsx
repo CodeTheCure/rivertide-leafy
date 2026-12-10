@@ -46,20 +46,16 @@ export function Field({ label, help, error, optional, required = false, classNam
         {optional ? <span className="rt-field__optional">Optional</span> : null}
       </label>
       <FieldContext.Provider value={control}>{children}</FieldContext.Provider>
-      {/* Always mounted, so a new error is announced; the visible message below is linked via aria-describedby. */}
-      <span className="visually-hidden" aria-live="polite">{error ?? ''}</span>
-      {hasMessage ? (
-        <div id={messageId} className={cx('rt-field__message', error && 'rt-field__message--error')}>
-          {error ? (
-            <>
-              <CircleAlert size={16} strokeWidth={ICON_STROKE} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
-              <span>{error}</span>
-            </>
-          ) : (
-            help
-          )}
-        </div>
-      ) : null}
+      <div
+        id={messageId}
+        className={cx('rt-field__message', error && 'rt-field__message--error', !hasMessage && 'visually-hidden')}
+      >
+        {error ? (
+          <CircleAlert size={16} strokeWidth={ICON_STROKE} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
+        ) : null}
+        <span aria-live="polite">{error ?? ''}</span>
+        {!error && help !== undefined ? help : null}
+      </div>
     </div>
   );
 }

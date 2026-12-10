@@ -1,4 +1,4 @@
-import type { Route } from '../../lib/router';
+import { navigate, type Route } from '../../lib/router';
 import { ICON_STROKE, Kbd } from '../../ui/components';
 import { usePresentation } from '../app-context';
 import leafyMark from '../../assets/leafy-mark.svg';
@@ -24,7 +24,16 @@ export function Sidebar({ route, useFn }: SidebarProps) {
         <ul className="sidebar__nav">
           {visibleNav(calm).map(({ name, label, path, icon: Icon }) => (
             <li key={name}>
-              <a className="nav-link" href={`#${path}`} aria-current={route.name === name ? 'page' : undefined}>
+              <a
+                className="nav-link"
+                href={`#${path}`}
+                aria-current={route.name === name ? 'page' : undefined}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                  event.preventDefault();
+                  navigate(path);
+                }}
+              >
                 <Icon size={20} strokeWidth={ICON_STROKE} aria-hidden />
                 {label}
               </a>

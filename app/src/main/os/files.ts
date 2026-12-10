@@ -3,7 +3,7 @@
  * with name matches first. Elsewhere: a bounded breadth-first walk of Desktop/Documents/Downloads.
  */
 import { readdir, stat } from 'node:fs/promises';
-import { basename, extname, join, sep } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import type { FileHit } from '../services';
 import type { ExecFn } from './exec';
 
@@ -23,7 +23,7 @@ export interface FileSearchDeps {
 /** Hidden files, app internals and system folders are never useful voice results. */
 export function isUsefulPath(path: string, home: string): boolean {
   const relative = path.startsWith(home) ? path.slice(home.length) : path;
-  const parts = relative.split(sep).filter(Boolean);
+  const parts = relative.split(/[/\\]+/).filter(Boolean);
   if (parts.some((part) => part.startsWith('.') || SKIP_DIRS.has(part))) return false;
   return !parts.some((part) => /\.(app|photoslibrary|musiclibrary|bundle|framework)$/i.test(part) && part !== parts.at(-1));
 }

@@ -74,6 +74,12 @@ describe('acceptPolished', () => {
   it('allows numerals to shrink short inputs', () => {
     expect(acceptPolished('twenty five', '25')).toBe('25');
   });
+
+  it('rejects negation polarity inversions unless a self-correction cue was spoken', () => {
+    expect(acceptPolished('my daughter can drive me on thursday', "My daughter can't drive me on Thursday.")).toBeNull();
+    expect(acceptPolished("I didn't take the evening dose", 'I took the evening dose.')).toBeNull();
+    expect(acceptPolished('I can drive no wait I cannot drive today', 'I cannot drive today.')).toBe('I cannot drive today.');
+  });
 });
 
 describe('answer prompt', () => {

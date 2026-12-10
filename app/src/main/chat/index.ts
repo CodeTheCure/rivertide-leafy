@@ -82,6 +82,18 @@ export function createChatService(ctx: AppContext): ChatService {
         kind: hit.kind, id: hit.id, title: hit.title,
         text: bestWindow(passageText(hit.kind, hit.id) ?? hit.snippet, terms, MAX_PASSAGE_CHARS),
       }));
+      if (!passages.some((p) => p.kind === 'document')) {
+        const latestDoc = ctx.documents.list()[0];
+        const fullDoc = latestDoc ? ctx.documents.get(latestDoc.id) : null;
+        if (fullDoc && fullDoc.text.trim()) {
+          passages.push({
+            kind: 'document',
+            id: fullDoc.meta.id,
+            title: fullDoc.meta.name,
+            text: bestWindow(fullDoc.text, terms, MAX_PASSAGE_CHARS),
+          });
+        }
+      }
       return { facts: ctx.knowledge.relevant(text, CONTEXT_FACTS), passages };
     } catch (error) {
       log().error('Could not gather chat context; answering without it', { error: errorMessage(error) });

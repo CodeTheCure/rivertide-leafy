@@ -12,7 +12,7 @@ export function DoneStep() {
 
   const open = async () => {
     const done = await finish.run(async () => {
-      if (!(await update({ onboarded: true }))) throw new Error('The save didn’t go through.');
+      if (!(await update({ onboarded: true, onboardingStep: null }))) throw new Error('The save didn’t go through.');
       return true;
     }, () => 'Leafy couldn’t finish setup. Try again in a moment.');
     if (!done || !finish.isMounted()) return;

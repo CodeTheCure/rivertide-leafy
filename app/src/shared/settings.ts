@@ -26,6 +26,8 @@ const providerBaseUrl = z.string().url().max(300).refine(
 export const SettingsSchema = z.object({
   version: z.literal(1),
   onboarded: z.boolean(),
+  onboardingStep: z.enum(['welcome', 'permissions', 'ai', 'try', 'leafy', 'done']).nullable().default(null),
+  skipOnboardingIntro: z.boolean().default(false),
   profile: z.object({
     name: z.string().max(80),
   }),
@@ -117,6 +119,7 @@ export const SettingsSchema = z.object({
     dynamicsEnabled: z.boolean(),
   }),
   privacy: z.object({
+    localEncryptedSecrets: z.boolean().default(false),
     historyEnabled: z.boolean(),
     /** 0 = keep forever. */
     retentionDays: z.number().int().min(0).max(3650),
@@ -142,6 +145,8 @@ const role = (providerId: LlmProviderId) => ({ providerId, model: DEFAULT_MODEL[
 export const DEFAULT_SETTINGS: Settings = {
   version: 1,
   onboarded: false,
+  onboardingStep: null,
+  skipOnboardingIntro: false,
   profile: { name: '' },
   appearance: { theme: 'dark', textScale: 1, calmMode: 'auto', reduceMotion: 'system' },
   llm: {
@@ -196,7 +201,7 @@ export const DEFAULT_SETTINGS: Settings = {
   agent: { toolPolicy: {}, allowNetworkTools: true },
   knowledge: { autoExtract: true, learnDictionary: true },
   insights: { dynamicsEnabled: true },
-  privacy: { historyEnabled: true, retentionDays: 0 },
+  privacy: { historyEnabled: true, retentionDays: 0, localEncryptedSecrets: false },
   system: { launchAtLogin: false },
 };
 
