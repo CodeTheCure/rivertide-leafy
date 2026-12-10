@@ -1,11 +1,11 @@
-import { ArrowRight } from 'lucide-react';
-import { platform } from '../../../lib/ipc';
-import { Button, Keys, Toggle } from '../../../ui/components';
-import { useSettings, useUpdateSettings } from '../../state/settings-store';
-import { StepFooter, StepHeader, useStepNav } from './step-frame';
-import { StepLeafy } from './StepLeafy';
+import { ArrowRight } from "lucide-react";
+import { platform } from "../../../lib/ipc";
+import { Button, Keys, Toggle } from "../../../ui/components";
+import { useSettings, useUpdateSettings } from "../../state/settings-store";
+import { StepFooter, StepHeader, useStepNav } from "./step-frame";
+import { StepLeafy } from "./StepLeafy";
 
-const SHORTCUTS_TITLE_ID = 'onb-shortcuts-title';
+const SHORTCUTS_TITLE_ID = "onb-shortcuts-title";
 
 interface Shortcut {
   /** Electron accelerator or key labels for <Keys>. */
@@ -13,14 +13,25 @@ interface Shortcut {
   readonly does: string;
 }
 
-function shortcuts(palette: string): readonly Shortcut[] {
+function shortcuts(
+  os: "darwin" | "win32" | "linux",
+  hotkeys: { readonly palette: string; readonly command: string; readonly dictate: string },
+): readonly Shortcut[] {
+  if (os !== "darwin") {
+    return [
+      { keys: hotkeys.dictate, does: "Start or stop dictation. Text appears where your cursor is." },
+      { keys: hotkeys.command, does: "Give Leafy a command." },
+      { keys: hotkeys.palette, does: "Open Leafy’s palette." },
+      { keys: ["Esc"], does: "Cancel what Leafy is doing." },
+    ];
+  }
   return [
-    { keys: 'fn', does: 'Hold to dictate. Let go to paste.' },
-    { keys: ['fn', 'fn'], does: 'Press twice for hands-free. Press fn again to finish.' },
-    { keys: 'Control+fn', does: 'Hold to ask a question. The answer appears at your cursor.' },
-    { keys: 'Shift+fn', does: 'Hold to give Leafy a command.' },
-    { keys: palette, does: 'Open Leafy’s palette.' },
-    { keys: ['Esc'], does: 'Cancel what Leafy is doing.' },
+    { keys: "fn", does: "Hold to dictate. Let go to paste." },
+    { keys: ["fn", "fn"], does: "Press twice for hands-free. Press fn again to finish." },
+    { keys: "Control+fn", does: "Hold to ask a question. The answer appears at your cursor." },
+    { keys: "Shift+fn", does: "Hold to give Leafy a command." },
+    { keys: hotkeys.palette, does: "Open Leafy’s palette." },
+    { keys: ["Esc"], does: "Cancel what Leafy is doing." },
   ];
 }
 
@@ -33,13 +44,17 @@ export function LeafyStep() {
   return (
     <>
       <StepHeader
-        leading={<StepLeafy mood={settings.clap.enabled ? 'clap' : 'idle'} label="Leafy" />}
+        leading={<StepLeafy mood={settings.clap.enabled ? "clap" : "idle"} label="Leafy" />}
         lede="Leafy lives in the corner of your screen. Ask Leafy to open apps, set reminders or find a note."
       />
       <div className="onb-card">
         <Toggle
           label="Clap twice to call Leafy"
-          description="While this is on, the microphone stays open and macOS shows its mic indicator. Audio never leaves this computer."
+          description={
+            os === "darwin"
+              ? "While this is on, the microphone stays open and macOS shows its mic indicator. Audio never leaves this computer."
+              : "While this is on, the microphone stays open on this computer. Audio never leaves this computer."
+          }
           checked={settings.clap.enabled}
           onChange={(enabled) => void update({ clap: { enabled } })}
         />
@@ -47,7 +62,7 @@ export function LeafyStep() {
       <section className="onb-shortcuts" aria-labelledby={SHORTCUTS_TITLE_ID}>
         <h2 id={SHORTCUTS_TITLE_ID} className="onb-section-title">Shortcuts</h2>
         <dl className="onb-shortcuts__list">
-          {shortcuts(settings.hotkeys.palette).map((item) => (
+          {shortcuts(os, settings.hotkeys).map((item) => (
             <div key={item.does} className="onb-shortcuts__row">
               <dt className="onb-shortcuts__keys">
                 <Keys keys={item.keys} platform={os} />

@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({ app: {}, protocol: {}, shell: {} }));
@@ -11,16 +12,16 @@ const DIST = '/opt/leafy/dist';
 
 describe('app:// file resolution', () => {
   it('maps pages and assets inside dist', () => {
-    expect(resolveAppFile(DIST, 'app://leafy/main.html')).toBe(`${DIST}/main.html`);
-    expect(resolveAppFile(DIST, 'app://leafy/assets/index-abc.js')).toBe(`${DIST}/assets/index-abc.js`);
-    expect(resolveAppFile(DIST, 'app://leafy/')).toBe(`${DIST}/main.html`);
-    expect(resolveAppFile(DIST, 'app://leafy/fonts/Inter%20Var.woff2')).toBe(`${DIST}/fonts/Inter Var.woff2`);
+    expect(resolveAppFile(DIST, 'app://leafy/main.html')).toBe(resolve(DIST, 'main.html'));
+    expect(resolveAppFile(DIST, 'app://leafy/assets/index-abc.js')).toBe(resolve(DIST, 'assets/index-abc.js'));
+    expect(resolveAppFile(DIST, 'app://leafy/')).toBe(resolve(DIST, 'main.html'));
+    expect(resolveAppFile(DIST, 'app://leafy/fonts/Inter%20Var.woff2')).toBe(resolve(DIST, 'fonts/Inter Var.woff2'));
   });
 
   it('rejects traversal, other hosts, other schemes and malformed input', () => {
     // The URL parser folds ".." and "%2e%2e" segments, so these stay inside dist.
-    expect(resolveAppFile(DIST, 'app://leafy/../secrets.json')).toBe(`${DIST}/secrets.json`);
-    expect(resolveAppFile(DIST, 'app://leafy/%2e%2e/%2e%2e/etc/passwd')).toBe(`${DIST}/etc/passwd`);
+    expect(resolveAppFile(DIST, 'app://leafy/../secrets.json')).toBe(resolve(DIST, 'secrets.json'));
+    expect(resolveAppFile(DIST, 'app://leafy/%2e%2e/%2e%2e/etc/passwd')).toBe(resolve(DIST, 'etc/passwd'));
     // Encoded slashes are not folded by the parser; the containment check catches them.
     expect(resolveAppFile(DIST, 'app://leafy/assets/%2e%2e%2f%2e%2e%2fsecret')).toBeNull();
     expect(resolveAppFile(DIST, 'app://leafy/a%00b.html')).toBeNull();

@@ -147,4 +147,22 @@ describe('OnboardingPage flow', () => {
     expect(window.location.hash).toBe('#/onboarding');
     expect(bridge.getState().settings.onboarded).toBe(false);
   });
+
+  it('shows an immediate Skip intro button on the intro film and remembers skipping it', async () => {
+    renderOnboarding('/onboarding');
+    const skipBtn = await screen.findByRole('button', { name: 'Skip intro' });
+    fireEvent.click(skipBtn);
+    await title(/You speak naturally/);
+    await waitFor(() => expect(bridge.getState().settings.skipOnboardingIntro).toBe(true));
+  });
+
+  it('shows cross-platform keyboard shortcuts on Linux in the Meet Leafy step', async () => {
+    (bridge as { platform: string }).platform = 'linux';
+    renderOnboarding('/onboarding/leafy');
+    await title('Meet Leafy, your helper');
+    expect(screen.getByText('Start or stop dictation. Text appears where your cursor is.')).toBeTruthy();
+    expect(screen.getByText('Give Leafy a command.')).toBeTruthy();
+    expect(screen.getByText('Open Leafy’s palette.')).toBeTruthy();
+    expect(screen.queryByText(/Press twice for hands-free/)).toBeNull();
+  });
 });

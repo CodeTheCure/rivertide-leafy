@@ -28,7 +28,14 @@ describe('permissions service', () => {
     const status = await service.status();
 
     // Assert
-    expect(status).toEqual({ microphone: 'granted', accessibility: true, screen: 'denied', helper: 'running', platform: 'darwin' });
+    expect(status).toEqual({
+      microphone: 'granted',
+      accessibility: true,
+      screen: 'denied',
+      helper: 'running',
+      platform: 'darwin',
+      encryptionAvailable: true,
+    });
   });
 
   it('asks for the microphone only while macOS has not asked yet', async () => {
@@ -84,7 +91,7 @@ describe('permissions service', () => {
     ]);
   });
 
-  it('is a no-op on Linux and Windows without OS prompts', async () => {
+  it('reports truthful Linux and Windows states without fake macOS grants', async () => {
     // Arrange
     const linux = setup('linux');
     const windows = setup('win32', 'granted');
@@ -95,7 +102,9 @@ describe('permissions service', () => {
     const windowsStatus = await windows.service.status();
 
     // Assert
-    expect(linuxStatus).toMatchObject({ microphone: 'granted', accessibility: true, screen: 'granted', helper: 'unsupported' });
+    expect(linuxStatus.accessibility).toBe(false);
+    expect(linuxStatus.helper).toBe('unsupported');
+    expect(['granted', 'not-determined']).toContain(linuxStatus.microphone);
     expect(windowsStatus).toMatchObject({ microphone: 'granted', screen: 'granted', helper: 'unsupported' });
     expect(windows.deps.openExternal).not.toHaveBeenCalled();
   });

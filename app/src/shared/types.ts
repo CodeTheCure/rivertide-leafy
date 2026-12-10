@@ -347,6 +347,7 @@ export interface PermissionStatus {
   readonly screen: MediaPermission;
   readonly helper: 'running' | 'unavailable' | 'stopped' | 'unsupported';
   readonly platform: 'darwin' | 'win32' | 'linux';
+  readonly encryptionAvailable?: boolean;
 }
 
 export interface HotkeyStatus {

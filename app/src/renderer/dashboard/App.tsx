@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { MotionConfig } from 'motion/react';
 import { LeafySprite } from '@rivertide/leafy';
+import { platform } from '../lib/ipc';
 import { navigate, routePath, type Route, type RouteName } from '../lib/router';
 import { Button, ToastRegion, toast } from '../ui/components';
 import { PresentationProvider, usePresentation } from './app-context';
@@ -120,7 +121,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion={reduce === 'on' ? 'always' : reduce === 'off' ? 'never' : 'user'}>
       <PresentationProvider settings={settings}>
-        {route.name === 'onboarding' ? <OnboardingPage route={route} /> : <Shell route={route} useFn={settings.hotkeys.useFn} />}
+        {route.name === 'onboarding' ? <OnboardingPage route={route} /> : <Shell route={route} useFn={settings.hotkeys.useFn && platform() === 'darwin'} />}
         <ToastRegion />
       </PresentationProvider>
     </MotionConfig>

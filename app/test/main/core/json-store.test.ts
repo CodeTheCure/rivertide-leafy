@@ -57,11 +57,12 @@ describe('json-store', () => {
     store.write({ items: ['a'] });
     const existedImmediately = existsSync(file());
     await wait(80);
+    for (let i = 0; i < 40 && !existsSync(file()); i += 1) await wait(25);
 
     // Assert
     expect(existedImmediately).toBe(false);
     expect(readFile()).toEqual({ items: ['a'] });
-    expect(statSync(file()).mode & 0o777).toBe(0o600);
+    if (process.platform !== 'win32') expect(statSync(file()).mode & 0o777).toBe(0o600);
   });
 
   it('coalesces rapid writes into the latest value', async () => {

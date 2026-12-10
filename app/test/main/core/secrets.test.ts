@@ -113,4 +113,23 @@ describe('secrets service', () => {
     expect(() => parseSecretsFile(['not', 'an', 'object'])).toThrow();
     expect(SECRET_IDS).toContain('stt-custom');
   });
+
+  it('encrypts with the local AES-256-GCM store on Linux when safeStorage is basic_text and localEncryptedSecrets is enabled', () => {
+    const store = memoryStore<Record<string, string>>({});
+    const logger = memoryLogger();
+    const ctx = fakeContext({
+      openStore: (() => store) as never,
+      logger,
+      platform: 'linux',
+    });
+    ctx.settings.update({ privacy: { localEncryptedSecrets: true } });
+    const safe = fakeSafeStorage(true, 'basic_text');
+    const service = createSecretsService(ctx, safe);
+
+    expect(service.isEncryptionAvailable()).toBe(true);
+    service.set('groq', 'gsk-linux-secret');
+    expect(store.read().groq).toBeTruthy();
+    expect(store.read().groq).not.toContain('gsk-linux-secret');
+    expect(service.get('groq')).toBe('gsk-linux-secret');
+  });
 });

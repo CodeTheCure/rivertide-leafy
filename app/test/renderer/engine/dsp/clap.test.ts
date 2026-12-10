@@ -173,11 +173,11 @@ describe('ClapDetector', () => {
   it('orders sensitivities: high detects quieter claps than medium, medium than low', () => {
     // Arrange: claps at decreasing prominence over a -50 dBFS noise floor.
     const levels = [-20, -24, -28, -30, -32, -34, -36, -38, -40];
-    const detectedAt = (sensitivity: ClapSensitivity) => levels.filter((level, i) => {
+    const signals = levels.map((level, i) => {
       const rng = mulberry32(200 + i);
-      const signal = scene(SR, 3500, rng, -50, clapsAt(rng, [1500, 1850], level));
-      return detect(signal, sensitivity).length === 1;
+      return scene(SR, 3500, rng, -50, clapsAt(rng, [1500, 1850], level));
     });
+    const detectedAt = (sensitivity: ClapSensitivity) => levels.filter((_, i) => detect(signals[i], sensitivity).length === 1);
 
     // Act
     const low = detectedAt('low');

@@ -1,11 +1,12 @@
-import { useId, useState, type FormEvent } from 'react';
-import { Check, ExternalLink, KeyRound, Trash2 } from 'lucide-react';
-import type { SecretStatus } from '@shared/ipc';
-import type { SecretId } from '@shared/settings';
-import { errorMessage, invoke } from '../../../../lib/ipc';
-import { Badge, Button, Card, Dialog, Field, TextInput, toast } from '../../../../ui/components';
-import { openExternal } from './external';
-import { ProviderTest } from './ProviderTest';
+import { useId, useState, type FormEvent } from "react";
+import { Check, ExternalLink, KeyRound, Trash2 } from "lucide-react";
+import type { SecretStatus } from "@shared/ipc";
+import type { SecretId } from "@shared/settings";
+import { errorMessage, invoke } from "../../../../lib/ipc";
+import { Badge, Button, Card, Dialog, Field, TextInput, toast } from "../../../../ui/components";
+import { useSettings, useUpdateSettings } from "../../../state/settings-store";
+import { openExternal } from "./external";
+import { ProviderTest } from "./ProviderTest";
 
 const KEY_MAX = 500;
 
@@ -16,13 +17,13 @@ export interface ProviderKeyCardProps {
   readonly keyUrl: string | null;
   /** undefined while `secrets:status` loads. */
   readonly isSet: boolean | undefined;
-  readonly test: { readonly kind: 'llm' | 'stt'; readonly providerId: string };
+  readonly test: { readonly kind: "llm" | "stt"; readonly providerId: string };
   readonly onStatus: (status: SecretStatus) => void;
 }
 
 function validateKey(value: string): string | null {
-  if (!value) return 'Paste a key first.';
-  return value.length > KEY_MAX ? 'That’s longer than any key Leafy accepts. Check that you copied only the key.' : null;
+  if (!value) return "Paste a key first.";
+  return value.length > KEY_MAX ? "That’s longer than any key Leafy accepts. Check that you copied only the key." : null;
 }
 
 function KeyBadge({ isSet }: { readonly isSet: boolean | undefined }) {
@@ -36,11 +37,14 @@ function KeyBadge({ isSet }: { readonly isSet: boolean | undefined }) {
  */
 export function ProviderKeyCard({ secretId, name, note, keyUrl, isSet, test, onStatus }: ProviderKeyCardProps) {
   const titleId = useId();
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const settings = useSettings();
+  const updateSettings = useUpdateSettings();
+  const needsLocalStoreOffer = Boolean(error && /Secure storage isn['’]t available/i.test(error) && !settings.privacy.localEncryptedSecrets);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -50,10 +54,31 @@ export function ProviderKeyCard({ secretId, name, note, keyUrl, isSet, test, onS
     if (problem) return;
     setSaving(true);
     try {
-      const status = await invoke('secrets:set', { id: secretId, value });
-      setDraft('');
+      const status = await invoke("secrets:set", { id: secretId, value });
+      setDraft("");
       onStatus(status);
       toast.success(`${name} key saved.`);
+    } catch (err) {
+      setError(`The key wasn’t saved. ${errorMessage(err)}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const enableLocalAndRetry = async () => {
+    const value = draft.trim();
+    setSaving(true);
+    setError(null);
+    try {
+      if (!(await updateSettings({ privacy: { localEncryptedSecrets: true } }))) {
+        throw new Error("Could not turn on local encrypted storage.");
+      }
+      if (value) {
+        const status = await invoke("secrets:set", { id: secretId, value });
+        setDraft("");
+        onStatus(status);
+        toast.success(`${name} key saved.`);
+      }
     } catch (err) {
       setError(`The key wasn’t saved. ${errorMessage(err)}`);
     } finally {
@@ -64,7 +89,7 @@ export function ProviderKeyCard({ secretId, name, note, keyUrl, isSet, test, onS
   const remove = async () => {
     setRemoving(true);
     try {
-      onStatus(await invoke('secrets:clear', { id: secretId }));
+      onStatus(await invoke("secrets:clear", { id: secretId }));
       setConfirmRemove(false);
       toast.info(`${name} key removed.`);
     } catch (err) {
@@ -89,12 +114,17 @@ export function ProviderKeyCard({ secretId, name, note, keyUrl, isSet, test, onS
             value={draft}
             autoComplete="off"
             spellCheck={false}
-            placeholder={isSet ? 'Paste a new key to replace it' : 'Paste your key'}
+            placeholder={isSet ? "Paste a new key to replace it" : "Paste your key"}
             onChange={(event) => setDraft(event.target.value)}
           />
         </Field>
         <div className="settings-key-card__actions">
           <Button type="submit" variant="primary" size="sm" loading={saving}>Save key</Button>
+          {needsLocalStoreOffer ? (
+            <Button size="sm" variant="ghost" loading={saving} onClick={() => void enableLocalAndRetry()}>
+              Use local encrypted store
+            </Button>
+          ) : null}
           {isSet ? (
             <Button size="sm" variant="danger" icon={Trash2} onClick={() => setConfirmRemove(true)}>Remove key</Button>
           ) : null}

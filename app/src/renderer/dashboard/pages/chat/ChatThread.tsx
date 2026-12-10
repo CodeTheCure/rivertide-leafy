@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowUpRight, BookOpen, Brain, History, RotateCcw, StickyNote } from 'lucide-react';
 import { LeafySprite } from '@rivertide/leafy';
 import type { ChatMessage, Citation } from '@shared/types';
-import { Button, ICON_STROKE, Spinner, SkeletonList } from '../../../ui/components';
+import { Button, ICON_STROKE, Markdown, Spinner, SkeletonList } from '../../../ui/components';
 import { usePresentation } from '../../app-context';
 import type { StreamState } from './useChat';
 
@@ -45,7 +45,7 @@ function Message({ message }: { readonly message: ChatMessage }) {
   return (
     <div className={`chat-msg chat-msg--${message.role}`}>
       <span className="visually-hidden">{mine ? 'You said:' : 'Leafy said:'}</span>
-      <div className="chat-msg__bubble">{message.content}</div>
+      <div className="chat-msg__bubble">{mine ? message.content : <Markdown text={message.content} />}</div>
       {mine ? null : <Sources citations={message.citations} />}
     </div>
   );
@@ -67,7 +67,7 @@ function Streaming({ stream, onRetry }: { readonly stream: StreamState; readonly
         <LeafySprite mood={stream.content ? 'speaking' : 'thinking'} scale={1} reducedMotion={reduceMotion} decorative />
         {stream.content ? 'Leafy is answering' : <span className="chat-thinking"><Spinner /> Leafy is thinking</span>}
       </div>
-      {stream.content ? <div className="chat-msg__bubble">{stream.content}</div> : null}
+      {stream.content ? <div className="chat-msg__bubble"><Markdown text={stream.content} /></div> : null}
     </div>
   );
 }

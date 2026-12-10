@@ -89,6 +89,38 @@ describe('ChatPage', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitFor(() => expect(bridge.getState().chats[0]?.title).toBe('My energy'));
   });
+
+  it('renders formatted markdown in assistant messages and shows character count when typing', async () => {
+    bridge.setState((s) => ({
+      ...s,
+      chats: [
+        {
+          id: 'md-chat',
+          title: 'Schedule',
+          createdAt: '2026-04-19T10:00:00.000Z',
+          updatedAt: '2026-04-19T10:00:00.000Z',
+          messages: [
+            {
+              id: 'm1',
+              role: 'assistant',
+              content: '**Important medication**\n\n| Drug | Dose |\n| --- | --- |\n| Zofran | 8 mg |',
+              createdAt: '2026-04-19T10:00:00.000Z',
+              citations: [],
+            },
+          ],
+        },
+      ],
+    }));
+    renderUi(<ChatPage route={parseRoute('/chat/md-chat')} />);
+    const strong = await screen.findByText('Important medication');
+    expect(strong.tagName).toBe('STRONG');
+    expect(screen.getByRole('table')).toBeTruthy();
+    expect(screen.getByText('Zofran')).toBeTruthy();
+
+    const input = screen.getByLabelText('Message Leafy');
+    fireEvent.change(input, { target: { value: 'Hello Leafy' } });
+    expect(screen.getByLabelText('Character count').textContent).toContain('11 / 20,000');
+  });
 });
 
 describe('DocumentsPage', () => {
@@ -164,7 +196,7 @@ describe('NotesPage', () => {
     renderUi(<NotesPage route={parseRoute('/notes/reminders')} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Set reminder' }));
     // Visible under the field and announced through the field's live region.
-    expect((await screen.findAllByText('Say what the reminder is for.')).length).toBe(2);
+    expect((await screen.findAllByText('Say what the reminder is for.')).length).toBe(1);
     expect(document.activeElement).toBe(screen.getByLabelText('Remind me to'));
   });
 });

@@ -22,3 +22,5 @@ export { ToastRegion } from './Toasts';
 export { toast, useToastStore, TOAST_DEFAULT_MS } from './toast-store';
 export type { ToastCloseReason, ToastInput, ToastItem, ToastKind } from './toast-store';
 export { Tooltip, TOOLTIP_HOVER_DELAY_MS } from './Tooltip';
+
+export { Markdown } from './Markdown';

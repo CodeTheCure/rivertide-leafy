@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, MessageCircleQuestionMark, Mic, Sprout, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ExternalLink, MessageCircleQuestionMark, Mic, Sprout, type LucideIcon } from 'lucide-react';
+import { invoke } from '../../../lib/ipc';
 import { Button, Field, ICON_STROKE, TextInput } from '../../../ui/components';
 import { useSettings, useUpdateSettings } from '../../state/settings-store';
 import { InlineError, StepFooter, StepHeader, useStepNav } from './step-frame';
@@ -7,6 +8,7 @@ import { StepLeafy } from './StepLeafy';
 import { useAsyncAction } from './use-async-action';
 
 const NAME_MAX = 80;
+const PRIVACY_URL = 'https://codethecure.org/privacy/';
 
 interface Point {
   readonly icon: LucideIcon;
@@ -42,6 +44,7 @@ export function WelcomeStep() {
   return (
     <>
       <StepHeader leading={<StepLeafy mood="greeting" label="Leafy waving hello" />} />
+
       <ul className="onb-points">
         {POINTS.map(({ icon: Icon, text }) => (
           <li key={text} className="onb-points__item">
@@ -52,6 +55,7 @@ export function WelcomeStep() {
           </li>
         ))}
       </ul>
+
       <Field label="What should Leafy call you?" optional help="Leafy uses it to greet you. You can change it later.">
         <TextInput
           value={name}
@@ -63,8 +67,20 @@ export function WelcomeStep() {
           }}
         />
       </Field>
+
       <StepFooter
-        note={save.error ? <InlineError>{save.error}</InlineError> : null}
+        note={save.error ? (
+          <InlineError>{save.error}</InlineError>
+        ) : (
+          <Button
+            variant="quiet"
+            size="sm"
+            iconEnd={ExternalLink}
+            onClick={() => void invoke('system:openExternal', { url: PRIVACY_URL })}
+          >
+            Privacy & data policy
+          </Button>
+        )}
         primary={(
           <Button variant="accent" size="lg" iconEnd={ArrowRight} loading={save.pending} onClick={() => void onContinue()}>
             Get started

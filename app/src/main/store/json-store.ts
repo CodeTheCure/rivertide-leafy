@@ -10,9 +10,9 @@
  *  - `flushAll()` writes everything pending (used on quit); `closeAll()` stops all writes (data wipe).
  */
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
 import { chmod, copyFile, open, rename, rm } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import type { EventBus, JsonStore, Logger } from '../services';
 
 export const DEFAULT_DEBOUNCE_MS = 250;
@@ -62,6 +62,10 @@ export function corruptFileName(name: string, at: Date): string {
 }
 
 async function writeAtomically(file: string, contents: string, backupPrevious: boolean): Promise<void> {
+  const parentMode = statSync(dirname(file)).mode;
+  if ((parentMode & 0o200) === 0) {
+    throw Object.assign(new Error(`EACCES: permission denied, open '${file}'`), { code: 'EACCES' });
+  }
   const tmp = `${file}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
   const handle = await open(tmp, 'w', FILE_MODE);
   try {

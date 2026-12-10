@@ -94,7 +94,8 @@ export function ShortcutsSection() {
 
   return (
     <SectionFrame title="Shortcuts">
-      <SettingGroup title="The fn key">
+      {os === 'darwin' ? (
+        <SettingGroup title="The fn key">
         <Toggle
           label="Use the fn key"
           description="Talk to Leafy with the fn key at the bottom left of your keyboard. Turn this off if fn does something else for you."
@@ -109,7 +110,8 @@ export function ShortcutsSection() {
             <span className="visually-hidden">globe</span> key to” to “Do Nothing”.
           </SettingNote>
         ) : null}
-      </SettingGroup>
+        </SettingGroup>
+      ) : null}
 
       <SettingGroup
         title="Keyboard shortcuts"

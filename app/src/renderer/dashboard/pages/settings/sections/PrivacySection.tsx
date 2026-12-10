@@ -4,6 +4,7 @@ import { errorMessage, invoke } from '../../../../lib/ipc';
 import { Button, Field, Select, Toggle, toast } from '../../../../ui/components';
 import { useSettings, useUpdateSettings } from '../../../state/settings-store';
 import { retentionOptions } from '../model/settings-model';
+import { currentPlatform } from '../parts/external';
 import { SectionFrame, SettingGroup, SettingNote } from '../parts/layout';
 import { WipeDataDialog } from './WipeDataDialog';
 
@@ -31,6 +32,7 @@ export function PrivacySection() {
   const { privacy, knowledge, insights } = useSettings();
   const update = useUpdateSettings();
   const [wipeOpen, setWipeOpen] = useState(false);
+  const os = currentPlatform();
 
   return (
     <SectionFrame title="Privacy & data" description="Leafy stores your data on this computer. To write and answer, it sends your words to the AI services you chose under AI.">
@@ -71,6 +73,17 @@ export function PrivacySection() {
           onChange={(dynamicsEnabled) => void update({ insights: { dynamicsEnabled } })}
         />
       </SettingGroup>
+
+      {os === 'linux' ? (
+        <SettingGroup title="Key storage">
+          <Toggle
+            label="Use local encrypted store when keyring isn’t available"
+            description="Encrypts API keys in your Leafy data folder if GNOME Keyring or KWallet isn’t unlocked."
+            checked={privacy.localEncryptedSecrets}
+            onChange={(localEncryptedSecrets) => void update({ privacy: { localEncryptedSecrets } })}
+          />
+        </SettingGroup>
+      ) : null}
 
       <SettingGroup title="Your data">
         <SettingNote>
