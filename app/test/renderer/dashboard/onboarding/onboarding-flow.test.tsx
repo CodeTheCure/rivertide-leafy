@@ -165,4 +165,29 @@ describe('OnboardingPage flow', () => {
     expect(screen.getByText('Open Leafy’s palette.')).toBeTruthy();
     expect(screen.queryByText(/Press twice for hands-free/)).toBeNull();
   });
+
+  it('shows platform-aware shortcut copy on Welcome and Done steps on non-Mac platforms', async () => {
+    (bridge as { platform: string }).platform = 'linux';
+    renderOnboarding('/onboarding/welcome');
+    await title(/You speak naturally/);
+    expect(screen.getByText(/Press Ctrl\+Shift\+D and talk/)).toBeTruthy();
+
+    cleanup();
+    renderOnboarding('/onboarding/done');
+    await title('You’re all set');
+    expect(screen.getByText(/Press Ctrl\+Shift\+D whenever you want to write/)).toBeTruthy();
+  });
+
+  it('surfaces an inline error if opening the privacy policy fails on Welcome', async () => {
+    const original = bridge.invoke;
+    vi.spyOn(bridge, 'invoke').mockImplementation(((channel: string, request: unknown) => (
+      channel === 'system:openExternal' ? Promise.reject(new Error('No browser found.')) : original(channel as never, request as never)
+    )) as typeof bridge.invoke);
+
+    renderOnboarding('/onboarding/welcome');
+    await title(/You speak naturally/);
+    click('Privacy & data policy');
+
+    expect(await screen.findByText(/Your browser didn’t open/)).toBeTruthy();
+  });
 });

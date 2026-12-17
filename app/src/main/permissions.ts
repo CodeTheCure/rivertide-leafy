@@ -3,7 +3,8 @@
  * native helper, and deep links into System Settings for the ones apps can't request directly.
  */
 
-import { existsSync, readdirSync } from "node:fs";
+import { accessSync, constants, existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { shell, systemPreferences } from "electron";
 import type { MediaPermission, PermissionStatus } from "../shared/types";
 import type { AppContext, PermissionKind, PermissionsService } from "./services";
@@ -27,8 +28,20 @@ const PRIVACY_PANES: Readonly<Record<PermissionKind, string>> = {
   screen: "Privacy_ScreenCapture",
 };
 
+const WINDOWS_PRIVACY_PANES: Readonly<Record<PermissionKind, string>> = {
+  microphone: "ms-settings:privacy-microphone",
+  accessibility: "ms-settings:easeofaccess",
+  "input-monitoring": "ms-settings:privacy",
+  automation: "ms-settings:privacy",
+  screen: "ms-settings:privacy",
+};
+
 export function privacySettingsUrl(kind: PermissionKind): string {
   return `x-apple.systempreferences:com.apple.preference.security?${PRIVACY_PANES[kind]}`;
+}
+
+export function windowsPrivacySettingsUrl(kind: PermissionKind): string {
+  return WINDOWS_PRIVACY_PANES[kind];
 }
 
 const MEDIA_STATES: ReadonlySet<string> = new Set(["granted", "denied", "restricted", "not-determined", "unknown"]);
@@ -37,11 +50,35 @@ export function toMediaPermission(value: string): MediaPermission {
   return MEDIA_STATES.has(value) ? (value as MediaPermission) : "unknown";
 }
 
-export function defaultLinuxMicProbe(): MediaPermission {
+export interface LinuxMicProbeOptions {
+  readonly sndDir?: string;
+  readonly runtimeDir?: string | undefined;
+  readonly isAccessible?: (path: string) => boolean;
+}
+
+function isReadWriteAccessible(path: string): boolean {
   try {
-    if (!existsSync("/dev/snd")) return "not-determined";
-    const entries = readdirSync("/dev/snd");
-    return entries.some((name) => /^pcmC\d+D\d+c$/.test(name)) ? "granted" : "not-determined";
+    accessSync(path, constants.R_OK | constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function defaultLinuxMicProbe(options: LinuxMicProbeOptions = {}): MediaPermission {
+  const sndDir = options.sndDir ?? "/dev/snd";
+  const runtimeDir = "runtimeDir" in options ? options.runtimeDir : process.env.XDG_RUNTIME_DIR;
+  const accessible = options.isAccessible ?? isReadWriteAccessible;
+  try {
+    if (!existsSync(sndDir)) return "not-determined";
+    const captureNodes = readdirSync(sndDir).filter((name) => /^pcmC\d+D\d+c$/.test(name));
+    if (captureNodes.length === 0) return "not-determined";
+    if (captureNodes.some((name) => accessible(join(sndDir, name)))) return "granted";
+    const daemonSockets = runtimeDir
+      ? [join(runtimeDir, "pipewire-0"), join(runtimeDir, "pulse", "native")]
+      : [];
+    if (daemonSockets.some(accessible)) return "granted";
+    return "denied";
   } catch {
     return "unknown";
   }
@@ -112,13 +149,22 @@ export function createPermissionsService(ctx: AppContext, deps: PermissionDeps =
   });
 
   const openSettings = async (kind: PermissionKind): Promise<void> => {
-    if (!isMac) return;
-    await deps.openExternal(privacySettingsUrl(kind));
+    if (isMac) {
+      await deps.openExternal(privacySettingsUrl(kind));
+    } else if (ctx.platform === "win32") {
+      await deps.openExternal(windowsPrivacySettingsUrl(kind));
+    }
   };
 
   const request = async (kind: PermissionKind): Promise<PermissionStatus> => {
     if (ctx.platform === "linux") {
       if (kind === "microphone") linuxMicChecked = true;
+      return status();
+    }
+    if (ctx.platform === "win32") {
+      if (kind === "microphone" && media("microphone") !== "granted") {
+        await openSettings("microphone");
+      }
       return status();
     }
     if (!isMac) return status();

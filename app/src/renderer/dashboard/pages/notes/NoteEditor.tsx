@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, Pin, Trash2 } from 'lucide-react';
 import type { Note } from '@shared/types';
 import { errorMessage, invoke } from '../../../lib/ipc';
+import { currentOs, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
+import { useSettings } from '../../state/settings-store';
 import { Button, ICON_STROKE, IconButton, Spinner } from '../../../ui/components';
 
 export const AUTOSAVE_DELAY_MS = 800;
@@ -85,6 +87,15 @@ export interface NoteEditorProps {
 }
 
 export function NoteEditor({ note, onCreated, onDelete }: NoteEditorProps) {
+  const settings = useSettings();
+  const os = currentOs();
+  const useFn = usesFnKey(settings.hotkeys, os);
+  const dictate = formattedDictateShortcut(settings.hotkeys, os);
+  const bodyPlaceholder = useFn
+    ? 'Write or hold fn to dictate'
+    : dictate
+      ? `Write or press ${dictate} to dictate`
+      : 'Write or dictate here';
   const [title, setTitle] = useState(note?.title ?? '');
   const [body, setBody] = useState(note?.body ?? '');
   const [pinned, setPinned] = useState(note?.pinned ?? false);
@@ -121,7 +132,7 @@ export function NoteEditor({ note, onCreated, onDelete }: NoteEditorProps) {
       <textarea
         id="note-body"
         className="note-editor__body note-editor__field"
-        placeholder="Write or hold fn to dictate"
+        placeholder={bodyPlaceholder}
         value={body}
         maxLength={100_000}
         onChange={(e) => setBody(e.target.value)}

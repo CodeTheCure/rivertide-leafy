@@ -106,6 +106,36 @@ describe('chat service', () => {
     expect(content).toContain('imaging center');
   });
 
+  it('does not attach unrelated documents to general questions', async () => {
+    const { ctx, llm, of } = createFakeContext();
+    ctx.documents.importText('After Visit Summary', 'Infusion dose reduced to 75 percent due to neuropathy.');
+    const session = ctx.chat.create();
+
+    await ctx.chat.send(session.id, 'What is 2 + 2?');
+    await vi.waitFor(() => expect(finished(of('chat:event'))).toBeDefined());
+
+    const [, request] = llm.stream.mock.calls[0];
+    const prompt = request.messages[request.messages.length - 1].content;
+    expect(prompt).not.toContain('<context source="document"');
+    const done = of('chat:event').find((e): e is Extract<ChatEvent, { type: 'done' }> => e.type === 'done');
+    expect(done?.message.citations).toEqual([]);
+  });
+
+  it('attaches the latest document when the question asks about an uploaded document', async () => {
+    const { ctx, llm, of } = createFakeContext();
+    ctx.documents.importText('After Visit Summary', 'Infusion dose reduced to 75 percent due to neuropathy.');
+    const session = ctx.chat.create();
+
+    await ctx.chat.send(session.id, 'Can you summarize the document I uploaded?');
+    await vi.waitFor(() => expect(finished(of('chat:event'))).toBeDefined());
+
+    const [, request] = llm.stream.mock.calls[0];
+    const prompt = request.messages[request.messages.length - 1].content;
+    expect(prompt).toContain('<context source="document"');
+    const done = of('chat:event').find((e): e is Extract<ChatEvent, { type: 'done' }> => e.type === 'done');
+    expect(done?.message.citations).toEqual([expect.objectContaining({ kind: 'document', title: 'After Visit Summary' })]);
+  });
+
   it('emits an error and saves nothing partial when streaming fails', async () => {
     // Arrange
     const { ctx, llm, of, logger } = createFakeContext();

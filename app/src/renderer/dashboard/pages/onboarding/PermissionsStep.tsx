@@ -44,6 +44,14 @@ const LINUX_MICROPHONE: PermissionSpec = {
   kind: "microphone",
   icon: Mic,
   title: "Microphone",
+  why: "Checks whether a capture device or audio daemon is accessible on this computer.",
+  state: (status) => microphoneState(status.microphone),
+};
+
+const WINDOWS_MICROPHONE: PermissionSpec = {
+  kind: "microphone",
+  icon: Mic,
+  title: "Microphone",
   why: "So Leafy can hear you when you dictate or use voice commands.",
   state: (status) => microphoneState(status.microphone),
 };
@@ -69,35 +77,32 @@ interface PermissionRowProps {
   readonly spec: PermissionSpec;
   readonly status: PermissionStatus | null;
   readonly onStatus: (status: PermissionStatus) => void;
-  readonly isLinux: boolean;
+  readonly os: PermissionStatus["platform"];
 }
 
-function PermissionRow({ spec, status, onStatus, isLinux }: PermissionRowProps) {
+function PermissionRow({ spec, status, onStatus, os }: PermissionRowProps) {
   const allow = useAsyncAction();
   const open = useAsyncAction();
   const [opened, setOpened] = useState(false);
 
+  const isLinux = os === "linux";
+  const isWin = os === "win32";
   const state = status ? spec.state(status) : null;
   const Icon = spec.icon;
 
   const request = async () => {
-    if (isLinux && spec.kind === "microphone" && typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach((t) => t.stop());
-      } catch {
-        // Fallback to main process check
-      }
-    }
     const next = await allow.run(
       () => invoke("permissions:request", { kind: spec.kind }),
-      (detail) => isLinux ? `Couldn’t check the microphone. ${detail}` : `macOS didn’t show the request. ${detail}`,
+      (detail) => isLinux ? `Couldn’t check audio access. ${detail}` : `macOS didn’t show the request. ${detail}`,
     );
     if (next) onStatus(next);
   };
 
   const openSettings = async () => {
-    const done = await open.run(() => invoke("permissions:openSettings", { kind: spec.kind }), (detail) => `System Settings didn’t open. ${detail}`);
+    const done = await open.run(
+      () => invoke("permissions:openSettings", { kind: spec.kind }),
+      (detail) => `System Settings didn’t open. ${detail}`,
+    );
     if (done) setOpened(true);
   };
 
@@ -118,20 +123,29 @@ function PermissionRow({ spec, status, onStatus, isLinux }: PermissionRowProps) 
         {spec.note ? <p className="onb-perm__note">{spec.note}</p> : null}
         {state && state !== "granted" ? (
           <div className="onb-perm__actions">
-            {state === "not-yet" ? (
+            {!isWin && state === "not-yet" ? (
               <Button variant="ghost" loading={allow.pending} onClick={() => void request()}>
-                {isLinux ? "Check microphone" : "Allow"}
+                {isLinux ? "Check audio access" : "Allow"}
               </Button>
             ) : null}
             {!isLinux ? (
-              <Button variant="quiet" icon={ExternalLink} loading={open.pending} onClick={() => void openSettings()}>
-                Open System Settings
+              <Button variant={isWin ? "ghost" : "quiet"} icon={ExternalLink} loading={open.pending} onClick={() => void openSettings()}>
+                {isWin ? "Open Windows Settings" : "Open System Settings"}
               </Button>
             ) : null}
           </div>
         ) : null}
+        {isLinux && state === "blocked" ? (
+          <p className="onb-perm__note" role="status">
+            Capture devices were found, but your account can’t access them. Check your audio group or PipeWire/PulseAudio permissions.
+          </p>
+        ) : null}
         {opened && state !== "granted" && !isLinux ? (
-          <p className="onb-perm__note" role="status">Turn on Leafy in System Settings, then come back. This page updates by itself.</p>
+          <p className="onb-perm__note" role="status">
+            {isWin
+              ? "Turn on microphone access for desktop apps in Windows Settings, then come back. This page updates by itself."
+              : "Turn on Leafy in System Settings, then come back. This page updates by itself."}
+          </p>
         ) : null}
         {allow.error ? <InlineError>{allow.error}</InlineError> : null}
         {open.error ? <InlineError>{open.error}</InlineError> : null}
@@ -172,7 +186,7 @@ function LinuxKeyringRow({ status, onStatus }: { readonly status: PermissionStat
         {state && state !== "granted" ? (
           <>
             <p className="onb-perm__note">
-              No unlocked Secret Service keyring (such as GNOME Keyring or KWallet) was detected. Unlock your keyring, or use Leafy’s local encrypted store.
+              No unlocked Secret Service keyring (such as GNOME Keyring or KWallet) was detected. Unlock your keyring, or use Leafy’s local encrypted store (encrypts keys on disk to prevent casual inspection, rather than OS keyring isolation).
             </p>
             <div className="onb-perm__actions">
               <Button variant="ghost" loading={enableLocal.pending} onClick={() => void turnOnLocalStore()}>
@@ -190,10 +204,11 @@ function LinuxKeyringRow({ status, onStatus }: { readonly status: PermissionStat
 export function PermissionsStep() {
   const { goNext } = useStepNav();
   const { status, error, receive } = usePermissionStatus();
-  const isLinux = status?.platform === "linux";
-  const isWin = status?.platform === "win32";
+  const os = status?.platform ?? "darwin";
+  const isLinux = os === "linux";
+  const isWin = os === "win32";
   const ready = status !== null && allGranted(status);
-  const specs = isLinux || isWin ? [LINUX_MICROPHONE] : MAC_PERMISSIONS;
+  const specs = isLinux ? [LINUX_MICROPHONE] : isWin ? [WINDOWS_MICROPHONE] : MAC_PERMISSIONS;
   const lede = isLinux
     ? "Leafy checks that your microphone and encrypted key storage are ready on Linux."
     : isWin
@@ -206,7 +221,7 @@ export function PermissionsStep() {
       {error && !status ? <InlineError>{`Leafy couldn’t check permissions. ${error} It will keep trying.`}</InlineError> : null}
       <ul className="onb-perms">
         {specs.map((spec) => (
-          <PermissionRow key={spec.kind} spec={spec} status={status} onStatus={receive} isLinux={Boolean(isLinux)} />
+          <PermissionRow key={spec.kind} spec={spec} status={status} onStatus={receive} os={os} />
         ))}
         {isLinux ? <LinuxKeyringRow status={status} onStatus={receive} /> : null}
       </ul>

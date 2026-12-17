@@ -15,9 +15,9 @@ interface Shortcut {
 
 function shortcuts(
   os: "darwin" | "win32" | "linux",
-  hotkeys: { readonly palette: string; readonly command: string; readonly dictate: string },
+  hotkeys: { readonly useFn?: boolean; readonly palette: string; readonly command: string; readonly dictate: string },
 ): readonly Shortcut[] {
-  if (os !== "darwin") {
+  if (os !== "darwin" || hotkeys.useFn === false) {
     return [
       { keys: hotkeys.dictate, does: "Start or stop dictation. Text appears where your cursor is." },
       { keys: hotkeys.command, does: "Give Leafy a command." },

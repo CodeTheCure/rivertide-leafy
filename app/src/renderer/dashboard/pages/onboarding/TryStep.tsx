@@ -5,6 +5,8 @@ import { invoke, isElectron } from '../../../lib/ipc';
 import { Button, Field, ICON_STROKE, TextArea } from '../../../ui/components';
 import { useIpcEvent } from '../../hooks/useIpc';
 import { moodForPhase, phaseLabel, useVoiceSnapshot } from '../../hooks/useVoice';
+import { currentOs, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
+import { useSettings } from '../../state/settings-store';
 import { InlineError, StepFooter, StepHeader, useStepNav } from './step-frame';
 import { StepLeafy } from './StepLeafy';
 import { useAsyncAction } from './use-async-action';
@@ -32,6 +34,10 @@ function useCancelOnLeave(listeningHere: RefObject<boolean>): void {
 
 export function TryStep() {
   const { goNext } = useStepNav();
+  const settings = useSettings();
+  const os = currentOs();
+  const useFn = usesFnKey(settings.hotkeys, os);
+  const dictate = formattedDictateShortcut(settings.hotkeys, os);
   const snapshot = useVoiceSnapshot();
   const [text, setText] = useState('');
   const [sawSession, setSawSession] = useState(false);
@@ -72,7 +78,13 @@ export function TryStep() {
     <>
       <StepHeader
         leading={<StepLeafy mood={succeeded ? 'success' : moodForPhase(snapshot?.phase)} label="Leafy" />}
-        lede="Click in the box below, then hold fn and say something. Let go when you’re done."
+        lede={
+          useFn
+            ? "Click in the box below, then hold fn and say something. Let go when you’re done."
+            : dictate
+              ? `Click in the box below, then press ${dictate} and say something. Press it again when you’re done.`
+              : "Click in the box below, then use the button below and say something."
+        }
       />
       <Field label="Practice here">
         <TextArea ref={area} rows={4} value={text} onChange={(event) => setText(event.target.value)} />
@@ -84,7 +96,7 @@ export function TryStep() {
           </Button>
         ) : (
           <Button variant="ghost" icon={Mic} loading={start.pending} onClick={() => void practice()}>
-            Practice without fn
+            {useFn ? 'Practice without fn' : 'Practice with mic'}
           </Button>
         )}
         <p className="onb-try__status" role="status">

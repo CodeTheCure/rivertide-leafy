@@ -39,9 +39,17 @@ export const useToastStore = create<ToastState>((set, get) => ({
   toasts: [],
   push: (toast) => {
     const now = Date.now();
-    const existing = get().toasts.find(
-      (t) => t.kind === toast.kind && t.message === toast.message && (t.createdAt === undefined || now - t.createdAt < DEDUP_WINDOW_MS),
-    );
+    const isPlain = !toast.action && !toast.onClose;
+    const existing = isPlain
+      ? get().toasts.find(
+          (t) =>
+            !t.action &&
+            !t.onClose &&
+            t.kind === toast.kind &&
+            t.message === toast.message &&
+            (t.createdAt === undefined || now - t.createdAt < DEDUP_WINDOW_MS),
+        )
+      : undefined;
     if (existing) return existing.id;
     const id = nextId;
     nextId += 1;

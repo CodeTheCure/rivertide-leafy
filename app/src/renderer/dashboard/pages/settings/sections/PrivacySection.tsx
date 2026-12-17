@@ -78,7 +78,7 @@ export function PrivacySection() {
         <SettingGroup title="Key storage">
           <Toggle
             label="Use local encrypted store when keyring isn’t available"
-            description="Encrypts API keys in your Leafy data folder if GNOME Keyring or KWallet isn’t unlocked."
+            description="Encrypts API keys in your Leafy data folder when GNOME Keyring or KWallet isn’t unlocked. Protects keys from casual inspection on disk, rather than OS keyring isolation."
             checked={privacy.localEncryptedSecrets}
             onChange={(localEncryptedSecrets) => void update({ privacy: { localEncryptedSecrets } })}
           />

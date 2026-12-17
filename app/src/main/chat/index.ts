@@ -32,6 +32,13 @@ const MESSAGES = {
   failed: "Leafy couldn't answer just now. Check your internet connection or AI settings, then try again.",
 } as const;
 
+const DOCUMENT_QUERY_RE = /\b(doc(?:ument)?s?|files?|pdfs?|handouts?|attachments?|uploads?|reports?|summar(?:y|ies|i[sz]e)|uploaded|imported|attached)\b/i;
+
+function asksAboutDocument(text: string, docName: string, queryTerms: ReadonlySet<string>): boolean {
+  if (DOCUMENT_QUERY_RE.test(text)) return true;
+  return tokenize(docName).some((token) => token.length >= 3 && queryTerms.has(token));
+}
+
 const byRecent = (a: ChatSession, b: ChatSession): number => b.updatedAt.localeCompare(a.updatedAt);
 
 export function summarize(session: ChatSession): ChatSummary {
@@ -84,14 +91,16 @@ export function createChatService(ctx: AppContext): ChatService {
       }));
       if (!passages.some((p) => p.kind === 'document')) {
         const latestDoc = ctx.documents.list()[0];
-        const fullDoc = latestDoc ? ctx.documents.get(latestDoc.id) : null;
-        if (fullDoc && fullDoc.text.trim()) {
-          passages.push({
-            kind: 'document',
-            id: fullDoc.meta.id,
-            title: fullDoc.meta.name,
-            text: bestWindow(fullDoc.text, terms, MAX_PASSAGE_CHARS),
-          });
+        if (latestDoc && asksAboutDocument(text, latestDoc.name, terms)) {
+          const fullDoc = ctx.documents.get(latestDoc.id);
+          if (fullDoc && fullDoc.text.trim()) {
+            passages.push({
+              kind: 'document',
+              id: fullDoc.meta.id,
+              title: fullDoc.meta.name,
+              text: bestWindow(fullDoc.text, terms, MAX_PASSAGE_CHARS),
+            });
+          }
         }
       }
       return { facts: ctx.knowledge.relevant(text, CONTEXT_FACTS), passages };

@@ -335,6 +335,35 @@ describe('Toasts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(onClose).toHaveBeenCalledWith('dismissed');
   });
+
+  it('keeps both action toasts and runs every onClose callback when consecutive deletes share a message', () => {
+    const onUndo1 = vi.fn();
+    const onUndo2 = vi.fn();
+    const onClose1 = vi.fn();
+    const onClose2 = vi.fn();
+    render(<ToastRegion />);
+
+    act(() => {
+      toast.info('Note deleted.', { action: { label: 'Undo', onClick: onUndo1 }, onClose: onClose1 });
+      toast.info('Note deleted.', { action: { label: 'Undo', onClick: onUndo2 }, onClose: onClose2 });
+    });
+
+    const dismissButtons = screen.getAllByRole('button', { name: 'Dismiss' });
+    expect(dismissButtons).toHaveLength(2);
+    fireEvent.click(dismissButtons[0]);
+    fireEvent.click(dismissButtons[1]);
+    expect(onClose1).toHaveBeenCalledWith('dismissed');
+    expect(onClose2).toHaveBeenCalledWith('dismissed');
+  });
+
+  it('still dedupes identical plain notification toasts within the dedupe window', () => {
+    render(<ToastRegion />);
+    act(() => {
+      toast.success('Saved.');
+      toast.success('Saved.');
+    });
+    expect(screen.getAllByText('Saved.')).toHaveLength(1);
+  });
 });
 
 describe('Keys and EmptyState', () => {

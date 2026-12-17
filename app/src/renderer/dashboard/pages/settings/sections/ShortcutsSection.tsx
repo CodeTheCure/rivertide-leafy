@@ -122,7 +122,7 @@ export function ShortcutsSection() {
           <div key={id} className="settings-hotkey">
             <KeyCapture
               label={label}
-              description={description}
+              description={os !== 'darwin' && id === 'dictate' ? 'Press once to start dictating, and again to finish.' : description}
               value={hotkeys[id]}
               platform={os}
               validate={duplicateOf(id)}

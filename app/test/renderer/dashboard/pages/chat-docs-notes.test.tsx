@@ -199,4 +199,10 @@ describe('NotesPage', () => {
     expect((await screen.findAllByText('Say what the reminder is for.')).length).toBe(1);
     expect(document.activeElement).toBe(screen.getByLabelText('Remind me to'));
   });
+
+  it('uses the configured shortcut placeholder in NoteEditor on Linux', async () => {
+    (bridge as { platform: string }).platform = 'linux';
+    renderUi(<NotesPage route={parseRoute('/notes/new')} />);
+    expect(await screen.findByPlaceholderText('Write or press Ctrl+Shift+D to dictate')).toBeTruthy();
+  });
 });

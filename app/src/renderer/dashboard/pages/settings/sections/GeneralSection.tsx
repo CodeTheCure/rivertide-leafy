@@ -2,6 +2,7 @@ import type { Settings } from '@shared/settings';
 import { Slider, Toggle, type SegmentOption } from '../../../../ui/components';
 import { useSettings, useUpdateSettings } from '../../../state/settings-store';
 import { formatPercent, roundTo, validateName } from '../model/settings-model';
+import { currentPlatform } from '../parts/external';
 import { ChoiceRow, SectionFrame, SettingGroup } from '../parts/layout';
 import { TextSetting, useDraft } from '../parts/TextSetting';
 
@@ -58,7 +59,8 @@ function TextSizeSetting({ value, onCommit }: { readonly value: number; readonly
 export function GeneralSection() {
   const settings = useSettings();
   const update = useUpdateSettings();
-  const { appearance } = settings;
+  const { appearance, hotkeys } = settings;
+  const useFn = currentPlatform() === 'darwin' && hotkeys.useFn;
   const setAppearance = (patch: Partial<Appearance>) => void update({ appearance: patch });
 
   return (
@@ -97,7 +99,7 @@ export function GeneralSection() {
       <SettingGroup title="Startup">
         <Toggle
           label="Open Leafy when you log in"
-          description="So fn and Leafy are ready as soon as your computer is."
+          description={useFn ? 'So fn and Leafy are ready as soon as your computer is.' : 'So Leafy and its shortcuts are ready as soon as your computer is.'}
           checked={settings.system.launchAtLogin}
           onChange={(launchAtLogin) => void update({ system: { launchAtLogin } })}
         />

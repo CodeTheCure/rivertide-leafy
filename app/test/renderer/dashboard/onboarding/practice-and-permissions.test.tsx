@@ -110,4 +110,52 @@ describe('OnboardingPage practice and permissions steps', () => {
     // Assert
     expect(invoke).toHaveBeenCalledWith('voice:cancel', undefined);
   });
+
+  it('shows Windows Settings instead of a dead Allow button on Windows', async () => {
+    (bridge as { platform: string }).platform = 'win32';
+    const invoke = vi.spyOn(bridge, 'invoke');
+    bridge.setState((s) => ({
+      ...s,
+      permissions: { microphone: 'not-determined', accessibility: false, screen: 'granted', helper: 'unsupported', platform: 'win32' },
+    }));
+    await renderStep('permissions', 'Let Leafy hear and type');
+
+    const microphone = screen.getByRole('heading', { level: 2, name: 'Microphone' }).closest('li') as HTMLElement;
+    expect(within(microphone).queryByRole('button', { name: 'Allow' })).toBeNull();
+    fireEvent.click(within(microphone).getByRole('button', { name: 'Open Windows Settings' }));
+    expect(invoke).toHaveBeenCalledWith('permissions:openSettings', { kind: 'microphone' });
+    expect(await within(microphone).findByText(/Windows Settings/)).toBeTruthy();
+  });
+
+  it('checks audio access on Linux without calling getUserMedia and explains blocked devices', async () => {
+    (bridge as { platform: string }).platform = 'linux';
+    const invoke = vi.spyOn(bridge, 'invoke');
+    bridge.setState((s) => ({
+      ...s,
+      permissions: { microphone: 'not-determined', accessibility: false, screen: 'not-determined', helper: 'unsupported', platform: 'linux', encryptionAvailable: false },
+    }));
+    await renderStep('permissions', 'Let Leafy hear and type');
+
+    const microphone = screen.getByRole('heading', { level: 2, name: 'Microphone' }).closest('li') as HTMLElement;
+    fireEvent.click(within(microphone).getByRole('button', { name: 'Check audio access' }));
+    expect(invoke).toHaveBeenCalledWith('permissions:request', { kind: 'microphone' });
+    expect(await within(microphone).findByText('Granted')).toBeTruthy();
+
+    cleanup();
+    bridge.setState((s) => ({
+      ...s,
+      permissions: { ...s.permissions, microphone: 'denied' },
+    }));
+    await renderStep('permissions', 'Let Leafy hear and type');
+    expect(await screen.findByText(/Capture devices were found/)).toBeTruthy();
+  });
+
+  it('hides fn wording on the Try step on Linux', async () => {
+    (bridge as { platform: string }).platform = 'linux';
+    await renderStep('try', 'Try your first dictation');
+
+    expect(screen.getByText(/Ctrl\+Shift\+D/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Practice with mic' })).toBeTruthy();
+    expect(screen.queryByText(/\bfn\b/i)).toBeNull();
+  });
 });

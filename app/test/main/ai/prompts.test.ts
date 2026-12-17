@@ -79,6 +79,19 @@ describe('acceptPolished', () => {
     expect(acceptPolished('my daughter can drive me on thursday', "My daughter can't drive me on Thursday.")).toBeNull();
     expect(acceptPolished("I didn't take the evening dose", 'I took the evening dose.')).toBeNull();
     expect(acceptPolished('I can drive no wait I cannot drive today', 'I cannot drive today.')).toBe('I cannot drive today.');
+    expect(acceptPolished('um so I need Oxaliplatin on monday no tuesday', 'I need Oxaliplatin on Tuesday.')).toBe('I need Oxaliplatin on Tuesday.');
+    expect(acceptPolished('Monday — no, Tuesday', 'Tuesday.')).toBe('Tuesday.');
+  });
+
+  it.each([
+    ['I said no', 'I said yes.'],
+    ['I said no to the offer', 'I said yes to the offer.'],
+    ['I have no idea if I can drive', "I have a feeling I can't drive."],
+    ["I'm sorry, I can't drive", "I'm sorry, I can drive."],
+    ["I actually can't drive", 'I actually can drive.'],
+    ["I'd rather not go", "I'd rather go."],
+  ])('rejects subtle polarity flip: %s -> %s', (source, output) => {
+    expect(acceptPolished(source, output)).toBeNull();
   });
 });
 

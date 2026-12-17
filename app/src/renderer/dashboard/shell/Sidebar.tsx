@@ -1,5 +1,6 @@
 import { navigate, type Route } from '../../lib/router';
-import { ICON_STROKE, Kbd } from '../../ui/components';
+import { ICON_STROKE, Kbd, Keys } from '../../ui/components';
+import { currentOs } from '../lib/shortcuts';
 import { usePresentation } from '../app-context';
 import leafyMark from '../../assets/leafy-mark.svg';
 import { visibleNav } from './nav';
@@ -7,9 +8,11 @@ import { visibleNav } from './nav';
 export interface SidebarProps {
   readonly route: Route;
   readonly useFn: boolean;
+  readonly dictateShortcut?: string;
 }
 
-export function Sidebar({ route, useFn }: SidebarProps) {
+export function Sidebar({ route, useFn, dictateShortcut }: SidebarProps) {
+  const os = currentOs();
   const { calm } = usePresentation();
   return (
     <aside className="sidebar">
@@ -45,6 +48,10 @@ export function Sidebar({ route, useFn }: SidebarProps) {
         {useFn ? (
           <>
             Hold <Kbd>fn</Kbd> to talk
+          </>
+        ) : dictateShortcut?.trim() ? (
+          <>
+            Press <Keys keys={dictateShortcut} platform={os} /> to talk
           </>
         ) : (
           'Use your dictation shortcut to talk'

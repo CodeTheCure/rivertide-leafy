@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -258,12 +258,12 @@ describe('json-store', () => {
   it('reports a failed save once, keeps the change, and succeeds on a later flush', async () => {
     // Arrange
     const store = open();
-    chmodSync(dir, 0o500);
+    mkdirSync(file());
 
     // Act
     store.write({ items: ['x'] });
     const failed = await store.flush().then(() => false, () => true);
-    chmodSync(dir, 0o700);
+    rmdirSync(file());
     await store.flush();
 
     // Assert

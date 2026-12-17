@@ -2,6 +2,7 @@ import type { Settings, SettingsPatch } from '@shared/settings';
 import { Slider, Toggle, type SegmentOption } from '../../../../ui/components';
 import { useSettings, useUpdateSettings } from '../../../state/settings-store';
 import { formatSeconds, msFromSeconds, roundTo } from '../model/settings-model';
+import { currentPlatform } from '../parts/external';
 import { ChoiceRow, SectionFrame, SettingGroup } from '../parts/layout';
 import { useDraft } from '../parts/TextSetting';
 import { VoicePicker } from './VoicePicker';
@@ -31,7 +32,7 @@ const POLISH_TOGGLES: readonly { readonly key: Exclude<keyof Polish, 'enabled' |
 ];
 
 /** Hands-free silence slider in seconds; saves whole milliseconds when the person lets go. */
-function SilenceSetting({ valueMs, onCommit }: { readonly valueMs: number; readonly onCommit: (ms: number) => void }) {
+function SilenceSetting({ valueMs, useFn, onCommit }: { readonly valueMs: number; readonly useFn: boolean; readonly onCommit: (ms: number) => void }) {
   const [draft, setDraft] = useDraft(valueMs / 1000);
   return (
     <Slider
@@ -43,7 +44,7 @@ function SilenceSetting({ valueMs, onCommit }: { readonly valueMs: number; reado
       format={(seconds) => formatSeconds(msFromSeconds(seconds))}
       minLabel="1 s"
       maxLabel="5 s"
-      help="Only for hands-free listening: double-press fn, a clap, or Leafy’s mic button. Holding fn never stops early."
+      help={useFn ? 'Only for hands-free listening: double-press fn, a clap, or Leafy’s mic button. Holding fn never stops early.' : 'Only for hands-free listening: your dictation shortcut, a clap, or Leafy’s mic button.'}
       onChange={(next) => setDraft(roundTo(next, 1))}
       onCommit={(next) => {
         const ms = msFromSeconds(roundTo(next, 1));
@@ -78,7 +79,8 @@ function PolishGroup({ polish, onChange }: { readonly polish: Polish; readonly o
 }
 
 export function VoiceSection() {
-  const { voice } = useSettings();
+  const { voice, hotkeys } = useSettings();
+  const useFn = currentPlatform() === 'darwin' && hotkeys.useFn;
   const update = useUpdateSettings();
   const setVoice = (patch: NonNullable<SettingsPatch['voice']>) => void update({ voice: patch });
 
@@ -108,7 +110,7 @@ export function VoiceSection() {
           checked={voice.sounds}
           onChange={(sounds) => setVoice({ sounds })}
         />
-        <SilenceSetting valueMs={voice.endSilenceMs} onCommit={(endSilenceMs) => setVoice({ endSilenceMs })} />
+        <SilenceSetting valueMs={voice.endSilenceMs} useFn={useFn} onCommit={(endSilenceMs) => setVoice({ endSilenceMs })} />
       </SettingGroup>
 
       <SettingGroup title="Leafy’s voice">

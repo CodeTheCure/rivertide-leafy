@@ -1,12 +1,13 @@
 /**
  * API keys (`ctx.secrets`): encrypted with Electron `safeStorage` (macOS Keychain-backed) and stored
  * as base64 in `secrets.json`. Plain text is never written: if OS encryption is unavailable the key
- * is refused unless the user explicitly enables the local encrypted store fallback.
+ * is refused unless the user explicitly enables the optional local encrypted store (which encrypts keys
+ * on disk with a local key file to prevent casual inspection, rather than using hardware/OS keyring isolation).
  * Values are never logged and never sent to renderers (only `{ set: boolean }`).
  */
 
-import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { chmodSync, existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { safeStorage } from "electron";
 import { z } from "zod";
@@ -21,6 +22,7 @@ export const ENCRYPTION_UNAVAILABLE_MESSAGE = "Secure storage isn't available on
 const MAX_ENCRYPTED_LENGTH = 20_000;
 const LOCAL_PREFIX = "local:v1:";
 const KEY_FILE = "secrets.key";
+const KEY_BYTES = 32;
 
 /** The parts of Electron's `safeStorage` this module uses (injectable for tests). */
 export interface SafeStorageLike {
@@ -43,16 +45,41 @@ export function parseSecretsFile(raw: unknown): SecretsFile {
   return Object.fromEntries(entries) as SecretsFile;
 }
 
-function localKeyFor(dataDir: string): Buffer {
-  mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+function readExistingLocalKey(dataDir: string): Buffer | null {
   const keyPath = join(dataDir, KEY_FILE);
-  if (existsSync(keyPath)) {
-    const existing = readFileSync(keyPath);
-    if (existing.length === 32) return existing;
+  if (!existsSync(keyPath)) return null;
+  const existing = readFileSync(keyPath);
+  if (existing.length !== KEY_BYTES) {
+    throw new Error("Local encrypted key file is corrupt and was left untouched.");
   }
-  const generated = scryptSync(randomBytes(32), "leafy-local-secret-store", 32);
-  writeFileSync(keyPath, generated, { mode: 0o600 });
-  return generated;
+  return existing;
+}
+
+function ensureLocalKey(dataDir: string): Buffer {
+  mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+  const existing = readExistingLocalKey(dataDir);
+  if (existing) return existing;
+
+  const keyPath = join(dataDir, KEY_FILE);
+  const generated = randomBytes(KEY_BYTES);
+  const tmpPath = `${keyPath}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+  writeFileSync(tmpPath, generated, { mode: 0o600 });
+  try {
+    chmodSync(tmpPath, 0o600);
+    try {
+      linkSync(tmpPath, keyPath);
+      return generated;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "EEXIST") {
+        const raced = readExistingLocalKey(dataDir);
+        if (raced) return raced;
+      }
+      throw error;
+    }
+  } finally {
+    rmSync(tmpPath, { force: true });
+  }
 }
 
 export function encryptLocalSecret(plainText: string, key: Buffer): string {
@@ -83,8 +110,14 @@ export function createSecretsService(ctx: AppContext, safe: SafeStorageLike = sa
     return store;
   };
   const log = () => ctx.logger.child("secrets");
-  const getLocalKey = (): Buffer => {
-    cachedLocalKey ??= localKeyFor(ctx.paths.data);
+  const readLocalKey = (): Buffer | null => {
+    if (cachedLocalKey) return cachedLocalKey;
+    const key = readExistingLocalKey(ctx.paths.data);
+    if (key) cachedLocalKey = key;
+    return key;
+  };
+  const getOrCreateLocalKey = (): Buffer => {
+    cachedLocalKey ??= ensureLocalKey(ctx.paths.data);
     return cachedLocalKey;
   };
 
@@ -118,12 +151,17 @@ export function createSecretsService(ctx: AppContext, safe: SafeStorageLike = sa
       const encoded = secretsStore().read()[id];
       if (!encoded) return null;
       if (encoded.startsWith(LOCAL_PREFIX)) {
-        if (!isLocalFallbackEnabled() && !isOsEncryptionAvailable()) {
+        if (!isLocalFallbackEnabled()) {
           log().warn("local encrypted store is disabled; cannot read saved key", { provider: id });
           return null;
         }
         try {
-          return decryptLocalSecret(encoded, getLocalKey());
+          const key = readLocalKey();
+          if (!key) {
+            log().warn("local encrypted key file missing; cannot read saved key", { provider: id });
+            return null;
+          }
+          return decryptLocalSecret(encoded, key);
         } catch (error) {
           log().warn("could not decrypt local saved key", { provider: id, error });
           return null;
@@ -148,7 +186,7 @@ export function createSecretsService(ctx: AppContext, safe: SafeStorageLike = sa
       if (!osOk && !isLocalFallbackEnabled()) throw new Error(ENCRYPTION_UNAVAILABLE_MESSAGE);
       const encoded = osOk
         ? safe.encryptString(trimmed).toString("base64")
-        : encryptLocalSecret(trimmed, getLocalKey());
+        : encryptLocalSecret(trimmed, getOrCreateLocalKey());
       secretsStore().update((current) => ({ ...current, [id]: encoded }));
       persistSoon();
       log().info("key saved", { provider: id });
