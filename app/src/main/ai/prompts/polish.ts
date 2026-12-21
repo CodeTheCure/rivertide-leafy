@@ -107,8 +107,10 @@ export function buildPolishPrompt(input: PolishPromptInput): BuiltPrompt {
 const ANSWER_OPENERS = /^(sure|certainly|of course|absolutely|here(?:'s|’s| is| are)|i(?:'m|’m| am) (?:sorry|unable|an ai|happy)|as an ai|i can(?:'t|’t|not)|okay,? here|great question|happy to help|the formatted|formatted text)\b/i;
 const VERB_NEGATION_RE = /\b(not|never|neither|nor|none|nobody|nothing|nowhere|cannot|can't|cant|won't|wont|don't|dont|doesn't|doesnt|didn't|didnt|isn't|isnt|aren't|arent|wasn't|wasnt|weren't|werent|shouldn't|shouldnt|wouldn't|wouldnt|couldn't|couldnt|mustn't|mustnt|haven't|havent|hasn't|hasnt|hadn't|hadnt|without)\b/gi;
 const NO_RE = /\bno\b/gi;
-const YES_RE = /\b(yes|yeah|yep)\b/gi;
-const EXPLICIT_CORRECTION_RE = /\b(no,?\s+wait|wait,?\s+no|scratch\s+that|never\s+mind|i\s+mean|i\s+meant|or\s+rather|sorry,?\s+(?:i\s+meant?|to)|actually,?\s+(?:make\s+that|i\s+meant?))\b/gi;
+const YES_RE = /\b(yes|yeah|yep|yup|yah|ya|aye)\b/gi;
+// Cues that genuinely retract what came before. Bare "I mean" ("it was, I mean, slow") and
+// "I meant to …" are ordinary speech, so neither is treated as a retraction.
+const EXPLICIT_CORRECTION_RE = /\b(no,?\s+wait|wait,?\s+no|scratch\s+that|never\s+mind|or\s+rather|sorry,?\s+(?:i\s+meant?|to\s+(?:clarify|correct|say|be\s+clear))|actually,?\s+(?:make\s+that|i\s+meant?))\b/gi;
 const INLINE_NO_REPLACE_RE = /\b([a-z0-9']+)(?:\s+([a-z0-9']+))?\s*[,—–-]?\s*\bno\b\s*[,—–-]?\s*([a-z0-9']+)\b/gi;
 const MAX_GROWTH = 2.5;
 const GROWTH_SLACK_CHARS = 24;
@@ -143,7 +145,9 @@ function postCorrectionTail(normalized: string): string | null {
     lastEnd = match.index + match[0].length;
   }
   if (lastEnd < 0) return null;
-  return normalized.slice(lastEnd).replace(/^[\s,—–-]+/, '');
+  const tail = normalized.slice(lastEnd).replace(/^[\s,—–-]+/, '').trim();
+  // A dangling cue ("… , I mean") retracts nothing, so it must not switch the check to an empty tail.
+  return /[a-z0-9]/i.test(tail) ? tail : null;
 }
 
 function countInlineNoCorrections(source: string, outputWords: ReadonlySet<string>): number {

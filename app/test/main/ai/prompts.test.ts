@@ -83,6 +83,26 @@ describe('acceptPolished', () => {
     expect(acceptPolished('Monday — no, Tuesday', 'Tuesday.')).toBe('Tuesday.');
   });
 
+  it('accepts cleaning a spoken "yup" into "yes"', () => {
+    expect(acceptPolished('yup I can come tuesday', 'Yes, I can come Tuesday.')).toBe('Yes, I can come Tuesday.');
+  });
+
+  it('keeps rejecting a dropped negation around a filler "I mean" or "I meant to"', () => {
+    expect(acceptPolished("I didn't take it, I mean I felt sick after", 'I felt sick after.')).toBeNull();
+    expect(acceptPolished("I didn't call, I meant to call yesterday", 'I meant to call yesterday.')).toBeNull();
+    expect(acceptPolished("I can't drive, I mean", 'I can drive.')).toBeNull();
+  });
+
+  it('does not treat polite "sorry to bother you" as a self-correction cue', () => {
+    expect(acceptPolished("I didn't take it, sorry to bother you.", 'I took it, sorry to bother you.')).toBeNull();
+    expect(acceptPolished("I can't come Monday, sorry to bother you.", 'I can come Monday, sorry to bother you.')).toBeNull();
+    expect(acceptPolished("I can't come Monday, sorry, to clarify I can come Tuesday.", 'I can come Tuesday.')).toBe('I can come Tuesday.');
+  });
+
+  it('still allows a real no-wait self-correction to change the negation', () => {
+    expect(acceptPolished("I can't come Monday, no wait, I can come Tuesday", 'I can come Tuesday.')).toBe('I can come Tuesday.');
+  });
+
   it.each([
     ['I said no', 'I said yes.'],
     ['I said no to the offer', 'I said yes to the offer.'],

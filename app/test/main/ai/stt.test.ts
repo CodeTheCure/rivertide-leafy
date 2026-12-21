@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { accessSync, chmodSync, constants as fsConstants, existsSync, mkdirSync, readlinkSync, symlinkSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { createSttService } from '../../../src/main/ai/stt';
 import { isHallucination, parseTranscription, parseWhisperCliOutput, silentWav, wavDurationMs } from '../../../src/main/ai/stt/guard';
@@ -173,6 +173,69 @@ describe('createSttService', () => {
         expect(existsSync(join(dir, 'libggml.so.0'))).toBe(true);
       }
     } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('links versioned libraries and covers every bundled library, not just the four known names', () => {
+    if (process.platform !== 'linux') return;
+    const dir = mkdtempSync(join(tmpdir(), 'leafy-whisper-'));
+    try {
+      const binary = join(dir, 'whisper-cli');
+      writeFileSync(binary, '');
+      writeFileSync(join(dir, 'libwhisper.so.1.7.6'), '');
+      writeFileSync(join(dir, 'libggml-blas.so.0.9.4'), '');
+      ensureLinuxSharedLibraryLinks(binary);
+      expect(readlinkSync(join(dir, 'libwhisper.so'))).toBe(join(dir, 'libwhisper.so.1.7.6'));
+      expect(readlinkSync(join(dir, 'libwhisper.so.1'))).toBe(join(dir, 'libwhisper.so.1.7.6'));
+      expect(readlinkSync(join(dir, 'libggml-blas.so'))).toBe(join(dir, 'libggml-blas.so.0.9.4'));
+      expect(readlinkSync(join(dir, 'libggml-blas.so.0'))).toBe(join(dir, 'libggml-blas.so.0.9.4'));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('picks the newest library version and refreshes a stale link beside the binary', () => {
+    if (process.platform !== 'linux') return;
+    const dir = mkdtempSync(join(tmpdir(), 'leafy-whisper-stale-'));
+    try {
+      const binary = join(dir, 'whisper-cli');
+      writeFileSync(binary, '');
+      writeFileSync(join(dir, 'libggml.so.1.2.0'), '');
+      writeFileSync(join(dir, 'libggml.so.1.9.0'), '');
+      symlinkSync('/nowhere/old.so', join(dir, 'libggml.so'));
+      ensureLinuxSharedLibraryLinks(binary);
+      expect(readlinkSync(join(dir, 'libggml.so'))).toBe(join(dir, 'libggml.so.1.9.0'));
+      expect(readlinkSync(join(dir, 'libggml.so.1'))).toBe(join(dir, 'libggml.so.1.9.0'));
+      expect(readlinkSync(join(dir, 'libggml.so.0'))).toBe(join(dir, 'libggml.so.1.9.0'));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('puts the links in a writable folder when the binary folder is read-only', () => {
+    if (process.platform !== 'linux') return;
+    const dir = mkdtempSync(join(tmpdir(), 'leafy-whisper-ro-'));
+    const bin = join(dir, 'bin');
+    const links = join(dir, 'links');
+    try {
+      mkdirSync(bin);
+      const binary = join(bin, 'whisper-cli');
+      writeFileSync(binary, '');
+      writeFileSync(join(bin, 'libggml.so'), '');
+      chmodSync(bin, 0o555);
+      try {
+        accessSync(bin, fsConstants.W_OK);
+        return; // running as root: the folder is still writable, so there is nothing to simulate
+      } catch {
+        // expected: the folder is read-only for this user
+      }
+      const out = ensureLinuxSharedLibraryLinks(binary, { fallbackDir: links });
+      expect(out).toBe(links);
+      expect(readlinkSync(join(links, 'libggml.so.0'))).toBe(join(bin, 'libggml.so'));
+      expect(readlinkSync(join(links, 'libggml.so.1'))).toBe(join(bin, 'libggml.so'));
+    } finally {
+      try { chmodSync(bin, 0o755); } catch { /* already removed */ }
       rmSync(dir, { recursive: true, force: true });
     }
   });
