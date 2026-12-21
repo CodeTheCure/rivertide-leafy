@@ -13,6 +13,27 @@ const HEADINGS = {
   command: { raw: 'What you asked Leafy', output: 'Leafy’s reply' },
 } as const;
 
+const STT_NAMES: Readonly<Record<string, string>> = {
+  groq: 'Groq', openai: 'OpenAI', custom: 'a custom speech service', local: 'whisper.cpp',
+};
+const LLM_NAMES: Readonly<Record<string, string>> = {
+  anthropic: 'Claude', groq: 'Groq', openai: 'OpenAI', openrouter: 'OpenRouter', ollama: 'Ollama', custom: 'a custom AI service',
+};
+
+/** Turns a stored provider value ("custom", "ollama", or "groq · model") into words people can read. */
+export function providerLabel(raw: string, names: Readonly<Record<string, string>>): string {
+  const [idPart = '', ...rest] = raw.split('·');
+  const id = idPart.trim().toLowerCase();
+  const model = rest.join('·').trim();
+  if (!id) return model || raw.trim();
+  let name = names[id];
+  if (!name) {
+    const idWords = id.replace(/[-_]+/g, ' ');
+    name = `${idWords.charAt(0).toUpperCase()}${idWords.slice(1)}`;
+  }
+  return model && name ? `${name} (${model})` : name || model;
+}
+
 function DiffText({ parts }: { readonly parts: readonly DiffPart[] }) {
   return (
     <>
@@ -66,7 +87,10 @@ function Facts({ item }: { readonly item: HistoryItem }) {
       </dl>
       {item.providers.stt || item.providers.llm ? (
         <p className="history-legend" style={{ marginTop: 8 }}>
-          {[item.providers.stt && `Heard by ${item.providers.stt}`, item.providers.llm && `written by ${item.providers.llm}`].filter(Boolean).join(', ')}.
+          {[
+            item.providers.stt && `Heard by ${providerLabel(item.providers.stt, STT_NAMES)}`,
+            item.providers.llm && `written by ${providerLabel(item.providers.llm, LLM_NAMES)}`,
+          ].filter(Boolean).join(', ')}.
         </p>
       ) : null}
     </section>

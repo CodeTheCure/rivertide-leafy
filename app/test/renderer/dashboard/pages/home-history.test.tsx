@@ -162,4 +162,15 @@ describe('HistoryPage', () => {
     expect(recentHeading.textContent).toBe('Recent activity');
     expect(screen.getByText(/Nothing yet today\. Press Ctrl\+Shift\+D/)).toBeTruthy();
   });
+
+  it('shows readable provider names instead of stored ids', async () => {
+    const first = bridge.getState().history[0];
+    if (!first) throw new Error('seed history is missing');
+    bridge.setState((s) => ({ ...s, history: [{ ...first, providers: { stt: 'custom', llm: 'ollama' } }] }));
+
+    renderUi(<HistoryPage route={parseRoute('/history')} />);
+
+    expect(await screen.findByText('Heard by a custom speech service, written by Ollama.')).toBeTruthy();
+    expect(screen.queryByText(/Heard by custom, written by ollama/)).toBeNull();
+  });
 });
