@@ -136,6 +136,51 @@ describe('chat service', () => {
     expect(done?.message.citations).toEqual([expect.objectContaining({ kind: 'document', title: 'After Visit Summary' })]);
   });
 
+  it('keeps the latest document out of generic questions that say summary or report', async () => {
+    const { ctx, llm, of } = createFakeContext();
+    ctx.documents.importText('Clinic notes.txt', 'Infusion dose reduced to 75 percent due to neuropathy.');
+    const session = ctx.chat.create();
+
+    await ctx.chat.send(session.id, 'Give me a summary of my day.');
+    await vi.waitFor(() => expect(finished(of('chat:event'))).toBeDefined());
+    const firstPrompt = llm.stream.mock.calls[0][1].messages.at(-1)?.content ?? '';
+    expect(firstPrompt).not.toContain('<context source="document"');
+
+    await ctx.chat.send(session.id, 'What is the report from my last visit?');
+    await vi.waitFor(() => expect(of('chat:event').filter((e) => e.type === 'done')).toHaveLength(2));
+    const secondPrompt = llm.stream.mock.calls[1][1].messages.at(-1)?.content ?? '';
+    expect(secondPrompt).not.toContain('<context source="document"');
+  });
+
+  it('attaches the latest document when the question uploads a file or names the document', async () => {
+    const { ctx, llm, of } = createFakeContext();
+    vi.spyOn(ctx.search, 'search').mockReturnValue([]);
+    ctx.documents.importText('After Visit Summary', 'Infusion dose reduced to 75 percent due to neuropathy.');
+    const session = ctx.chat.create();
+
+    await ctx.chat.send(session.id, 'Can you summarize the file I uploaded?');
+    await vi.waitFor(() => expect(finished(of('chat:event'))).toBeDefined());
+    expect(llm.stream.mock.calls[0][1].messages.at(-1)?.content).toContain('<context source="document"');
+
+    await ctx.chat.send(session.id, 'What does the After Visit Summary say?');
+    await vi.waitFor(() => expect(of('chat:event').filter((e) => e.type === 'done')).toHaveLength(2));
+    expect(llm.stream.mock.calls[1][1].messages.at(-1)?.content).toContain('<context source="document"');
+  });
+
+  it('strips Markdown marks from chat list previews', async () => {
+    const { ctx, llm, of } = createFakeContext();
+    llm.stream.mockImplementationOnce(async (_role: string, _request: CompletionRequest, onDelta: (delta: string) => void) => {
+      onDelta('Here is a **bold** point.');
+      return llm.reply('Here is a **bold** point.');
+    });
+    const session = ctx.chat.create();
+
+    await ctx.chat.send(session.id, 'Tell me');
+    await vi.waitFor(() => expect(finished(of('chat:event'))).toBeDefined());
+
+    expect(ctx.chat.list()[0]?.preview).toBe('Here is a bold point.');
+  });
+
   it('emits an error and saves nothing partial when streaming fails', async () => {
     // Arrange
     const { ctx, llm, of, logger } = createFakeContext();

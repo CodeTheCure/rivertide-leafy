@@ -5,6 +5,7 @@
  */
 import type { ChatMessage, ChatSession, ChatSummary, Id } from '../../shared/types';
 import type { AppContext, ChatService } from '../services';
+import { markdownToPlain } from '../../shared/markdown';
 import { newId, nowIso } from '../data/ids';
 import { ChatSessionSchema } from '../data/schemas';
 import { announceChange, errorMessage, lazyLogger, lazyStore, parseItems, truncate } from '../data/store';
@@ -32,11 +33,35 @@ const MESSAGES = {
   failed: "Leafy couldn't answer just now. Check your internet connection or AI settings, then try again.",
 } as const;
 
-const DOCUMENT_QUERY_RE = /\b(doc(?:ument)?s?|files?|pdfs?|handouts?|attachments?|uploads?|reports?|summar(?:y|ies|i[sz]e)|uploaded|imported|attached)\b/i;
+/**
+ * Words that clearly refer to a saved document. "Summary" and "report" are left out on purpose:
+ * "a summary of my day" or "the report from my visit" must not pull in an unrelated handout.
+ */
+const DOCUMENT_NOUN_RE = /\b(?:doc(?:ument)?s?|pdfs?|handouts?|attachments?)\b/i;
+const UPLOADED_FILE_RE = new RegExp(
+  [
+    '\\b(?:uploaded|imported|attached|scanned)\\s+(?:file|files|pdfs?|docs?|documents?|handouts?)\\b',
+    '\\b(?:file|files)\\s+(?:i|you|we)\\s+(?:uploaded|imported|attached|shared|scanned)\\b',
+    '\\b(?:the|my|this|that|latest|last|newest|saved|imported|uploaded)\\s+(?:file|files)\\b',
+  ].join('|'),
+  'i',
+);
+/** Name words too common to pick a document on their own ("the visit", "a summary"). */
+const GENERIC_DOC_WORDS = new Set([
+  'after', 'before', 'visit', 'summary', 'summaries', 'report', 'reports', 'note', 'notes', 'letter', 'letters',
+  'result', 'results', 'care', 'plan', 'health', 'medical', 'record', 'records', 'document', 'documents',
+  'handout', 'handouts', 'file', 'files', 'page', 'pages', 'copy', 'final', 'draft', 'review', 'question',
+  'questions', 'list', 'guide', 'sheet', 'clinic', 'patient', 'info', 'information', 'new', 'updated',
+]);
 
 function asksAboutDocument(text: string, docName: string, queryTerms: ReadonlySet<string>): boolean {
-  if (DOCUMENT_QUERY_RE.test(text)) return true;
-  return tokenize(docName).some((token) => token.length >= 3 && queryTerms.has(token));
+  if (DOCUMENT_NOUN_RE.test(text) || UPLOADED_FILE_RE.test(text)) return true;
+  const lowerText = text.toLowerCase();
+  const plainName = docName.toLowerCase().replace(/\.[a-z0-9]{1,5}$/i, '').trim();
+  if (plainName.length >= 3 && lowerText.includes(plainName)) return true;
+  // No document word, so only a strong name match counts: two name words, or one distinctive word.
+  const shared = tokenize(docName).filter((token) => token.length >= 3 && queryTerms.has(token) && !GENERIC_DOC_WORDS.has(token));
+  return shared.length >= 2 || shared.some((token) => token.length >= 6);
 }
 
 const byRecent = (a: ChatSession, b: ChatSession): number => b.updatedAt.localeCompare(a.updatedAt);
@@ -47,7 +72,7 @@ export function summarize(session: ChatSession): ChatSummary {
     id: session.id,
     title: session.title,
     updatedAt: session.updatedAt,
-    preview: last ? truncate(last.content, PREVIEW_CHARS) : '',
+    preview: last ? truncate(markdownToPlain(last.content), PREVIEW_CHARS) : '',
     messageCount: session.messages.length,
   };
 }

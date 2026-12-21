@@ -1,5 +1,6 @@
 /** Mock handlers with simulated live events: voice sessions, chat streaming and agent runs. */
 import type { ChatMessage, ChatSession, ChatSummary, HistoryItem, VoiceMode, VoiceSnapshot, VoiceSource } from '@shared/types';
+import { markdownToPlain } from '@shared/markdown';
 import { countWords } from '../format';
 import { mockId } from './random';
 import { CHAT_STARTER_REPLY, SAMPLE_UTTERANCES } from './samples';
@@ -25,7 +26,7 @@ type LiveChannels =
 
 function summary(session: ChatSession): ChatSummary {
   const last = session.messages[session.messages.length - 1];
-  return { id: session.id, title: session.title, updatedAt: session.updatedAt, preview: last?.content.slice(0, 120) ?? '', messageCount: session.messages.length };
+  return { id: session.id, title: session.title, updatedAt: session.updatedAt, preview: last ? markdownToPlain(last.content).slice(0, 120) : '', messageCount: session.messages.length };
 }
 
 function replyFor(text: string): string {

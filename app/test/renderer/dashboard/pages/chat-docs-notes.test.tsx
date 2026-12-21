@@ -121,6 +121,34 @@ describe('ChatPage', () => {
     fireEvent.change(input, { target: { value: 'Hello Leafy' } });
     expect(screen.getByLabelText('Character count').textContent).toContain('11 / 20,000');
   });
+
+  it('shows a plain-text preview in the chat list, without Markdown marks', async () => {
+    bridge.setState((s) => ({
+      ...s,
+      chats: [
+        {
+          id: 'md-preview',
+          title: 'Plan',
+          createdAt: '2026-04-19T10:00:00.000Z',
+          updatedAt: '2026-04-19T10:00:00.000Z',
+          messages: [
+            {
+              id: 'm1',
+              role: 'assistant',
+              content: 'Here is a **bold** point and a [link](https://example.com).',
+              createdAt: '2026-04-19T10:00:00.000Z',
+              citations: [],
+            },
+          ],
+        },
+      ],
+    }));
+    renderUi(<ChatPage route={parseRoute('/chat/md-preview')} />);
+
+    const meta = await screen.findByText(/Here is a bold point and a link\./);
+    expect(meta.textContent).not.toContain('**');
+    expect(meta.textContent).not.toContain('https://');
+  });
 });
 
 describe('DocumentsPage', () => {
