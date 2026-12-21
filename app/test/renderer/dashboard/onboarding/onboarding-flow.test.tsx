@@ -190,4 +190,27 @@ describe('OnboardingPage flow', () => {
 
     expect(await screen.findByText(/Your browser didn’t open/)).toBeTruthy();
   });
+
+  it('opens the codethecure.app privacy page from Welcome', async () => {
+    const invoke = vi.spyOn(bridge, 'invoke');
+    renderOnboarding('/onboarding/welcome');
+    await title(/You speak naturally/);
+
+    click('Privacy & data policy');
+
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith('system:openExternal', { url: 'https://codethecure.app/privacy' }));
+  });
+
+  it('resumes at the saved step when onboarding opens at its start', async () => {
+    bridge.setState((s) => ({
+      ...s,
+      settings: { ...s.settings, onboarded: false, onboardingStep: 'try', skipOnboardingIntro: true },
+    }));
+    useSettingsStore.setState({ settings: bridge.getState().settings });
+
+    renderOnboarding('/onboarding');
+
+    await title('Try your first dictation');
+    await waitFor(() => expect(window.location.hash).toBe('#/onboarding/try'));
+  });
 });

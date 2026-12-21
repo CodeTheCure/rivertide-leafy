@@ -6,6 +6,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
+import { onboardingResumeStep } from '@shared/onboarding';
 import { navigate, routePath } from "../../../lib/router";
 import type { PageComponentProps } from "../../shell/Page";
 import { useSettings, useUpdateSettings } from "../../state/settings-store";
@@ -59,7 +60,7 @@ function Progress({ step }: { readonly step: StepId }) {
 export function OnboardingPage({ route }: PageComponentProps) {
   const settings = useSettings();
   const updateSettings = useUpdateSettings();
-  const initialStep = route.section ? stepFromSection(route.section) : stepFromSection(settings.onboardingStep);
+  const initialStep = route.section ? stepFromSection(route.section) : stepFromSection(onboardingResumeStep(settings.onboardingStep));
   const [step, setStep] = useState<StepId>(initialStep);
   const [moved, setMoved] = useState(false);
   /** The clouds-and-carousel curtain plays once, before the first step, unless already viewed or skipped. */
@@ -68,8 +69,9 @@ export function OnboardingPage({ route }: PageComponentProps) {
   );
 
   useEffect(() => {
-    if (!route.section && settings.onboardingStep && settings.onboardingStep !== "welcome") {
-      navigate(routePath("onboarding", stepSection(settings.onboardingStep)), { replace: true });
+    const resume = onboardingResumeStep(settings.onboardingStep);
+    if (!route.section && resume) {
+      navigate(routePath("onboarding", stepSection(resume)), { replace: true });
     }
   }, [route.section, settings.onboardingStep]);
 

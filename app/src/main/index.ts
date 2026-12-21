@@ -5,6 +5,7 @@ import { app, dialog, globalShortcut } from 'electron';
 import { join } from 'node:path';
 import { bootstrap, type Runtime } from './bootstrap';
 import { registerAppScheme } from './security';
+import { onboardingResumeRoute } from '../shared/onboarding';
 
 const APP_USER_MODEL_ID = 'org.codethecure.leafy';
 const QUIT_FLUSH_TIMEOUT_MS = 3000;
@@ -30,9 +31,7 @@ function reportError(label: string, error: unknown): void {
 async function start(): Promise<void> {
   runtime = await bootstrap({ isDev, devServerUrl: resolveDevServerUrl(), distDir: join(app.getAppPath(), 'dist') });
   if (!runtime.ctx.settings.get().onboarded) {
-    const savedStep = runtime.ctx.settings.get().onboardingStep;
-    const onboardingRoute = savedStep && savedStep !== "welcome" ? `/onboarding/${savedStep}` : "/onboarding";
-    runtime.ctx.windows.dashboard.show(onboardingRoute);
+    runtime.ctx.windows.dashboard.show(onboardingResumeRoute(runtime.ctx.settings.get().onboardingStep));
   }
 }
 
