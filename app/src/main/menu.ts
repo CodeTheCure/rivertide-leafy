@@ -6,7 +6,7 @@ import { Menu, shell, type MenuItemConstructorOptions } from 'electron';
 import type { AppContext } from './services';
 import { guarded } from './guard';
 
-export const HELP_URL = 'https://codethecure.org';
+export const HELP_URL = 'https://codethecure.app';
 
 export interface AppMenuOptions {
   readonly isMac: boolean;

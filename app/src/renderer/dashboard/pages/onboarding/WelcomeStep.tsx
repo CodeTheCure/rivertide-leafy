@@ -9,7 +9,7 @@ import { StepLeafy } from './StepLeafy';
 import { useAsyncAction } from './use-async-action';
 
 const NAME_MAX = 80;
-const PRIVACY_URL = 'https://codethecure.org/privacy/';
+const PRIVACY_URL = 'https://codethecure.app/privacy';
 
 interface Point {
   readonly icon: LucideIcon;

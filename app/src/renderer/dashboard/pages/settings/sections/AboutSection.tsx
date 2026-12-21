@@ -7,8 +7,8 @@ import { PageError } from '../../../shell/Page';
 import { openExternal } from '../parts/external';
 import { SectionFrame, SettingGroup } from '../parts/layout';
 
-export const CODE_THE_CURE_URL = 'https://codethecure.org';
-export const PRIVACY_NOTE_URL = 'https://codethecure.github.io/privacy/';
+export const CODE_THE_CURE_URL = 'https://codethecure.app';
+export const PRIVACY_NOTE_URL = 'https://codethecure.app/privacy';
 
 const PLATFORM_NAMES: Readonly<Record<AppInfo['platform'], string>> = {
   darwin: 'macOS',
@@ -69,10 +69,10 @@ export function AboutSection() {
         <p>Leafy is made by Code the Cure.</p>
         <div className="settings-actions">
           <Button variant="quiet" iconEnd={ExternalLink} onClick={() => void openExternal(CODE_THE_CURE_URL)}>
-            codethecure.org
+            codethecure.app
           </Button>
           <Button variant="quiet" iconEnd={ExternalLink} onClick={() => void openExternal(PRIVACY_NOTE_URL)}>
-            Privacy note
+            Privacy policy
           </Button>
         </div>
       </SettingGroup>
