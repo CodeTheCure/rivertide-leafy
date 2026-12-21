@@ -1,8 +1,12 @@
 import { Fragment, type ReactNode } from "react";
 
+// Groups: 1 = ***both***, 2 = **strong**, 3 = `code`, 4 = [link text], 5 = link url, 6 = *em*.
+// Each call builds its own regex because renderInline calls itself for nested marks.
+const INLINE_SOURCE = String.raw`\*\*\*(?=\S)([\s\S]+?)\*\*\*|\*\*(?=\S)([\s\S]+?)\*\*|\x60([^\x60]+)\x60|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|\*(?=[^\s*])([^*]+?)\*`;
+
 function renderInline(text: string): ReactNode[] {
+  const pattern = new RegExp(INLINE_SOURCE, 'g');
   const parts: ReactNode[] = [];
-  const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\))/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let key = 0;
@@ -10,22 +14,22 @@ function renderInline(text: string): ReactNode[] {
     if (match.index > lastIndex) {
       parts.push(text.slice(lastIndex, match.index));
     }
-    const token = match[0];
     key += 1;
-    if (token.startsWith("**") && token.endsWith("**")) {
-      parts.push(<strong key={key}>{token.slice(2, -2)}</strong>);
-    } else if (token.startsWith("`") && token.endsWith("`")) {
-      parts.push(<code key={key} className="rt-md-code">{token.slice(1, -1)}</code>);
-    } else if (token.startsWith("*") && token.endsWith("*")) {
-      parts.push(<em key={key}>{token.slice(1, -1)}</em>);
-    } else if (match[2] && match[3]) {
+    if (match[1] !== undefined) {
+      parts.push(<strong key={key}><em>{renderInline(match[1])}</em></strong>);
+    } else if (match[2] !== undefined) {
+      // Render the inside too, so links, code and nested emphasis inside bold are not shown as markup.
+      parts.push(<strong key={key}>{renderInline(match[2])}</strong>);
+    } else if (match[3] !== undefined) {
+      parts.push(<code key={key} className="rt-md-code">{match[3]}</code>);
+    } else if (match[4] !== undefined && match[5]) {
       parts.push(
-        <a key={key} href={match[3]} target="_blank" rel="noopener noreferrer" className="rt-md-link">
-          {match[2]}
+        <a key={key} href={match[5]} target="_blank" rel="noopener noreferrer" className="rt-md-link">
+          {renderInline(match[4])}
         </a>,
       );
-    } else {
-      parts.push(token);
+    } else if (match[6] !== undefined) {
+      parts.push(<em key={key}>{renderInline(match[6])}</em>);
     }
     lastIndex = pattern.lastIndex;
   }
@@ -52,6 +56,38 @@ function parseCells(line: string): string[] {
     .map((cell) => cell.trim());
 }
 
+const HEADING_RE = /^(#{1,6})\s+(.*)$/;
+const QUOTE_RE = /^>\s?/;
+const FENCE_OPEN_RE = /^[ \t]{0,3}(`{3,}|~{3,})/;
+
+function heading(level: number, content: ReactNode, key: number): ReactNode {
+  const className = `rt-md-heading rt-md-h${Math.min(6, Math.max(1, level))}`;
+  switch (level) {
+    case 1:
+      return <h1 key={key} className={className}>{content}</h1>;
+    case 2:
+      return <h2 key={key} className={className}>{content}</h2>;
+    case 3:
+      return <h3 key={key} className={className}>{content}</h3>;
+    case 4:
+      return <h4 key={key} className={className}>{content}</h4>;
+    case 5:
+      return <h5 key={key} className={className}>{content}</h5>;
+    default:
+      return <h6 key={key} className={className}>{content}</h6>;
+  }
+}
+
+function startsBlock(trimmed: string): boolean {
+  return (
+    /^[-*•]\s+/.test(trimmed) ||
+    /^\d+\.\s+/.test(trimmed) ||
+    HEADING_RE.test(trimmed) ||
+    QUOTE_RE.test(trimmed) ||
+    FENCE_OPEN_RE.test(trimmed)
+  );
+}
+
 export function Markdown({ text }: { readonly text: string }) {
   const lines = text.split(/\r?\n/);
   const blocks: ReactNode[] = [];
@@ -63,6 +99,54 @@ export function Markdown({ text }: { readonly text: string }) {
 
     if (!trimmed) {
       i += 1;
+      continue;
+    }
+
+    const fenceMatch = FENCE_OPEN_RE.exec(line);
+    if (fenceMatch) {
+      const marker = fenceMatch[1] ?? "```";
+      const fenceChar = marker[0] ?? "`";
+      const closeRe = new RegExp(`^[ \\t]{0,3}${fenceChar === "`" ? "`" : "~"}{${marker.length},}[ \\t]*$`);
+      i += 1;
+      const code: string[] = [];
+      while (i < lines.length) {
+        const candidate = lines[i] ?? "";
+        i += 1;
+        if (closeRe.test(candidate)) break;
+        code.push(candidate);
+      }
+      blocks.push(
+        <pre key={blocks.length} className="rt-md-pre">
+          <code>{code.join("\n")}</code>
+        </pre>,
+      );
+      continue;
+    }
+
+    if (QUOTE_RE.test(trimmed)) {
+      const quoteLines: string[] = [];
+      while (i < lines.length) {
+        const current = (lines[i] ?? "").trim();
+        if (QUOTE_RE.test(current)) {
+          quoteLines.push(current.replace(QUOTE_RE, ""));
+          i += 1;
+        } else if (current === "" && QUOTE_RE.test((lines[i + 1] ?? "").trim())) {
+          quoteLines.push("");
+          i += 1;
+        } else {
+          break;
+        }
+      }
+      blocks.push(
+        <blockquote key={blocks.length} className="rt-md-quote">
+          {quoteLines.map((quoteLine, idx) => (
+            <Fragment key={idx}>
+              {idx > 0 ? <br /> : null}
+              {renderInline(quoteLine)}
+            </Fragment>
+          ))}
+        </blockquote>,
+      );
       continue;
     }
 
@@ -131,13 +215,9 @@ export function Markdown({ text }: { readonly text: string }) {
       continue;
     }
 
-    const headingMatch = /^(#{1,3})\s+(.*)$/.exec(trimmed);
+    const headingMatch = HEADING_RE.exec(trimmed);
     if (headingMatch) {
-      blocks.push(
-        <p key={blocks.length} className="rt-md-heading">
-          <strong>{renderInline(headingMatch[2] ?? "")}</strong>
-        </p>,
-      );
+      blocks.push(heading((headingMatch[1] ?? "#").length, renderInline(headingMatch[2] ?? ""), blocks.length));
       i += 1;
       continue;
     }
@@ -146,9 +226,7 @@ export function Markdown({ text }: { readonly text: string }) {
     while (
       i < lines.length &&
       (lines[i] ?? "").trim() !== "" &&
-      !/^[-*•]\s+/.test((lines[i] ?? "").trim()) &&
-      !/^\d+\.\s+/.test((lines[i] ?? "").trim()) &&
-      !/^#{1,3}\s+/.test((lines[i] ?? "").trim()) &&
+      !startsBlock((lines[i] ?? "").trim()) &&
       !(isTableRow(lines[i] ?? "") && i + 1 < lines.length && isTableDivider(lines[i + 1] ?? ""))
     ) {
       paraLines.push(lines[i] ?? "");
