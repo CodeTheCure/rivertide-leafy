@@ -70,7 +70,11 @@ export function usePalette(isMac: boolean) {
   }, [resetState, focusInput]);
 
   // A new set of results starts at the top.
-  useEffect(() => setActive(0), [search.query]);
+  const [lastSearchQuery, setLastSearchQuery] = useState(search.query);
+  if (lastSearchQuery !== search.query) {
+    setLastSearchQuery(search.query);
+    setActive(0);
+  }
 
   // The voice view keeps showing the finished session after main returns to idle.
   useEffect(() => {

@@ -29,7 +29,11 @@ function reportError(label: string, error: unknown): void {
 
 async function start(): Promise<void> {
   runtime = await bootstrap({ isDev, devServerUrl: resolveDevServerUrl(), distDir: join(app.getAppPath(), 'dist') });
-  if (!runtime.ctx.settings.get().onboarded) runtime.ctx.windows.dashboard.show('/onboarding');
+  if (!runtime.ctx.settings.get().onboarded) {
+    const savedStep = runtime.ctx.settings.get().onboardingStep;
+    const onboardingRoute = savedStep && savedStep !== "welcome" ? `/onboarding/${savedStep}` : "/onboarding";
+    runtime.ctx.windows.dashboard.show(onboardingRoute);
+  }
 }
 
 function failStartup(error: unknown): void {

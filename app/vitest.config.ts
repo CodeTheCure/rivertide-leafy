@@ -10,10 +10,13 @@ export default defineConfig({
   },
   test: {
     include: ['test/**/*.test.ts', 'test/**/*.test.tsx'],
+    setupFiles: ['./test/setup.ts'],
     environment: 'node',
     restoreMocks: true,
     // jsdom page renders are slow when ~40 suites run in parallel; 5 s produced false timeouts.
-    testTimeout: 20_000,
+    maxWorkers: 4,
+    testTimeout: 60_000,
+    hookTimeout: 60_000,
     coverage: {
       provider: 'v8',
       include: ['src/shared/**', 'src/main/**', 'src/renderer/engine/dsp/**'],

@@ -86,6 +86,9 @@ export function OnboardingHero({ onEnter }: { readonly onEnter: () => void }) {
 
   return (
     <div className="onb-hero">
+      <button type="button" onClick={onEnter} className="onb-hero__skip no-drag">
+        Skip intro
+      </button>
       <div className="onb-hero__sky" aria-hidden>
         <CloudShader
           className="onb-hero__clouds"

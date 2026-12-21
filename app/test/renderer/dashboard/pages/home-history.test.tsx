@@ -140,4 +140,26 @@ describe('HistoryPage', () => {
     renderUi(<HistoryPage route={parseRoute('/history')} />);
     expect(await screen.findByText('Nothing here yet.')).toBeTruthy();
   });
+
+  it('filters legacy error and empty items and omits fn hints on Linux', async () => {
+    (bridge as { platform: string }).platform = 'linux';
+    const failed = {
+      ...bridge.getState().history[0],
+      id: 'failed-legacy',
+      status: 'error' as const,
+      raw: 'Broken capture',
+      output: '',
+    };
+    bridge.setState((s) => ({ ...s, history: [failed] }));
+
+    renderUi(<HistoryPage route={parseRoute('/history')} />);
+    expect(await screen.findByText('Nothing here yet.')).toBeTruthy();
+    expect(screen.getByText(/Press Ctrl\+Shift\+D and say something/)).toBeTruthy();
+
+    cleanup();
+    renderUi(<HomePage route={parseRoute('/')} />);
+    const recentHeading = await screen.findByRole('heading', { level: 2, name: /Recent activity/ });
+    expect(recentHeading.textContent).toBe('Recent activity');
+    expect(screen.getByText(/Nothing yet today\. Press Ctrl\+Shift\+D/)).toBeTruthy();
+  });
 });

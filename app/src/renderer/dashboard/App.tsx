@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { MotionConfig } from 'motion/react';
 import { LeafySprite } from '@rivertide/leafy';
+import { platform } from '../lib/ipc';
 import { navigate, routePath, type Route, type RouteName } from '../lib/router';
 import { Button, ToastRegion, toast } from '../ui/components';
 import { PresentationProvider, usePresentation } from './app-context';
@@ -57,7 +58,7 @@ function useFocusOnRouteChange(route: Route): void {
   }, [route.name]);
 }
 
-function Shell({ route, useFn }: { readonly route: Route; readonly useFn: boolean }) {
+function Shell({ route, useFn, dictateShortcut }: { readonly route: Route; readonly useFn: boolean; readonly dictateShortcut: string }) {
   const voice = useVoiceSnapshot();
   const { calm } = usePresentation();
   const [calmDismissed, setCalmDismissed] = useState(false);
@@ -71,7 +72,7 @@ function Shell({ route, useFn }: { readonly route: Route; readonly useFn: boolea
       }}>
         Skip to content
       </a>
-      <Sidebar route={route} useFn={useFn} />
+      <Sidebar route={route} useFn={useFn} dictateShortcut={dictateShortcut} />
       <div className="main-col">
         <TitleBar voice={voice} />
         <main id="main" className="main" tabIndex={-1}>
@@ -120,7 +121,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion={reduce === 'on' ? 'always' : reduce === 'off' ? 'never' : 'user'}>
       <PresentationProvider settings={settings}>
-        {route.name === 'onboarding' ? <OnboardingPage route={route} /> : <Shell route={route} useFn={settings.hotkeys.useFn} />}
+        {route.name === 'onboarding' ? <OnboardingPage route={route} /> : <Shell route={route} useFn={settings.hotkeys.useFn && platform() === 'darwin'} dictateShortcut={settings.hotkeys.dictate} />}
         <ToastRegion />
       </PresentationProvider>
     </MotionConfig>

@@ -1,6 +1,9 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  createPermissionsService, privacySettingsUrl, toMediaPermission, type PermissionDeps,
+  createPermissionsService, defaultLinuxMicProbe, privacySettingsUrl, toMediaPermission, type PermissionDeps,
 } from '../../../src/main/permissions';
 import { fakeContext } from './fakes';
 
@@ -28,7 +31,14 @@ describe('permissions service', () => {
     const status = await service.status();
 
     // Assert
-    expect(status).toEqual({ microphone: 'granted', accessibility: true, screen: 'denied', helper: 'running', platform: 'darwin' });
+    expect(status).toEqual({
+      microphone: 'granted',
+      accessibility: true,
+      screen: 'denied',
+      helper: 'running',
+      platform: 'darwin',
+      encryptionAvailable: true,
+    });
   });
 
   it('asks for the microphone only while macOS has not asked yet', async () => {
@@ -84,7 +94,7 @@ describe('permissions service', () => {
     ]);
   });
 
-  it('is a no-op on Linux and Windows without OS prompts', async () => {
+  it('reports truthful Linux and Windows states without fake macOS grants', async () => {
     // Arrange
     const linux = setup('linux');
     const windows = setup('win32', 'granted');
@@ -95,13 +105,39 @@ describe('permissions service', () => {
     const windowsStatus = await windows.service.status();
 
     // Assert
-    expect(linuxStatus).toMatchObject({ microphone: 'granted', accessibility: true, screen: 'granted', helper: 'unsupported' });
+    expect(linuxStatus.accessibility).toBe(false);
+    expect(linuxStatus.helper).toBe('unsupported');
+    expect(['granted', 'not-determined']).toContain(linuxStatus.microphone);
     expect(windowsStatus).toMatchObject({ microphone: 'granted', screen: 'granted', helper: 'unsupported' });
-    expect(windows.deps.openExternal).not.toHaveBeenCalled();
+    expect(windows.deps.openExternal).toHaveBeenCalledWith('ms-settings:privacy-microphone');
   });
 
   it('maps unknown media states to "unknown"', () => {
     expect(toMediaPermission('granted')).toBe('granted');
     expect(toMediaPermission('weird')).toBe('unknown');
+  });
+
+  it('probes Linux ALSA capture device and audio daemon access accurately', () => {
+    const root = mkdtempSync(join(tmpdir(), 'leafy-mic-probe-'));
+    try {
+      const sndDir = join(root, 'snd');
+      const runtimeDir = join(root, 'run');
+      mkdirSync(sndDir, { recursive: true });
+      mkdirSync(join(runtimeDir, 'pulse'), { recursive: true });
+
+      expect(defaultLinuxMicProbe({ sndDir: join(root, 'missing'), runtimeDir })).toBe('not-determined');
+      expect(defaultLinuxMicProbe({ sndDir, runtimeDir })).toBe('not-determined');
+
+      const pcm = join(sndDir, 'pcmC0D0c');
+      writeFileSync(pcm, '');
+      expect(defaultLinuxMicProbe({ sndDir, runtimeDir, isAccessible: (p) => p === pcm })).toBe('granted');
+      expect(defaultLinuxMicProbe({ sndDir, runtimeDir, isAccessible: () => false })).toBe('denied');
+
+      const pipewire = join(runtimeDir, 'pipewire-0');
+      writeFileSync(pipewire, '');
+      expect(defaultLinuxMicProbe({ sndDir, runtimeDir, isAccessible: (p) => p === pipewire })).toBe('granted');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

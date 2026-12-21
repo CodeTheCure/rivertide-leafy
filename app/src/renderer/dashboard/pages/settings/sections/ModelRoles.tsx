@@ -3,6 +3,7 @@ import { DEFAULT_MODEL, LLM_ROLES, PROVIDERS, type LlmProviderId, type LlmRole, 
 import { Field, Select, type SelectOption } from '../../../../ui/components';
 import { useSettings, useUpdateSettings } from '../../../state/settings-store';
 import { CLEARTEXT_WARNING, isCleartextRemote, validateHttpUrl, validateModel, withBaseUrl } from '../model/settings-model';
+import { currentPlatform } from '../parts/external';
 import { SettingGroup, SettingNote } from '../parts/layout';
 import { ProviderTest } from '../parts/ProviderTest';
 import { TextSetting } from '../parts/TextSetting';
@@ -27,14 +28,15 @@ function rolePatch(role: LlmRole, choice: RoleChoice): SettingsPatch {
   return { llm: { roles: { [role]: choice } } };
 }
 
-function RoleRow({ role, choice, onChange }: { readonly role: LlmRole; readonly choice: RoleChoice; readonly onChange: (next: RoleChoice) => void }) {
+function RoleRow({ role, choice, useFn, onChange }: { readonly role: LlmRole; readonly choice: RoleChoice; readonly useFn: boolean; readonly onChange: (next: RoleChoice) => void }) {
   const listId = useId();
   const suggestions = PROVIDERS.find((p) => p.id === choice.providerId)?.llmModels ?? [];
   const info = ROLE_INFO[role];
+  const description = role === 'answer' && !useFn ? 'Answers questions you ask in Leafy’s palette.' : info.description;
   return (
     <fieldset className="settings-role">
       <legend className="settings-role__legend">{info.label}</legend>
-      <p className="settings-note">{info.description}</p>
+      <p className="settings-note">{description}</p>
       <div className="settings-role__fields">
         <Field label="Provider">
           <Select
@@ -61,7 +63,8 @@ function RoleRow({ role, choice, onChange }: { readonly role: LlmRole; readonly 
 
 /** Per-job provider and model, plus server addresses for the local and custom providers. */
 export function ModelRoles() {
-  const { llm } = useSettings();
+  const { llm, hotkeys } = useSettings();
+  const useFn = currentPlatform() === 'darwin' && hotkeys.useFn;
   const update = useUpdateSettings();
   // baseUrls is replaced wholesale, so every change sends the complete record.
   const saveBaseUrl = (id: string, url: string) => void update({ llm: { baseUrls: withBaseUrl(llm.baseUrls, id, url) } });
@@ -70,7 +73,7 @@ export function ModelRoles() {
     <>
       <SettingGroup title="Models" description="Choose which service and model does each job.">
         {LLM_ROLES.map((role) => (
-          <RoleRow key={role} role={role} choice={llm.roles[role]} onChange={(next) => void update(rolePatch(role, next))} />
+          <RoleRow key={role} role={role} choice={llm.roles[role]} useFn={useFn} onChange={(next) => void update(rolePatch(role, next))} />
         ))}
       </SettingGroup>
 

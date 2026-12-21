@@ -241,4 +241,25 @@ describe('Settings sections', () => {
       expect(screen.getByText('Leafy is made by Code the Cure.')).toBeTruthy();
     });
   });
+
+  describe('Non-Mac shortcut wording', () => {
+    it('omits fn wording in General, Voice, AI and Shortcuts on Linux', () => {
+      (bridge as { platform: string }).platform = 'linux';
+
+      renderSettings('/settings/general');
+      expect(screen.getByText('So Leafy and its shortcuts are ready as soon as your computer is.')).toBeTruthy();
+      cleanup();
+
+      renderSettings('/settings/voice');
+      expect(screen.getByText(/your dictation shortcut, a clap/)).toBeTruthy();
+      cleanup();
+
+      renderSettings('/settings/ai');
+      expect(screen.getByText('Answers questions you ask in Leafy’s palette.')).toBeTruthy();
+      cleanup();
+
+      renderSettings('/settings/shortcuts');
+      expect(screen.queryByText(/\bfn\b/i)).toBeNull();
+    });
+  });
 });

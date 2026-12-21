@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { errorMessage, invoke } from '../../../lib/ipc';
+import { errorMessage, invoke, platform } from '../../../lib/ipc';
 import { navigate } from '../../../lib/router';
 import { Button, cx, toast } from '../../../ui/components';
 import { useCalm } from '../../app-context';
@@ -84,7 +84,7 @@ export function ChatPage({ route }: PageComponentProps) {
               />
             )}
             <div className="chat-composer-wrap">
-              <Composer onSend={send} busy={busy || creating || sessions.loading} useFn={settings.hotkeys.useFn} />
+              <Composer onSend={send} busy={busy || creating || sessions.loading} useFn={settings.hotkeys.useFn && platform() === 'darwin'} />
               <p className="chat-safety">{SAFETY_NOTE}</p>
             </div>
           </section>

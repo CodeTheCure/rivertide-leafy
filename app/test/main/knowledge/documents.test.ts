@@ -128,7 +128,7 @@ describe('documents service', () => {
     expect(meta).toMatchObject({ name: 'Care plan - week 1', kind: 'text', chars: 'Rest after\ninfusions.'.length, sourcePath: null });
     expect(stored?.text).toBe('Rest after\ninfusions.');
     expect(existedBefore).toBe(true);
-    expect(modeBefore).toBe(0o600);
+    if (process.platform !== 'win32') expect(modeBefore).toBe(0o600);
     expect(existsSync(file)).toBe(false);
     expect(ctx.documents.list()).toEqual([]);
     expect(of('data:changed')).toEqual([{ domain: 'documents' }, { domain: 'documents' }]);

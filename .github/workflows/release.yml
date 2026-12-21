@@ -147,7 +147,7 @@ jobs:
   mac:
     name: macOS universal
     needs: prepare
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 75
     outputs:
       # 'signed' or 'adhoc'; the publish job refuses an unsigned build (see "Require a signed build").

@@ -11,6 +11,8 @@ import { useDebounced, useNow } from '../../hooks/useIpc';
 import { useItemLookup, useMissingItem } from '../../hooks/useMissingItem';
 import { useUndoableDelete } from '../../hooks/useUndoableDelete';
 import { byDataId, focusSoon, neighbourOf } from '../../lib/focus';
+import { currentOs, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
+import { useSettings } from '../../state/settings-store';
 import { Page, PageError, type PageComponentProps } from '../../shell/Page';
 import { HistoryDetail } from './HistoryDetail';
 import { HISTORY_ID_ATTR, HISTORY_LIST_ID, HistoryList } from './HistoryList';
@@ -56,7 +58,19 @@ export function HistoryPage({ route }: PageComponentProps) {
   const debounced = useDebounced(query);
   const list = useHistoryList(calm ? '' : debounced, mode === 'all' || calm ? null : mode);
   const removal = useUndoableDelete(useCallback((id: string) => invoke('history:delete', { id }), []));
-  const visible = useMemo(() => list.items.filter((i) => !removal.hidden.has(i.id)), [list.items, removal.hidden]);
+  const settings = useSettings();
+  const os = currentOs();
+  const useFn = usesFnKey(settings.hotkeys, os);
+  const dictate = formattedDictateShortcut(settings.hotkeys, os);
+  const emptyPrompt = useFn
+    ? 'Hold fn and say something. It will show up here.'
+    : dictate
+      ? `Press ${dictate} and say something. It will show up here.`
+      : 'Use your dictation shortcut and say something. It will show up here.';
+  const visible = useMemo(
+    () => list.items.filter((i) => i.status === 'ok' && Boolean((i.output || i.raw).trim()) && !removal.hidden.has(i.id)),
+    [list.items, removal.hidden],
+  );
   const groups = useMemo(() => groupByDay(visible, (i) => i.createdAt, now), [visible, now]);
 
   const routeId = route.section && !removal.hidden.has(route.section) ? route.section : null;
@@ -91,7 +105,7 @@ export function HistoryPage({ route }: PageComponentProps) {
                 filtering ? (
                   <EmptyState compact pose="think-hmm" title="Nothing matches that." action={<Button onClick={clearFilters}>Clear filters</Button>} />
                 ) : (
-                  <EmptyState compact pose="wave-hi" title="Nothing here yet.">Hold fn and say something. It will show up here.</EmptyState>
+                  <EmptyState compact pose="wave-hi" title="Nothing here yet.">{emptyPrompt}</EmptyState>
                 )
               ) : null}
               <HistoryList

@@ -6,7 +6,7 @@
  *  - Linux: .desktop entries (Name=, NoDisplay=).
  */
 import { readdir, readFile } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import { basename, extname, join, posix } from 'node:path';
 import { z } from 'zod';
 import type { AppEntry } from '../services';
 import type { ExecFn } from './exec';
@@ -34,7 +34,7 @@ async function defaultListDir(dir: string) {
 }
 
 export const macAppFolders = (home: string): string[] => [
-  '/Applications', '/System/Applications', '/System/Applications/Utilities', join(home, 'Applications'),
+  '/Applications', '/System/Applications', '/System/Applications/Utilities', posix.join(home, 'Applications'),
 ];
 
 /** Every .app bundle in the folders and one level of plain subfolders (e.g. /Applications/Utilities). */
@@ -43,13 +43,13 @@ export async function findMacBundles(home: string, listDir: NonNullable<ScanDeps
   for (const folder of macAppFolders(home)) {
     for (const entry of await listDir(folder)) {
       if (!entry.isDirectory) continue;
-      const path = join(folder, entry.name);
+      const path = posix.join(folder, entry.name);
       if (entry.name.endsWith('.app')) {
         bundles.add(path);
         continue;
       }
       if (entry.name.startsWith('.')) continue;
-      (await listDir(path)).filter((child) => child.isDirectory && child.name.endsWith('.app')).forEach((child) => bundles.add(join(path, child.name)));
+      (await listDir(path)).filter((child) => child.isDirectory && child.name.endsWith('.app')).forEach((child) => bundles.add(posix.join(path, child.name)));
     }
   }
   return [...bundles];
@@ -62,8 +62,8 @@ const PlistSchema = z.object({
 }).passthrough();
 
 async function readBundleInfo(exec: ExecFn, bundle: string): Promise<IndexedApp> {
-  const folderName = basename(bundle, '.app');
-  const plist = join(bundle, 'Contents', 'Info.plist');
+  const folderName = posix.basename(bundle, '.app');
+  const plist = posix.join(bundle, 'Contents', 'Info.plist');
   const json = await exec('plutil', ['-convert', 'json', '-o', '-', plist], { timeoutMs: PLIST_TIMEOUT_MS });
   let info = json.ok ? PlistSchema.safeParse(safeParse(json.stdout)).data : undefined;
   if (!info) {
@@ -132,12 +132,12 @@ export function parseDesktopEntry(text: string): { name: string; genericName: st
 }
 
 async function scanLinux(deps: ScanDeps, listDir: NonNullable<ScanDeps['listDir']>): Promise<IndexedApp[]> {
-  const roots = ['/usr/share/applications', join(deps.home, '.local', 'share', 'applications'), '/var/lib/flatpak/exports/share/applications'];
+  const roots = ['/usr/share/applications', posix.join(deps.home, '.local', 'share', 'applications'), '/var/lib/flatpak/exports/share/applications'];
   const apps: IndexedApp[] = [];
   for (const root of roots) {
     for (const entry of await listDir(root)) {
       if (!entry.name.endsWith('.desktop')) continue;
-      const path = join(root, entry.name);
+      const path = posix.join(root, entry.name);
       const parsed = parseDesktopEntry(await readFile(path, 'utf8').catch(() => ''));
       if (parsed) apps.push(indexApp({ name: parsed.name, path, bundleId: basename(entry.name, '.desktop') }, [parsed.genericName ?? '']));
     }

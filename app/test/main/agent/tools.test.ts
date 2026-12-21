@@ -71,14 +71,20 @@ describe('file path checks', () => {
   writeFileSync(join(root, 'run-me'), '#!/bin/sh\n', { mode: 0o755 });
   writeFileSync(join(root, 'README'), 'plain', { mode: 0o644 });
   writeFileSync(join(outside, 'secret.txt'), 'x');
-  symlinkSync(join(outside, 'secret.txt'), join(root, 'innocent.pdf'));
+  let linkedSecret = join(root, 'innocent.pdf');
+  try {
+    symlinkSync(join(outside, 'secret.txt'), linkedSecret);
+  } catch {
+    symlinkSync(outside, join(root, 'outside-link'), 'junction');
+    linkedSecret = join(root, 'outside-link', 'secret.txt');
+  }
 
   it('accepts an existing file inside the allowed roots (by its real path)', async () => {
     expect(await checkPath(join(root, 'letter.pdf'), { allowExecutables: false }, [root])).toEqual({ ok: true, path: realpathSync(join(root, 'letter.pdf')) });
   });
 
   it('follows symlinks and refuses targets outside the roots', async () => {
-    expect(await checkPath(join(root, 'innocent.pdf'), { allowExecutables: false }, [root])).toMatchObject({ ok: false, message: expect.stringMatching(/home folder/) });
+    expect(await checkPath(linkedSecret, { allowExecutables: false }, [root])).toMatchObject({ ok: false, message: expect.stringMatching(/home folder/) });
   });
 
   it('refuses extensionless executables but allows plain extensionless files', async () => {

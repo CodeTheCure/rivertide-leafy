@@ -4,6 +4,8 @@ import { firstLine, formatClock, formatCount, formatDayHeading, formatRelative }
 import { Card, ICON_STROKE, Skeleton } from '../../../ui/components';
 import { ModeBadge } from '../../components/ModeBadge';
 import { Sparkline } from '../../components/Sparkline';
+import { currentOs, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
+import { useSettings } from '../../state/settings-store';
 import { PageError } from '../../shell/Page';
 
 const FOG_SENTENCES: Readonly<Record<FogLabel, string>> = {
@@ -77,14 +79,24 @@ interface ListCardProps<T> {
 }
 
 export function RecentActivity({ items, error, reload, now }: ListCardProps<HistoryItem>) {
+  const settings = useSettings();
+  const os = currentOs();
+  const useFn = usesFnKey(settings.hotkeys, os);
+  const dictate = formattedDictateShortcut(settings.hotkeys, os);
+  const emptyHint = useFn
+    ? 'Nothing yet today. Hold fn and say something to get started.'
+    : dictate
+      ? `Nothing yet today. Press ${dictate} and say something to get started.`
+      : 'Nothing yet today. Use your dictation shortcut and say something to get started.';
+  const validItems = items?.filter((item) => item.status === 'ok' && Boolean((item.output || item.raw).trim()));
   let body;
   if (error) body = <PageError message={error} onRetry={reload} />;
-  else if (!items) body = <div style={{ display: 'grid', gap: 8 }}>{[0, 1, 2].map((i) => <Skeleton key={i} height={44} />)}</div>;
-  else if (items.length === 0) body = <p className="muted">Nothing yet today. Hold fn and say something to get started.</p>;
+  else if (!validItems) body = <div style={{ display: 'grid', gap: 8 }}>{[0, 1, 2].map((i) => <Skeleton key={i} height={44} />)}</div>;
+  else if (validItems.length === 0) body = <p className="muted">{emptyHint}</p>;
   else {
     body = (
       <ul className="home-list">
-        {items.map((item) => (
+        {validItems.map((item) => (
           <li key={item.id}>
             <a className="home-row" href={`#/history/${item.id}`}>
               <span className="home-row__time">{formatClock(item.createdAt)}</span>
@@ -98,7 +110,7 @@ export function RecentActivity({ items, error, reload, now }: ListCardProps<Hist
   }
   return (
     <Card as="section" className="home__recent" aria-labelledby="home-recent">
-      <h2 id="home-recent" className="home-label">Recent activity{items && items[0] ? ` · ${formatRelative(items[0].createdAt, now)}` : ''}</h2>
+      <h2 id="home-recent" className="home-label">Recent activity{validItems && validItems[0] ? ` · ${formatRelative(validItems[0].createdAt, now)}` : ''}</h2>
       {body}
       <div className="home-card-foot">
         <a href="#/history" className="rt-status">

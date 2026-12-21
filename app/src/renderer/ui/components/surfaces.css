@@ -361,3 +361,59 @@
   padding: 0 6px;
   font-size: 10px;
 }
+
+/* ---------- Markdown ---------- */
+.rt-md {
+  display: grid;
+  gap: 8px;
+}
+
+.rt-md-p,
+.rt-md-heading {
+  margin: 0;
+}
+
+.rt-md-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+
+.rt-md-list li {
+  list-style: disc;
+}
+
+.rt-md-list--ordered li {
+  list-style: decimal;
+}
+
+.rt-md-code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--ghost-fill);
+}
+
+.rt-md-table-wrap {
+  overflow-x: auto;
+}
+
+.rt-md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.rt-md-table th,
+.rt-md-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+}
+
+.rt-md-table th {
+  font-weight: 600;
+  color: var(--ink);
+}

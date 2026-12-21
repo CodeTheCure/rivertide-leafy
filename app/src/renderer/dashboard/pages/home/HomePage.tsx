@@ -8,6 +8,9 @@ import { usePresentation } from '../../app-context';
 import { useIpcQuery, useNow } from '../../hooks/useIpc';
 import { moodForPhase, phaseLabel, useVoiceSnapshot } from '../../hooks/useVoice';
 import { Page, type PageComponentProps } from '../../shell/Page';
+import type { Settings } from '@shared/settings';
+import type { Platform } from '../../../lib/hooks/accelerator';
+import { currentOs, formattedCommandShortcut, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
 import { useSettings } from '../../state/settings-store';
 import { FogCard, RecentActivity, TodayCard, UpcomingReminders } from './HomeCards';
 import { QuickActions } from './QuickActions';
@@ -31,10 +34,31 @@ export const TIPS: readonly Tip[] = [
   { text: 'Add names and medicines Leafy mishears in Knowledge → Dictionary.' },
 ];
 
+export function tipsForPlatform(hotkeys: Settings['hotkeys'], os: Platform): readonly Tip[] {
+  if (usesFnKey(hotkeys, os)) return TIPS;
+  const dictate = formattedDictateShortcut(hotkeys, os);
+  const command = formattedCommandShortcut(hotkeys, os);
+  return [
+    {
+      text: dictate
+        ? `Press ${dictate}, speak, and press it again when you’re done. Leafy writes it where your cursor is.`
+        : 'Use your dictation shortcut, speak, and press it again when you’re done. Leafy writes it where your cursor is.',
+    },
+    {
+      text: command
+        ? `Press ${command} to ask Leafy to do something, like set a timer.`
+        : 'Use your command shortcut to ask Leafy to do something, like set a timer.',
+    },
+    { text: 'Open Leafy’s palette to ask a question or search your notes, apps and files.', keys: 'palette' },
+    { text: 'Press Esc any time to cancel what Leafy is doing.' },
+    { text: 'Add names and medicines Leafy mishears in Knowledge → Dictionary.' },
+  ];
+}
+
 /** Same tip all day, a different one tomorrow. */
-export function tipForDay(date: Date): Tip {
+export function tipForDay(date: Date, tips: readonly Tip[] = TIPS): Tip {
   const days = Math.floor(Date.parse(`${dayKey(date)}T00:00:00Z`) / 86_400_000);
-  return TIPS[days % TIPS.length] as Tip;
+  return tips[days % tips.length] as Tip;
 }
 
 function Hero({ compact }: { readonly compact: boolean }) {
@@ -70,7 +94,8 @@ export function HomePage(_props: PageComponentProps) {
   const recent = useIpcQuery(() => invoke('history:list', { limit: RECENT_COUNT }), [], ['history']);
   const reminders = useIpcQuery(() => invoke('reminders:list', undefined), [], ['reminders']);
   const name = settings.profile.name.trim();
-  const tip = tipForDay(now);
+  const os = currentOs();
+  const tip = tipForDay(now, tipsForPlatform(settings.hotkeys, os));
 
   return (
     <Page title={`${greeting(now.getHours())}${name ? `, ${name}` : ''}`}>
@@ -91,7 +116,7 @@ export function HomePage(_props: PageComponentProps) {
               <span className="visually-hidden">Tip: </span>
               {tip.text}
             </span>
-            {tip.keys === 'palette' ? <Keys keys={settings.hotkeys.palette} /> : null}
+            {tip.keys === 'palette' ? <Keys keys={settings.hotkeys.palette} platform={os} /> : null}
           </p>
         )}
       </div>

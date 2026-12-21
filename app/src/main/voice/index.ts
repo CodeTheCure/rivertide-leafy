@@ -181,7 +181,7 @@ export function createVoiceService(ctx: AppContext): VoiceService {
   function record(session: CaptureSession, payload: CapturePayload, result: PipelineResult): void {
     if (result.status === 'cancelled' || result.consumed) return;
     const item = buildHistoryItem(newId(), session, payload, result, Date.now());
-    if (settings().privacy.historyEnabled) {
+    if (result.status === 'ok' && result.raw.trim().length > 0 && settings().privacy.historyEnabled) {
       try {
         ctx.history.add(item);
       } catch (error) {

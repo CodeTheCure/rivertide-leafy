@@ -1,28 +1,31 @@
 /**
  * First-run setup, shown full-window without the sidebar until `settings.onboarded` is true.
  * Six calm steps, one job each. The current step lives in state and is mirrored to the route
- * (`/onboarding/permissions`) so a reload lands on the same step.
+ * (`/onboarding/permissions`) and persisted to `settings.onboardingStep` so a reload or restart
+ * lands on the same step.
  */
-import { useCallback, useMemo, useState, type ComponentType } from 'react';
-import { navigate, routePath } from '../../../lib/router';
-import type { PageComponentProps } from '../../shell/Page';
-import { AiStep } from './AiStep';
-import { DoneStep } from './DoneStep';
-import { LeafyStep } from './LeafyStep';
-import { OnboardingBrand } from './OnboardingBrand';
-import { OnboardingHero } from './OnboardingHero';
-import { OnboardingMusic } from './OnboardingMusic';
-import { PermissionsStep } from './PermissionsStep';
-import { StepNavProvider, type StepNav } from './step-frame';
+
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
+import { navigate, routePath } from "../../../lib/router";
+import type { PageComponentProps } from "../../shell/Page";
+import { useSettings, useUpdateSettings } from "../../state/settings-store";
+import { AiStep } from "./AiStep";
+import { DoneStep } from "./DoneStep";
+import { LeafyStep } from "./LeafyStep";
+import { OnboardingBrand } from "./OnboardingBrand";
+import { OnboardingHero } from "./OnboardingHero";
+import { OnboardingMusic } from "./OnboardingMusic";
+import { PermissionsStep } from "./PermissionsStep";
+import { StepNavProvider, type StepNav } from "./step-frame";
 import {
   STEP_COUNT, nextStep, previousStep, progressFraction, progressLabel, stepFromSection, stepNumber, stepSection,
   type StepId,
-} from './steps';
-import { TryStep } from './TryStep';
-import { WelcomeStep } from './WelcomeStep';
-import './onboarding.css';
-import './onboarding-steps.css';
-import './onboarding-hero.css';
+} from "./steps";
+import { TryStep } from "./TryStep";
+import { WelcomeStep } from "./WelcomeStep";
+import "./onboarding.css";
+import "./onboarding-steps.css";
+import "./onboarding-hero.css";
 
 const STEP_COMPONENTS: Readonly<Record<StepId, ComponentType>> = {
   welcome: WelcomeStep,
@@ -54,19 +57,36 @@ function Progress({ step }: { readonly step: StepId }) {
 }
 
 export function OnboardingPage({ route }: PageComponentProps) {
-  const [step, setStep] = useState<StepId>(() => stepFromSection(route.section));
+  const settings = useSettings();
+  const updateSettings = useUpdateSettings();
+  const initialStep = route.section ? stepFromSection(route.section) : stepFromSection(settings.onboardingStep);
+  const [step, setStep] = useState<StepId>(initialStep);
   const [moved, setMoved] = useState(false);
-  /** The clouds-and-carousel curtain plays once, before the first step. */
-  const [intro, setIntro] = useState(() => route.section === null);
+  /** The clouds-and-carousel curtain plays once, before the first step, unless already viewed or skipped. */
+  const [intro, setIntro] = useState(
+    () => route.section === null && !settings.skipOnboardingIntro && !settings.onboardingStep,
+  );
+
+  useEffect(() => {
+    if (!route.section && settings.onboardingStep && settings.onboardingStep !== "welcome") {
+      navigate(routePath("onboarding", stepSection(settings.onboardingStep)), { replace: true });
+    }
+  }, [route.section, settings.onboardingStep]);
+
+  const enterFromIntro = useCallback(() => {
+    setIntro(false);
+    void updateSettings({ skipOnboardingIntro: true });
+  }, [updateSettings]);
 
   const goTo = useCallback((target: StepId | null) => {
     if (!target) return;
     setStep(target);
     setMoved(true);
-    const scroller = document.getElementById('main');
+    const scroller = document.getElementById("main");
     if (scroller) scroller.scrollTop = 0;
-    navigate(routePath('onboarding', stepSection(target)), { replace: true });
-  }, []);
+    navigate(routePath("onboarding", stepSection(target)), { replace: true });
+    void updateSettings({ onboardingStep: target, skipOnboardingIntro: true });
+  }, [updateSettings]);
 
   const nav = useMemo<StepNav>(
     () => ({ step, focusHeading: moved, goNext: () => goTo(nextStep(step)), goBack: () => goTo(previousStep(step)) }),
@@ -79,7 +99,7 @@ export function OnboardingPage({ route }: PageComponentProps) {
         <div className="onb__strip onb__strip--overlay drag-region" />
         <OnboardingBrand />
         <OnboardingMusic />
-        <OnboardingHero onEnter={() => setIntro(false)} />
+        <OnboardingHero onEnter={enterFromIntro} />
       </div>
     );
   }

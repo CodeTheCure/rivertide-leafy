@@ -1,4 +1,5 @@
 import type { MenuItemConstructorOptions } from 'electron';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({ app: {}, Menu: {}, nativeImage: {}, shell: {}, Tray: class {} }));
@@ -97,7 +98,7 @@ describe('tray', () => {
   });
 
   it('uses the template image on macOS and the colour icon elsewhere', () => {
-    expect(trayIconPath(true, '/icons')).toBe('/icons/trayTemplate.png');
-    expect(trayIconPath(false, '/icons')).toBe('/icons/tray.png');
+    expect(trayIconPath(true, '/icons')).toBe(join('/icons', 'trayTemplate.png'));
+    expect(trayIconPath(false, '/icons')).toBe(join('/icons', 'tray.png'));
   });
 });

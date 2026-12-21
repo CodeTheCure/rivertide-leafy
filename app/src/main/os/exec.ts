@@ -74,7 +74,7 @@ export const runFile: ExecFn = (file, args, options = {}) =>
             return;
           }
           const failure = error as ExecFailure;
-          const timedOut = failure.name !== 'AbortError' && failure.killed === true && failure.signal === 'SIGKILL';
+          const timedOut = failure.name !== 'AbortError' && (failure.code === 'ETIMEDOUT' || (failure.killed === true && (failure.signal === 'SIGKILL' || failure.signal === 'SIGTERM' || process.platform === 'win32')));
           resolve({
             ok: false,
             code: typeof failure.code === 'number' ? failure.code : null,

@@ -2,7 +2,9 @@
  * Shared helpers for dashboard DOM tests (jsdom). Installs a fresh zero-latency mock bridge,
  * seeds the settings store, and stubs browser APIs jsdom lacks (canvas, matchMedia).
  */
-import { render, type RenderResult } from '@testing-library/react';
+import { configure, render, type RenderResult } from '@testing-library/react';
+
+configure({ asyncUtilTimeout: 20000 });
 import type { ReactElement } from 'react';
 import { MotionConfig } from 'motion/react';
 import { installMockBridge } from '../../../src/renderer/lib/ipc';

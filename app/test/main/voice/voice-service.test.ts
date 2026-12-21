@@ -123,14 +123,15 @@ describe('voice service — dictation', () => {
     expect(fake.os.pasted).toEqual(['plain words']);
   });
 
-  it('records an empty item and says so when nothing was heard', async () => {
+  it('does not pollute history and says so when nothing was heard', async () => {
     const { fake, voice, stt } = setup();
     stt.transcribe.mockResolvedValue({ text: '', providerId: 'groq', latencyMs: 3, noSpeech: true });
 
     voice.start('dictate', 'hotkey');
     await voice.onCapture(capture(startRequestId(fake)));
 
-    expect(fake.history[0]).toMatchObject({ status: 'empty', raw: '' });
+    expect(fake.history).toHaveLength(0);
+    expect(fake.bus.of('voice:completed')[0]?.item).toMatchObject({ status: 'empty', raw: '' });
     expect(lastSnapshot(fake)).toMatchObject({ phase: 'error', error: { code: 'no-speech' } });
     expect(fake.os.pasted).toEqual([]);
   });
@@ -140,16 +141,18 @@ describe('voice service — dictation', () => {
     voice.start('command', 'clap');
     await voice.onCapture({ ...capture(startRequestId(fake), 'no-speech'), wav: null });
     expect(stt.transcribe).not.toHaveBeenCalled();
-    expect(fake.history[0].status).toBe('empty');
+    expect(fake.history).toHaveLength(0);
+    expect(fake.bus.of('voice:completed')[0]?.item.status).toBe('empty');
   });
 
-  it('drops Whisper silence hallucinations', async () => {
+  it('drops Whisper silence hallucinations without adding blank history entries', async () => {
     const { fake, voice, stt } = setup();
     stt.transcribe.mockResolvedValue(transcript('Thank you.'));
     voice.start('dictate', 'hotkey');
     await voice.onCapture({ ...capture(startRequestId(fake)), stats: { ...STATS, speechMs: 200 } });
     expect(fake.os.pasted).toEqual([]);
-    expect(fake.history[0].status).toBe('empty');
+    expect(fake.history).toHaveLength(0);
+    expect(fake.bus.of('voice:completed')[0]?.item.status).toBe('empty');
   });
 
   it('explains how to fix a missing speech key', async () => {

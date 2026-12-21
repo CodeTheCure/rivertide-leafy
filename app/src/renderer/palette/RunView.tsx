@@ -2,6 +2,7 @@ import { Check, LoaderCircle, X } from 'lucide-react';
 import type { PendingConfirmation } from '@shared/types';
 import type { AgentRunState, AgentStep } from '../lib/hooks/agentRun';
 import { Icon } from '../lib/hooks/Icon';
+import { Markdown } from '../ui/components/Markdown';
 import { toolIconName } from '../lib/hooks/iconNames';
 import { keepInputFocus } from './PaletteHeader';
 
@@ -88,7 +89,7 @@ export function RunView({ run, pending, onAnswer }: RunViewProps) {
       {pending ? <ConfirmCard confirmation={pending} onAnswer={onAnswer} /> : null}
       {run?.text ? (
         <div className="pl-reply" data-streaming={running}>
-          {run.text}
+          <Markdown text={run.text} />
         </div>
       ) : null}
       {showThinking ? <Thinking /> : null}

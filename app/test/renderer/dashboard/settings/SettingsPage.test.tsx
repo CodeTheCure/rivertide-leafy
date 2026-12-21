@@ -205,4 +205,12 @@ describe('SettingsPage', () => {
     // Assert
     await waitFor(() => expect(bridge.getState().settings.llm.baseUrls).toEqual({ ollama: 'http://127.0.0.1:11434/v1' }));
   });
+
+  it('navigates when a sub-nav link is activated via programmatic .click()', async () => {
+    renderSettings('/settings/general');
+    const nav = screen.getByRole('navigation', { name: 'Settings sections' });
+    const voiceLink = within(nav).getByRole('link', { name: 'Voice' }) as HTMLAnchorElement;
+    voiceLink.click();
+    await waitFor(() => expect(window.location.hash).toBe('#/settings/voice'));
+  });
 });

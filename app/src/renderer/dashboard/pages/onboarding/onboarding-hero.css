@@ -287,14 +287,40 @@
   min-height: 130px;
 }
 
+.onb-hero__skip {
+  position: fixed;
+  top: 12px;
+  right: 58px;
+  z-index: 70;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.32);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color var(--dur-color) var(--ease);
+}
+
+@media (hover: hover) {
+  .onb-hero__skip:hover {
+    background: rgb(255 255 255 / 0.28);
+  }
+}
+
 .onb-hero__tagline {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.4rem, 2.6vw, 1.9rem);
   font-weight: 600;
   letter-spacing: -0.03em;
-  color: #9ff0b4;
-  text-shadow: 0 2px 16px rgb(0 0 0 / 0.9);
+  color: #d4f8df;
+  text-shadow: 0 2px 16px rgb(0 0 0 / 0.95);
   text-wrap: balance;
 }
 

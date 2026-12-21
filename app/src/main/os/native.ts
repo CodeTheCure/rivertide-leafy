@@ -2,7 +2,7 @@
  * Wiring for the native macOS helper (`./helper` is the protocol client, owned elsewhere):
  * binary location, lifecycle, status for the permissions UI and fn-key fan-out.
  */
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import type { FnKeyEvent, Logger } from '../services';
 import { NativeHelper, type HelperLogger } from './helper';
 
@@ -17,9 +17,9 @@ export interface HelperPathInput {
 
 /** Unpackaged: `<app.getAppPath()>/native/leafy-helper`; packaged: `<resourcesPath>/native/leafy-helper`. */
 export function helperBinaryPath(input: HelperPathInput): string {
-  return input.isPackaged
-    ? join(input.resourcesPath, 'native', 'leafy-helper')
-    : join(input.appPath, 'native', 'leafy-helper');
+  const base = input.isPackaged ? input.resourcesPath : input.appPath;
+  const joinPath = base.startsWith('/') ? posix.join : join;
+  return joinPath(base, 'native', 'leafy-helper');
 }
 
 export interface HelperHost {
