@@ -38,7 +38,7 @@ transpile them; nothing is pre-built.
 | **Leafy palette** | Spotlight-style search over apps, files, commands, notes, facts, history, documents + "Ask Leafy" | `⌘⇧Space` (configurable), click Leafy |
 | **Leafy pet** | Floating animated sprite with a hover toolbar (compose, voice, menu) and a speech bubble | Always on screen (can be hidden) |
 | **Dynamic Island** | Top-center live activity: listening waveform, thinking, acting, confirmations, results | Appears automatically during any voice/agent activity |
-| **Dashboard** | Home, History, Chat, Knowledge (facts/graph/dictionary), Documents, Insights (usage + speech dynamics), Notes & reminders, Settings | Tray, dock, Leafy menu, palette |
+| **Dashboard** | Home, History, Chat, Knowledge (facts/graph/dictionary), Documents, Insights (usage + speech dynamics), Notes, reminders & appointment page, Settings | Tray, dock, Leafy menu, palette |
 
 Hands-free extras: double-press `fn` locks dictation on (press again to finish); double-clap or
 saying "Hey Leafy" (both opt-in) summons Leafy and starts a voice command; `Esc` cancels anything

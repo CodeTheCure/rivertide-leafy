@@ -34,7 +34,7 @@ function sampleRequests(bridge: MockBridge): { [C in InvokeChannel]: InvokeReque
     'documents:get': { id: docId }, 'documents:delete': { id: docId },
     'chat:list': undefined, 'chat:get': { id: chatId }, 'chat:create': undefined, 'chat:rename': { id: chatId, title: 'Renamed' },
     'chat:send': { sessionId: chatId, text: 'Hello' }, 'chat:delete': { id: chatId },
-    'notes:list': {}, 'notes:upsert': { note: { title: 'T', body: 'B' } }, 'notes:delete': { id: noteId },
+    'appointment:rivertide': undefined, 'notes:list': {}, 'notes:upsert': { note: { title: 'T', body: 'B' } }, 'notes:delete': { id: noteId },
     'reminders:list': undefined, 'reminders:create': { kind: 'timer', text: 'Tea', inMinutes: 5 }, 'reminders:cancel': { id: reminderId },
     'insights:usage': { days: 7 }, 'insights:dynamics': { days: 14 },
     'voice:snapshot': undefined, 'voice:start': { mode: 'dictate', source: 'dashboard' }, 'voice:stop': undefined, 'voice:cancel': undefined,

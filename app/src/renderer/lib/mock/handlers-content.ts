@@ -12,6 +12,7 @@ type ContentChannels =
   | 'knowledge:list' | 'knowledge:upsert' | 'knowledge:delete' | 'knowledge:graph'
   | 'dictionary:list' | 'dictionary:upsert' | 'dictionary:delete'
   | 'documents:list' | 'documents:pick' | 'documents:importText' | 'documents:get' | 'documents:delete'
+  | 'appointment:rivertide'
   | 'notes:list' | 'notes:upsert' | 'notes:delete'
   | 'reminders:list' | 'reminders:create' | 'reminders:cancel'
   | 'insights:usage' | 'insights:dynamics';
@@ -137,6 +138,9 @@ export function contentHandlers(ctx: MockContext): Pick<MockHandlers, ContentCha
       return OK;
     },
 
+    'appointment:rivertide': () => [
+      { id: 'rivertide-1', text: 'Sleep: Waking around 3 AM most nights since the last infusion.', at: ctx.now().toISOString() },
+    ],
     'notes:list': ({ query }) =>
       [...ctx.get().notes]
         .filter((n) => includes(`${n.title} ${n.body}`, query))
