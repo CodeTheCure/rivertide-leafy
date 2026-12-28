@@ -310,3 +310,18 @@ describe('voice service — engine events', () => {
     expect(fake.history).toEqual([]);
   });
 });
+
+describe('voice service — answers about the screen', () => {
+  it('speaks them but keeps only a note in history', async () => {
+    const { fake, voice, stt, agent } = setup();
+    stt.transcribe.mockResolvedValue(transcript('where was I'));
+    agent.run.mockResolvedValue({ runId: 'r1', reply: 'You had “Biopsy results” open.', ok: true, actions: [], ephemeral: true });
+
+    voice.start('command', 'hotkey');
+    await voice.onCapture(capture(startRequestId(fake)));
+
+    await vi.waitFor(() => expect(fake.history).toHaveLength(1));
+    expect(JSON.stringify(fake.engine)).toContain('Biopsy results');
+    expect(JSON.stringify([fake.history, fake.bus.of('voice:completed')])).not.toContain('Biopsy');
+  });
+});

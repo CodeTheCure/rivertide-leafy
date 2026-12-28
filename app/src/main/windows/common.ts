@@ -13,7 +13,7 @@ export const APP_SCHEME = 'app';
 export const APP_HOST = 'leafy';
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
-export type PageName = 'main' | 'island' | 'leafy' | 'palette' | 'engine';
+export type PageName = 'main' | 'island' | 'leafy' | 'palette' | 'engine' | 'guide';
 
 export const PAGE_FOR_KIND: Readonly<Record<WindowKind, PageName>> = {
   dashboard: 'main',
@@ -21,6 +21,7 @@ export const PAGE_FOR_KIND: Readonly<Record<WindowKind, PageName>> = {
   leafy: 'leafy',
   palette: 'palette',
   engine: 'engine',
+  guide: 'guide',
 };
 
 const CRASH_WINDOW_MS = 60_000;

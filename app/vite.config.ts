@@ -29,6 +29,7 @@ export default defineConfig({
         leafy: resolve(root, 'leafy.html'),
         palette: resolve(root, 'palette.html'),
         engine: resolve(root, 'engine.html'),
+        guide: resolve(root, 'guide.html'),
       },
     },
   },

@@ -118,6 +118,22 @@ export const SettingsSchema = z.object({
   insights: z.object({
     dynamicsEnabled: z.boolean(),
   }),
+  /** "Where was I?": a short, in-memory trail of front windows and Leafy's own actions. */
+  trail: z.object({
+    enabled: z.boolean(),
+    paused: z.boolean(),
+    retentionHours: z.number().int().min(1).max(12),
+    /** Extra apps or words to leave out. Password managers and private windows always are. */
+    excluded: z.array(z.string().trim().min(1).max(80)).max(50),
+    /** Separate consent: window titles may be sent to the chosen AI service. */
+    shareWithAi: z.boolean(),
+  }),
+  /** Leafy Guide: points at controls in the front window when asked. */
+  guide: z.object({
+    enabled: z.boolean(),
+    /** Separate consent: the names of on-screen controls may be sent to the chosen AI service. */
+    shareWithAi: z.boolean(),
+  }),
   privacy: z.object({
     localEncryptedSecrets: z.boolean().default(false),
     historyEnabled: z.boolean(),
@@ -201,6 +217,8 @@ export const DEFAULT_SETTINGS: Settings = {
   agent: { toolPolicy: {}, allowNetworkTools: true },
   knowledge: { autoExtract: true, learnDictionary: true },
   insights: { dynamicsEnabled: true },
+  trail: { enabled: false, paused: false, retentionHours: 4, excluded: [], shareWithAi: false },
+  guide: { enabled: false, shareWithAi: false },
   privacy: { historyEnabled: true, retentionDays: 0, localEncryptedSecrets: false },
   system: { launchAtLogin: false },
 };

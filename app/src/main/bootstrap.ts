@@ -14,6 +14,7 @@ import { createChatService } from './chat';
 import { assembleContext, startServices, wireBackgroundJobs, type ServiceFactories } from './compose';
 import { createHistoryRepository } from './data/history';
 import { createNotesService } from './data/notes';
+import { createGuideService } from './guide';
 import { createHotkeysService } from './input/hotkeys';
 import { registerIpc } from './ipc/register';
 import { createKnowledgeService } from './knowledge';
@@ -34,6 +35,7 @@ import {
 import type { AppContext, Logger } from './services';
 import { createSettingsService } from './settings-service';
 import { createStoreRegistry } from './store/json-store';
+import { createTrailService } from './trail';
 import { createTray, type TrayHandle } from './tray';
 import { startAutoUpdates } from './updater';
 import { createVoiceService } from './voice';
@@ -76,6 +78,8 @@ const FEATURE_FACTORIES = {
   createRemindersService,
   createInsightsService,
   createPaletteService,
+  createTrailService,
+  createGuideService,
 } satisfies Omit<ServiceFactories, 'createSettingsService' | 'createSecretsService' | 'createWindowsService' | 'createPermissionsService'>;
 
 function installSecurity(ctx: AppContext, options: BootstrapOptions): string {

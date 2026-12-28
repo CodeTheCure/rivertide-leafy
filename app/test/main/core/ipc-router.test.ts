@@ -97,6 +97,9 @@ describe('IPC router', () => {
     // Personal data and key/settings changes are dashboard-only; read-only settings are shared.
     expect(defaultAllow('chat:send')).toEqual(['dashboard']);
     expect(defaultAllow('history:get')).toEqual(['dashboard']);
+    expect(defaultAllow('trail:status')).toEqual(['dashboard']);
+    expect(defaultAllow('trail:forget')).toEqual(['dashboard']);
+    expect(defaultAllow('guide:painted')).toEqual(['guide']);
     expect(defaultAllow('data:wipe')).toEqual(['dashboard']);
     expect(defaultAllow('settings:update')).toEqual(['dashboard']);
     expect(defaultAllow('settings:get')).toEqual(['dashboard', 'island', 'leafy', 'palette']);

@@ -7,11 +7,14 @@ to over stdio (client: `app/src/main/os/helper.ts`). It:
   (re-enabled automatically after `tapDisabledByTimeout` / `tapDisabledByUserInput`);
 - pastes (⌘V via `CGEvent`, optionally activating a target app first), types unicode text,
   posts media keys, and reads the frontmost app and the focused text field (Accessibility API);
+- for Leafy Guide, reads the names and frames of controls in the front window (never what is in a
+  field), presses one control after re-checking it, and reports that the keyboard or mouse was used
+  (never which key or where);
 - exits with code 0 as soon as stdin closes, so it never outlives the app.
 
 ## Permissions
 
-- **Accessibility** is needed for `paste`, `typeText`, `mediaKey` and `focusedText`. Without it they
+- **Accessibility** is needed for `paste`, `typeText`, `mediaKey`, `focusedText`, `axRead`, `axCheck` and `axPress`. Without it they
   reply `{"type":"error","message":"accessibility-missing"}`. `checkAccess` and the `ready`
   message report the current state.
 - **Input Monitoring** (on some systems) is needed for the event tap. If the tap can't be created,
@@ -34,8 +37,14 @@ Newline-delimited JSON, as specified in `docs/ARCHITECTURE.md` §3.7.
 | `{"id":"5","cmd":"focusedText"}` | `{"role","value","selectedText"}`; strings ≤ 4000 chars, empty for password fields |
 | `{"id":"6","cmd":"mediaKey","key":"playpause"}` | `{}`; keys: `playpause next previous mute volumeUp volumeDown` |
 | `{"id":"7","cmd":"checkAccess"}` | `{"accessibility":bool}` |
+| `{"id":"8","cmd":"frontmostWindow"}` | `{"name","bundleId","pid","title"}`; `title` is empty without Accessibility |
+| `{"id":"9","cmd":"axRead","pid":42}` | `{"snapshot","app","window","controls"}`; errors `other-app`, `no-window` |
+| `{"id":"10","cmd":"axCheck","snapshot":"…","ref":3}` | the control; error `gone` |
+| `{"id":"11","cmd":"axPress","snapshot":"…","ref":3,"pid":42,"role":"…","label":"…"}` | `{"result":"pressed"}` or `"unclear"`; errors `gone`, `changed`, `other-app`, `not-allowed`, `interrupted`. Needs `watchInput` on |
+| `{"id":"12","cmd":"axRelease"}` | `{}` |
+| `{"id":"13","cmd":"watchInput","on":true}` | `{"watching":bool}`; sends `input` lines while on |
 
-Helper → app: `ready`, `key`, `result`, `error` and `log` messages (see §3.7). An unknown `cmd` is
+Helper → app: `ready`, `key`, `input`, `result`, `error` and `log` messages (see §3.7). An unknown `cmd` is
 answered with an `error` that carries the request's `id`. A line that isn't valid JSON gets an
 `error` without an `id`, and the helper keeps running.
 
@@ -58,7 +67,7 @@ printf '{"id":"1","cmd":"ping"}\n{"id":"2","cmd":"frontmostApp"}\n{"id":"3","cmd
 
 Expect a `ready` line, one reply per request line, then exit code 0 at EOF. To watch `fn` events,
 run `./app/native/leafy-helper` with no input pipe and press `fn` / `ctrl+fn`. Don't try
-`paste`, `typeText` or `mediaKey` casually: they act on whatever app is in front.
+`paste`, `typeText`, `mediaKey` or `axPress` casually: they act on whatever app is in front.
 
 The Node client is tested against a protocol fake (`app/test/fixtures/fake-helper.mjs`):
 `npx vitest run test/main/os/helper.test.ts` from `app/`.

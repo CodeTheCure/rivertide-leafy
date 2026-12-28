@@ -98,7 +98,10 @@ export function createFakeContext(options: FakeContextOptions = {}): FakeContext
     isDev: true, platform: 'darwin', version: 'test', logger: silentLogger(), bus,
     settings: { get: () => settings, update: (patch: SettingsPatch) => (settings = applySettingsPatch(settings, patch)) },
     secrets: { get: () => 'test-key', set: vi.fn(), clear: vi.fn(), status: vi.fn(), isEncryptionAvailable: () => true },
+    trail: { start: vi.fn(), stop: vi.fn(), status: vi.fn(), forget: vi.fn(), answer: vi.fn(async () => ({ text: 'You were in Pages.', reopen: null })) },
+    guide: { stop: vi.fn(), hasStep: () => false, point: vi.fn(), preparePress: vi.fn(), dismiss: vi.fn() },
     windows: {
+      guide: { show: vi.fn(async () => true), hide: vi.fn(), view: vi.fn(), painted: vi.fn(), isOverLeafy: vi.fn(() => false) },
       engine: { send: (command: EngineCommand) => engine.push(command), isReady: () => true, markReady: () => undefined },
       island: { show: vi.fn(), hide: vi.fn(), setInteractive: vi.fn() },
       palette: { show: vi.fn(), hide: vi.fn(), isVisible: () => false, resize: vi.fn() },

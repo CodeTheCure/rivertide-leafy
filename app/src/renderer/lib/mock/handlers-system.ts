@@ -12,6 +12,7 @@ type SystemChannels =
   | 'providers:test' | 'permissions:status' | 'permissions:request' | 'permissions:openSettings' | 'hotkeys:status'
   | 'palette:search' | 'palette:execute' | 'palette:hide' | 'palette:resize'
   | 'leafy:pointer' | 'leafy:moveTo' | 'leafy:dragEnd' | 'leafy:menu' | 'leafy:position' | 'island:pointer'
+  | 'trail:status' | 'trail:forget' | 'guide:view' | 'guide:painted'
   | 'window:open' | 'window:close' | 'window:minimize' | 'data:export' | 'data:wipe' | 'system:openExternal'
   | 'engine:ready' | 'engine:capture' | 'engine:clap' | 'engine:voices' | 'engine:error';
 
@@ -59,7 +60,21 @@ function paletteSearch(ctx: MockContext, query: string, limit: number): SearchRe
   return [...facts, ...notes, ask].slice(0, limit);
 }
 
+const MOCK_TRAIL = [
+  { minutesAgo: 2, text: 'Safari: Riverside Pharmacy' },
+  { minutesAgo: 9, text: 'You saved a note called “Questions for Dr. Lee”.' },
+  { minutesAgo: 14, text: 'Pages: Letter to insurance' },
+];
+
 export function systemHandlers(ctx: MockContext): Pick<MockHandlers, SystemChannels> {
+  let trail = MOCK_TRAIL;
+  const trailStatus = () => {
+    const entries = ctx.get().settings.trail.enabled ? trail : [];
+    return {
+      seesWindows: true, total: entries.length,
+      entries: entries.map(({ minutesAgo, text }) => ({ at: new Date(ctx.now().getTime() - minutesAgo * 60_000).toISOString(), text })),
+    };
+  };
   return {
     'app:info': () => ({
       version: '2.0.0',
@@ -117,6 +132,13 @@ export function systemHandlers(ctx: MockContext): Pick<MockHandlers, SystemChann
     'leafy:menu': () => OK,
     'leafy:position': () => ({ x: 1180, y: 720, corner: 'right' as const }),
     'island:pointer': () => OK,
+    'trail:status': trailStatus,
+    'trail:forget': () => {
+      trail = [];
+      return trailStatus();
+    },
+    'guide:view': () => ({ kind: 'hidden' as const, seq: 0 }),
+    'guide:painted': () => OK,
     'window:open': ({ route }) => {
       if (route) ctx.emit('navigate', { route });
       return OK;

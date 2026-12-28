@@ -1,5 +1,6 @@
 /** Builds the HistoryItem for a finished voice session (pure). */
 import type { HistoryItem, Id } from '../../shared/types';
+import { EPHEMERAL_NOTE } from '../agent/tools/types';
 import type { CapturePayload } from '../services';
 import { countWords } from './feedback';
 import type { CaptureSession, PipelineResult } from './pipeline';
@@ -12,7 +13,7 @@ export function buildHistoryItem(id: Id, session: CaptureSession, payload: Captu
     source: session.source,
     status: result.status,
     raw: result.raw,
-    output: result.output,
+    output: result.ephemeral ? EPHEMERAL_NOTE : result.output,
     words: countWords(result.raw),
     durationMs: Math.round(payload.stats.durationMs),
     app: result.app ? { name: result.app.name, bundleId: result.app.bundleId } : null,

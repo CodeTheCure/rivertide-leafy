@@ -19,7 +19,7 @@ describe('AGENT_TOOLS', () => {
 
     // Assert
     expect(unique.size).toBe(ids.length);
-    expect(ids.length).toBe(33);
+    expect(ids.length).toBe(36);
     expect(AGENT_TOOLS.every((t) => t.name.length > 0 && t.description.length > 0)).toBe(true);
   });
 
@@ -29,8 +29,8 @@ describe('AGENT_TOOLS', () => {
     const read = toolsByRisk('read').map((t) => t.id);
 
     // Assert
-    expect(confirm).toEqual(['quit_app', 'lock_screen', 'sleep_display', 'take_screenshot', 'read_clipboard', 'type_text', 'run_shortcut']);
-    expect(read).toHaveLength(10);
+    expect(confirm).toEqual(['quit_app', 'lock_screen', 'sleep_display', 'take_screenshot', 'read_clipboard', 'type_text', 'run_shortcut', 'press_on_screen']);
+    expect(read).toHaveLength(12);
     expect(read).toContain('get_weather');
     expect(toolsByRisk('act')).toHaveLength(16);
   });

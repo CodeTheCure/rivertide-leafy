@@ -3,6 +3,7 @@
 // Speaks newline-delimited JSON over stdin/stdout (docs/ARCHITECTURE.md §3.7):
 //   - reports fn (Globe) key transitions plus modifier state from a listen-only CGEventTap
 //   - answers commands: ping, frontmostApp, paste, typeText, focusedText, mediaKey, checkAccess
+//   - for Leafy Guide: frontmostWindow, axRead, axCheck, axPress, axRelease, watchInput
 // It exits with code 0 when stdin closes, so it can never outlive the Electron app.
 // Build with app/scripts/build-native.sh (Swift 5 language mode; see that script).
 
@@ -22,6 +23,18 @@ let virtualKeyV: CGKeyCode = 9                     // kVK_ANSI_V
 let mediaKeySubtype: Int16 = 8                     // NX_SUBTYPE_AUX_CONTROL_BUTTONS
 let mediaKeyDown = 0xA                             // NX_KEYDOWN
 let mediaKeyUp = 0xB                               // NX_KEYUP
+
+let maxTitleLength = 200                           // window titles, in characters
+let maxLabelLength = 120                           // control names and help texts, in characters
+let axReadBudget: TimeInterval = 2.0               // seconds to walk one window
+let axMaxVisited = 4000                            // elements looked at per window
+let axMaxControls = 400                            // controls reported per window
+let axMaxDepth = 60
+let axLabelSearchLimit = 12                        // descendants searched for a control's text
+let webTreeWaitMicros: useconds_t = 150_000        // between checks while a browser builds its tree
+let webTreeWaitTries = 6
+let inputPollInterval: TimeInterval = 0.05         // seconds between input-counter checks
+let pointerMoveThreshold: CGFloat = 40             // points; smaller moves are a resting hand
 
 /// NX_KEYTYPE_* codes from IOKit/hidsystem/ev_keymap.h.
 let mediaKeyCodes: [String: Int] = [
@@ -182,6 +195,12 @@ func runCommand(_ cmd: String, _ message: [String: Any]) throws -> [String: Any]
     case "focusedText": return try focusedText()
     case "mediaKey": return try mediaKey(message["key"])
     case "checkAccess": return ["accessibility": AXIsProcessTrusted()]
+    case "frontmostWindow": return try frontmostWindow()
+    case "axRead": return try axRead(pid: message["pid"])
+    case "axCheck": return try axCheck(message)
+    case "axPress": return try axPress(message)
+    case "axRelease": return axRelease()
+    case "watchInput": return watchInput(message["on"])
     default: throw CommandError(message: "unknown command: \(cmd)")
     }
 }
@@ -331,6 +350,355 @@ func mediaKey(_ value: Any?) throws -> [String: Any] {
     return [:]
 }
 
+// MARK: - Leafy Guide: input watching
+
+/// Notices that the person used the keyboard or mouse, without seeing what they did: it compares
+/// the system's event counters, which hold numbers only. No keys, no positions leave this class.
+/// Leafy presses controls through Accessibility, which creates no input events, so whatever is
+/// counted here comes from the person. Main thread only.
+final class InputWatcher {
+    private static let kinds: [(name: String, types: [CGEventType])] = [
+        ("key", [.keyDown]),
+        ("click", [.leftMouseDown, .rightMouseDown, .otherMouseDown]),
+        ("scroll", [.scrollWheel]),
+    ]
+    private var timer: Timer?
+    private var counts: [UInt32] = []
+    private var origin = CGPoint.zero
+    private var hasSeenInput = false
+
+    var isWatching: Bool { timer != nil }
+
+    /// Starts (or restarts) from this moment: earlier input doesn't count.
+    func start() {
+        rebaseline()
+        hasSeenInput = false
+        guard timer == nil else { return }
+        let timer = Timer(timeInterval: inputPollInterval, repeats: true) { [weak self] _ in self?.poll() }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    /// True while the person hasn't touched anything since `start()`. Used right before a press.
+    func isQuiet() -> Bool {
+        isWatching && !hasSeenInput && changedKinds().isEmpty
+    }
+
+    private func poll() {
+        let changed = changedKinds()
+        guard !changed.isEmpty else { return }
+        hasSeenInput = true
+        rebaseline()
+        changed.forEach { emit(["type": "input", "kind": $0]) }
+    }
+
+    private func changedKinds() -> [String] {
+        let now = Self.readCounts()
+        var changed = Self.kinds.indices.filter { now[$0] != counts[$0] }.map { Self.kinds[$0].name }
+        let pointer = Self.pointer()
+        if hypot(pointer.x - origin.x, pointer.y - origin.y) > pointerMoveThreshold { changed.append("move") }
+        return changed
+    }
+
+    private func rebaseline() {
+        counts = Self.readCounts()
+        origin = Self.pointer()
+    }
+
+    private static func readCounts() -> [UInt32] {
+        kinds.map { kind in
+            kind.types.reduce(UInt32(0)) { $0 &+ CGEventSource.counterForEventType(.hidSystemState, eventType: $1) }
+        }
+    }
+
+    private static func pointer() -> CGPoint {
+        CGEvent(source: nil)?.location ?? .zero
+    }
+}
+
+func watchInput(_ value: Any?) -> [String: Any] {
+    let isOn = (value as? Bool) ?? false
+    onMain { isOn ? inputWatcher.start() : inputWatcher.stop() }
+    return ["watching": isOn]
+}
+
+// MARK: - Leafy Guide: reading and pressing controls
+
+/// Controls worth pointing at. Everything else in the window is walked through but not reported.
+let guideRoles: Set<String> = [
+    kAXButtonRole, "AXLink", kAXCheckBoxRole, kAXRadioButtonRole, kAXPopUpButtonRole, kAXMenuButtonRole, kAXTextFieldRole,
+    kAXTextAreaRole, kAXComboBoxRole, kAXDisclosureTriangleRole, kAXSliderRole, kAXMenuItemRole,
+]
+let pressableRoles: Set<String> = [
+    kAXButtonRole, "AXLink", kAXCheckBoxRole, kAXRadioButtonRole, kAXPopUpButtonRole, kAXMenuButtonRole,
+    kAXDisclosureTriangleRole, kAXMenuItemRole,
+]
+/// Second line of defence: the app refuses these too (app/src/main/guide/risk.ts).
+let neverPressBundleIds: Set<String> = [
+    "com.apple.systempreferences", "com.apple.SecurityAgent", "com.apple.UserNotificationCenter", "com.apple.loginwindow",
+    "com.apple.Passwords", "com.apple.keychainaccess", "org.codethecure.leafy",
+]
+/// Browsers that build their page's accessibility tree only once an assistive app asks for it.
+let chromiumBundleIds: Set<String> = [
+    "com.google.Chrome", "com.google.Chrome.beta", "com.google.Chrome.canary", "org.chromium.Chromium", "com.microsoft.edgemac",
+    "com.brave.Browser", "company.thebrowser.Browser", "com.vivaldi.Vivaldi", "com.operasoftware.Opera",
+]
+let webAreaRole = "AXWebArea"
+let enhancedInterfaceAttribute = "AXEnhancedUserInterface"
+let manualAccessibilityAttribute = "AXManualAccessibility"
+
+/// One control as reported to the app. Field contents (AXValue) are never read into it.
+struct ControlInfo {
+    let role: String
+    let subrole: String
+    let label: String
+    let hint: String
+    let isEnabled: Bool
+    let frame: CGRect
+
+    var isSecure: Bool { role == kAXSecureTextFieldSubrole || subrole == kAXSecureTextFieldSubrole }
+
+    func json(ref: Int, element: AXUIElement) -> [String: Any] {
+        [
+            "ref": ref, "role": role, "subrole": subrole, "label": label, "hint": hint, "secure": isSecure, "enabled": isEnabled,
+            "pressable": !isSecure && pressableRoles.contains(role) && canPress(element),
+            "x": Double(frame.minX), "y": Double(frame.minY), "width": Double(frame.width), "height": Double(frame.height),
+        ]
+    }
+}
+
+/// The last window read. Commands run one at a time on the command thread, which owns this.
+struct GuideReading {
+    let id: String
+    let pid: pid_t
+    let window: AXUIElement
+    let elements: [AXUIElement]
+}
+
+var guideReading: GuideReading?
+var guideReadCount = 0
+/// Apps whose web accessibility was off until Leafy asked for it; switched back off on release.
+var webAccessibilityTurnedOn: [(app: AXUIElement, attribute: String)] = []
+
+func frontmostWindow() throws -> [String: Any] {
+    let app = try frontmostApp()
+    var title = ""
+    if AXIsProcessTrusted(), let pid = app["pid"] as? Int,
+       let window = axElement(AXUIElementCreateApplication(pid_t(pid)), kAXFocusedWindowAttribute) {
+        title = String(axString(window, kAXTitleAttribute).prefix(maxTitleLength))
+    }
+    return app.merging(["title": title]) { _, new in new }
+}
+
+func axRead(pid value: Any?) throws -> [String: Any] {
+    try requireAccessibility()
+    guard let pid = value as? Int, pid > 0 else { throw CommandError(message: "axRead requires a \"pid\"") }
+    let app = try frontmostApp()
+    guard app["pid"] as? Int == pid else { throw CommandError(message: "other-app") }
+    let element = AXUIElementCreateApplication(pid_t(pid))
+    guard let window = axElement(element, kAXFocusedWindowAttribute) ?? axElement(element, kAXMainWindowAttribute) else {
+        throw CommandError(message: "no-window")
+    }
+    var walk = WindowWalk(window: window)
+    walk.run()
+    if !walk.hasWebArea, turnOnWebAccessibility(element, bundleId: app["bundleId"] as? String ?? "") {
+        for _ in 0..<webTreeWaitTries where !walk.hasWebArea {
+            usleep(webTreeWaitMicros)
+            walk = WindowWalk(window: window)
+            walk.run()
+        }
+    }
+    guideReadCount += 1
+    let reading = GuideReading(id: String(guideReadCount), pid: pid_t(pid), window: window, elements: walk.found.map(\.element))
+    guideReading = reading
+    let frame = walk.windowFrame
+    return [
+        "snapshot": reading.id,
+        "app": app,
+        "window": [
+            "title": String(axString(window, kAXTitleAttribute).prefix(maxTitleLength)),
+            "x": Double(frame.minX), "y": Double(frame.minY), "width": Double(frame.width), "height": Double(frame.height),
+        ],
+        "controls": walk.found.enumerated().map { $1.info.json(ref: $0, element: $1.element) },
+    ]
+}
+
+/// Walks one window in reading order, within a time and size budget.
+struct WindowWalk {
+    let window: AXUIElement
+    let windowFrame: CGRect
+    private(set) var found: [(element: AXUIElement, info: ControlInfo)] = []
+    private(set) var hasWebArea = false
+
+    init(window: AXUIElement) {
+        self.window = window
+        windowFrame = axFrame(window)
+    }
+
+    mutating func run() {
+        let deadline = Date().addingTimeInterval(axReadBudget)
+        var stack: [(element: AXUIElement, depth: Int)] = [(window, 0)]
+        var visited = 0
+        while let (element, depth) = stack.popLast(), visited < axMaxVisited, found.count < axMaxControls, Date() < deadline {
+            visited += 1
+            let role = axString(element, kAXRoleAttribute)
+            if role == webAreaRole { hasWebArea = true }
+            if guideRoles.contains(role) {
+                let info = controlInfo(element, role: role)
+                if !info.label.isEmpty, info.frame.width >= 1, info.frame.height >= 1 { found.append((element, info)) }
+                // A field's children are its text: never look inside.
+                if [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role) || info.isSecure { continue }
+            }
+            if depth < axMaxDepth { stack.append(contentsOf: axChildren(element).reversed().map { ($0, depth + 1) }) }
+        }
+    }
+}
+
+func controlInfo(_ element: AXUIElement, role: String) -> ControlInfo {
+    ControlInfo(
+        role: role, subrole: axString(element, kAXSubroleAttribute), label: controlLabel(element, role: role),
+        hint: tidy(axString(element, kAXHelpAttribute)), isEnabled: axBool(element, kAXEnabledAttribute) ?? true, frame: axFrame(element)
+    )
+}
+
+/// The control's name: its title, description or visible caption. Never the contents of a field.
+func controlLabel(_ element: AXUIElement, role: String) -> String {
+    let own = [kAXTitleAttribute, kAXDescriptionAttribute].lazy.map { tidy(axString(element, $0)) }.first { !$0.isEmpty }
+    if let own { return own }
+    if let caption = axElement(element, kAXTitleUIElementAttribute), axString(caption, kAXRoleAttribute) == kAXStaticTextRole {
+        let text = tidy(axString(caption, kAXValueAttribute))
+        if !text.isEmpty { return text }
+    }
+    if [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role) { return tidy(axString(element, kAXPlaceholderValueAttribute)) }
+    guard pressableRoles.contains(role) else { return "" }
+    return textInside(element)
+}
+
+/// Caption text drawn inside a button or link (common on web pages).
+func textInside(_ element: AXUIElement) -> String {
+    var queue = axChildren(element)
+    var parts: [String] = []
+    var looked = 0
+    while !queue.isEmpty, looked < axLabelSearchLimit {
+        let child = queue.removeFirst()
+        looked += 1
+        switch axString(child, kAXRoleAttribute) {
+        case kAXStaticTextRole: parts.append(axString(child, kAXValueAttribute))
+        case kAXImageRole: parts.append(axString(child, kAXDescriptionAttribute))
+        case kAXGroupRole, "AXHeading": queue.append(contentsOf: axChildren(child))
+        default: break
+        }
+    }
+    return tidy(parts.joined(separator: " "))
+}
+
+func tidy(_ text: String) -> String {
+    String(text.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(maxLabelLength))
+}
+
+func axCheck(_ message: [String: Any]) throws -> [String: Any] {
+    try requireAccessibility()
+    let target = try guideTarget(message)
+    let role = axString(target.element, kAXRoleAttribute)
+    guard !role.isEmpty else { throw CommandError(message: "gone") }
+    return controlInfo(target.element, role: role).json(ref: target.ref, element: target.element)
+}
+
+/// Presses one control, after checking again that it is the control the person was shown.
+func axPress(_ message: [String: Any]) throws -> [String: Any] {
+    try requireAccessibility()
+    let target = try guideTarget(message)
+    guard let role = message["role"] as? String, let label = message["label"] as? String, !label.isEmpty,
+          let pid = message["pid"] as? Int, pid == Int(target.reading.pid)
+    else { throw CommandError(message: "axPress requires pid, role and label") }
+    let app = try frontmostApp()
+    guard app["pid"] as? Int == pid else { throw CommandError(message: "other-app") }
+    let bundleId = app["bundleId"] as? String ?? ""
+    guard !neverPressBundleIds.contains(bundleId), pid != Int(getppid()) else { throw CommandError(message: "not-allowed") }
+    let front = axElement(AXUIElementCreateApplication(target.reading.pid), kAXFocusedWindowAttribute)
+    guard let front, CFEqual(front, target.reading.window) else { throw CommandError(message: "changed") }
+    let currentRole = axString(target.element, kAXRoleAttribute)
+    guard !currentRole.isEmpty else { throw CommandError(message: "gone") }
+    let now = controlInfo(target.element, role: currentRole)
+    guard now.role == role, now.label == label else { throw CommandError(message: "changed") }
+    guard !now.isSecure, now.isEnabled, pressableRoles.contains(now.role), canPress(target.element) else {
+        throw CommandError(message: "not-allowed")
+    }
+    guard onMain({ inputWatcher.isQuiet() }) else { throw CommandError(message: "interrupted") }
+    switch AXUIElementPerformAction(target.element, kAXPressAction as CFString) {
+    case .success: return ["result": "pressed"]
+    // The app didn't answer in time, often because the press opened a dialog: we can't tell.
+    case .cannotComplete: return ["result": "unclear"]
+    default: throw CommandError(message: "not-allowed")
+    }
+}
+
+func axRelease() -> [String: Any] {
+    guideReading = nil
+    webAccessibilityTurnedOn.forEach { AXUIElementSetAttributeValue($0.app, $0.attribute as CFString, kCFBooleanFalse) }
+    webAccessibilityTurnedOn = []
+    return [:]
+}
+
+func guideTarget(_ message: [String: Any]) throws -> (reading: GuideReading, element: AXUIElement, ref: Int) {
+    guard let reading = guideReading, message["snapshot"] as? String == reading.id,
+          let ref = message["ref"] as? Int, reading.elements.indices.contains(ref)
+    else { throw CommandError(message: "gone") }
+    return (reading, reading.elements[ref], ref)
+}
+
+/// Asks a Chromium or Electron app for its page's controls. False when that isn't needed or possible.
+func turnOnWebAccessibility(_ app: AXUIElement, bundleId: String) -> Bool {
+    let attribute = chromiumBundleIds.contains(bundleId) ? enhancedInterfaceAttribute : manualAccessibilityAttribute
+    // Already on (VoiceOver, for example): it isn't ours to switch off later.
+    guard axBool(app, attribute) != true else { return false }
+    guard AXUIElementSetAttributeValue(app, attribute as CFString, kCFBooleanTrue) == .success else { return false }
+    webAccessibilityTurnedOn.append((app, attribute))
+    return true
+}
+
+func canPress(_ element: AXUIElement) -> Bool {
+    var names: CFArray?
+    guard AXUIElementCopyActionNames(element, &names) == .success else { return false }
+    return (names as? [String])?.contains(kAXPressAction) ?? false
+}
+
+func axChildren(_ element: AXUIElement) -> [AXUIElement] {
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &value) == .success else { return [] }
+    return (value as? [AXUIElement]) ?? []
+}
+
+func axBool(_ element: AXUIElement, _ attribute: String) -> Bool? {
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else { return nil }
+    return value as? Bool
+}
+
+/// Position and size in points from the top-left of the main display; zero when unknown.
+func axFrame(_ element: AXUIElement) -> CGRect {
+    var origin = CGPoint.zero
+    var size = CGSize.zero
+    guard let position = axValue(element, kAXPositionAttribute), AXValueGetValue(position, .cgPoint, &origin),
+          let extent = axValue(element, kAXSizeAttribute), AXValueGetValue(extent, .cgSize, &size),
+          [origin.x, origin.y, size.width, size.height].allSatisfy(\.isFinite)
+    else { return .zero }
+    return CGRect(origin: origin, size: size)
+}
+
+func axValue(_ element: AXUIElement, _ attribute: String) -> AXValue? {
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success,
+          let value, CFGetTypeID(value) == AXValueGetTypeID()
+    else { return nil }
+    return (value as! AXValue) // safe: the CF type id was checked above
+}
+
 // MARK: - Request loop
 
 func handleLine(_ line: String) {
@@ -362,6 +730,7 @@ signal(SIGPIPE, SIG_IGN) // a closed stdout becomes a write error (handled in em
 AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), axMessagingTimeout) // global AX timeout
 emit(["type": "ready", "version": protocolVersion, "accessibility": AXIsProcessTrusted()])
 
+let inputWatcher = InputWatcher()
 let keyMonitor = KeyMonitor()
 keyMonitor.start()
 
@@ -372,6 +741,7 @@ Thread.detachNewThread {
         handleLine(line)
     }
     // EOF: the app is gone or closed our stdin. Flush queued output, then exit cleanly.
+    _ = axRelease()
     outputQueue.sync {}
     exit(0)
 }

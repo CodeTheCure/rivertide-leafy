@@ -6,6 +6,8 @@ import { useSettings, useUpdateSettings } from '../../../state/settings-store';
 import { retentionOptions } from '../model/settings-model';
 import { currentPlatform } from '../parts/external';
 import { SectionFrame, SettingGroup, SettingNote } from '../parts/layout';
+import { GuideSettings } from './GuideSettings';
+import { TrailSettings } from './TrailSettings';
 import { WipeDataDialog } from './WipeDataDialog';
 
 function ExportButton() {
@@ -73,6 +75,9 @@ export function PrivacySection() {
           onChange={(dynamicsEnabled) => void update({ insights: { dynamicsEnabled } })}
         />
       </SettingGroup>
+
+      <TrailSettings />
+      <GuideSettings />
 
       {os === 'linux' ? (
         <SettingGroup title="Key storage">

@@ -77,6 +77,7 @@ export function fakeWindows(): WindowsService {
       persistPosition: vi.fn(), position: vi.fn(() => ({ x: 10, y: 20, corner: 'right' as const })), popupMenu: vi.fn(),
       applySize: vi.fn(),
     },
+    guide: { show: vi.fn(async () => true), hide: vi.fn(), view: vi.fn(() => ({ kind: 'hidden' as const, seq: 0 })), painted: vi.fn(), isOverLeafy: vi.fn(() => false) },
     engine: { send: vi.fn(), isReady: vi.fn(() => true), markReady: vi.fn() },
     broadcast: vi.fn(),
     kindOf: vi.fn(() => 'dashboard' as const),
@@ -116,6 +117,8 @@ export function fakeContext(overrides: Partial<AppContext> = {}): AppContext {
     reminders: stub({ start: vi.fn(), stop: vi.fn() }),
     insights: stub({ start: vi.fn() }),
     palette: stub({}),
+    trail: stub({ start: vi.fn(), stop: vi.fn() }),
+    guide: stub({ stop: vi.fn(), hasStep: vi.fn(() => false), dismiss: vi.fn() }),
   };
   return { ...base, ...overrides };
 }

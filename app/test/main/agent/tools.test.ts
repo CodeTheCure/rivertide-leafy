@@ -31,7 +31,7 @@ describe('tool registry', () => {
     const names = createAllTools().map((tool) => tool.name);
     expect(new Set(names).size).toBe(names.length);
     expect(names).toEqual(expect.arrayContaining(['open_app', 'quit_app', 'get_weather', 'compose_email', 'run_shortcut', 'open_leafy']));
-    expect(names).toHaveLength(34);
+    expect(names).toHaveLength(37);
   });
 
   it('hides network tools when they are turned off and tools the user blocked', () => {

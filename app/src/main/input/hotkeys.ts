@@ -1,6 +1,6 @@
 /**
  * `createHotkeysService(ctx)` — global shortcuts (palette, voice command, dictation), Esc while a
- * voice session is busy, fn-key forwarding from the native helper, and clap-detector settings plus
+ * voice session is busy or Leafy Guide is active, fn-key forwarding from the native helper, and clap-detector settings plus
  * keyboard/mouse activity for the engine's clap gate. Registration failures are reported, never silent.
  */
 import { globalShortcut, powerMonitor } from 'electron';
@@ -37,6 +37,8 @@ export function createHotkeysService(ctx: AppContext, depsOverride?: HotkeyDeps)
   let statuses: readonly HotkeyStatus[] = [];
   let ours: readonly string[] = [];
   let escapeOn = false;
+  let voiceBusy = false;
+  let guideActive = false;
   let activityTimer: NodeJS.Timeout | null = null;
   let lastActive: boolean | null = null;
   let lastClap = '';
@@ -84,10 +86,15 @@ export function createHotkeysService(ctx: AppContext, depsOverride?: HotkeyDeps)
     return statuses;
   }
 
-  /** Esc cancels voice activity, but is only grabbed while something is in flight. */
-  function syncEscape(phase: VoicePhase): void {
-    const wanted = CANCELLABLE.has(phase);
-    if (wanted && !escapeOn) escapeOn = tryRegister(ESCAPE, () => ctx.voice.cancel());
+  function onEscape(): void {
+    if (guideActive) ctx.guide.dismiss('escape');
+    if (voiceBusy) ctx.voice.cancel();
+  }
+
+  /** Esc stops Leafy Guide and voice activity, but is only grabbed while something is in flight. */
+  function syncEscape(): void {
+    const wanted = voiceBusy || guideActive;
+    if (wanted && !escapeOn) escapeOn = tryRegister(ESCAPE, onEscape);
     else if (!wanted && escapeOn) {
       api().shortcuts.unregister(ESCAPE);
       escapeOn = false;
@@ -128,7 +135,14 @@ export function createHotkeysService(ctx: AppContext, depsOverride?: HotkeyDeps)
       registerAll();
       unsubscribe = [
         ctx.os.onFnKey((event) => ctx.voice.handleFnKey(event)),
-        ctx.bus.on('voice:snapshot', (snapshot) => syncEscape(snapshot.phase)),
+        ctx.bus.on('voice:snapshot', ({ phase }) => {
+          voiceBusy = CANCELLABLE.has(phase);
+          syncEscape();
+        }),
+        ctx.bus.on('guide:active', ({ active }) => {
+          guideActive = active;
+          syncEscape();
+        }),
         ctx.bus.on('settings:changed', (settings) => sendClapConfig(settings.clap)),
       ];
       sendClapConfig(ctx.settings.get().clap);

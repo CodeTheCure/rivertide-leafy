@@ -66,13 +66,15 @@ export interface PipelineResult {
   readonly consumed: boolean;
   /** A short note for the island, e.g. that the text was copied instead of pasted. */
   readonly notice: string | null;
+  /** The reply describes the person's screen or trail: shown and spoken, never saved. */
+  readonly ephemeral: boolean;
 }
 
 export const COPIED_NOTICE = 'Copied to the clipboard — paste it wherever you need it.';
 
 export const BASE_RESULT: PipelineResult = {
   status: 'ok', raw: '', output: '', pasted: false, error: null, sttMs: null, llmMs: null,
-  sttProvider: null, llmProvider: null, actions: [], app: null, speak: null, consumed: false, notice: null,
+  sttProvider: null, llmProvider: null, actions: [], app: null, speak: null, consumed: false, notice: null, ephemeral: false,
 };
 const BASE = BASE_RESULT;
 
@@ -179,7 +181,7 @@ async function command(ctx: AppContext, session: CaptureSession, hooks: Pipeline
   hooks.expectRun();
   const result = await ctx.agent.run(text, 'voice');
   return {
-    output: result.reply, actions: result.actions, speak: result.reply,
+    output: result.reply, actions: result.actions, speak: result.reply, ephemeral: result.ephemeral ?? false,
     status: session.controller.signal.aborted ? 'cancelled' : 'ok',
     error: result.ok || result.actions.some((action) => action.ok) ? null : voiceError('agent-failed', result.reply),
   };

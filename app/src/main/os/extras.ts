@@ -16,7 +16,70 @@ export interface FocusedTextInfo {
   readonly selectedText: string;
 }
 
+export interface FrontmostWindow extends FrontmostApp {
+  /** Empty when Accessibility isn't allowed or the window has no title. */
+  readonly title: string;
+}
+
+/** One control in a window: its name and place, never what is typed in it. Points, top-left origin. */
+export interface ScreenControl {
+  readonly ref: number;
+  /** Accessibility role, e.g. "AXButton". */
+  readonly role: string;
+  readonly subrole: string;
+  readonly label: string;
+  /** The control's help text, when it has one. */
+  readonly hint: string;
+  /** A password field. */
+  readonly secure: boolean;
+  readonly enabled: boolean;
+  readonly pressable: boolean;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface ScreenReading {
+  /** Refs are only valid together with this id. */
+  readonly snapshot: string;
+  readonly app: FrontmostApp;
+  readonly window: { readonly title: string; readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+  readonly controls: readonly ScreenControl[];
+}
+
+export interface ControlRef {
+  readonly snapshot: string;
+  readonly ref: number;
+}
+
+/** That something happened, never which key or where. */
+export type UserInput = 'key' | 'click' | 'scroll' | 'move';
+
+export type PressResult = 'pressed' | 'unclear' | 'changed' | 'gone' | 'other-app' | 'not-allowed' | 'interrupted';
+
+/** Reading and pressing controls through the Accessibility API (macOS helper). */
+export interface ScreenAccess {
+  isReady(): boolean;
+  read(pid: number): Promise<ScreenReading>;
+  /** The control as it is now, or null when it is gone. */
+  check(target: ControlRef): Promise<ScreenControl | null>;
+  /** The helper compares role and name again, right before it presses. */
+  press(target: ControlRef & { readonly pid: number; readonly role: string; readonly label: string }): Promise<PressResult>;
+  /** Drops every ref the helper holds. */
+  release(): Promise<void>;
+  /**
+   * Reports the person's own input from now on; `onLost` when it no longer can. Watching again
+   * restarts it from this moment. Rejects when input can't be watched.
+   */
+  watchInput(onInput: (input: UserInput) => void, onLost: () => void): Promise<() => void>;
+}
+
 export interface OsExtras {
+  /** The front app with its window title; null where unsupported. Never prompts for permission. */
+  frontmostWindow(): Promise<FrontmostWindow | null>;
+  /** Null on Windows and Linux. */
+  readonly screen: ScreenAccess | null;
   readonly system: SystemControls;
   readonly media: MediaControls;
   readonly shortcuts: ShortcutsControls;

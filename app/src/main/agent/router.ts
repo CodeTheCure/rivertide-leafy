@@ -10,12 +10,16 @@ import type { LeafyPage } from './tools/leafy';
 export type Intent =
   | { readonly kind: 'tool'; readonly tool: string; readonly input: Readonly<Record<string, unknown>> }
   /** "open the second one" — index is 0-based, -1 means the last item. */
-  | { readonly kind: 'follow-up'; readonly action: 'open' | 'reveal'; readonly index: number };
+  | { readonly kind: 'follow-up'; readonly action: 'open' | 'reveal'; readonly index: number }
+  /** "stop" while Leafy Guide is pointing at something. */
+  | { readonly kind: 'guide-stop' };
 
 export interface RouterContext {
   readonly now: Date;
   /** The installed app's proper name for a spoken name, or null when no app matches. */
   readonly resolveApp: (name: string) => string | null;
+  /** Leafy Guide: switched on, and pointing at something (or just was). */
+  readonly guide?: { readonly isOn: boolean; readonly hasStep: boolean };
 }
 
 type Matcher = (text: string, context: RouterContext) => Intent | null;
@@ -53,6 +57,41 @@ const followUp: Matcher = (text) => {
   if (ordinal) return { kind: 'follow-up', action: ordinal[1] === 'reveal' || ordinal[3] ? 'reveal' : 'open', index: ORDINALS[ordinal[2]] };
   const numbered = /^(open|show)\s+(?:number|result|item|#)\s*(\d)$/.exec(text);
   return numbered && Number(numbered[2]) >= 1 ? { kind: 'follow-up', action: 'open', index: Number(numbered[2]) - 1 } : null;
+};
+
+const JUST = '(?:\\s+(?:just|just now|before|before that|again|earlier|a (?:minute|moment|second) ago))?$';
+const WHERE_WAS_I = new RegExp([
+  "^(?:where (?:was|were) (?:i|we)|where did i (?:leave off|get to|stop)|where i (?:was|left off)",
+  "|what (?:was|were) (?:i|we) (?:just )?(?:doing|working on|up to|in the middle of)|what i was (?:just )?(?:doing|working on)",
+  "|(?:remind me|tell me|show me) (?:where i (?:was|left off)|what i was (?:just )?(?:doing|working on))",
+  "|(?:i|i've|i have) lost (?:my (?:train of thought|thread|place)|track(?: of (?:what i was (?:doing|working on)|where i was))?)",
+  "|(?:i|i've|i have) (?:forgot|forgotten) (?:what i was (?:just )?doing|where i was)|i (?:don't|can't) remember (?:what i was (?:just )?doing|where i was)",
+  "|catch me up)",
+].join('') + JUST);
+
+const whereWasI: Matcher = (text) => (WHERE_WAS_I.test(text) ? tool('where_was_i') : null);
+
+const ON_SCREEN = /,?\s+(?:on|in) (?:this|the|my) (?:screen|page|window|website|site|app)$/;
+const DO_IT = /^(?:yes,? )?(?:(?:click|press|tap|do|select|choose|open) (?:on )?(?:it|that|this|that one|this one)|(?:click|press|tap)|you (?:do|click|press) it|do (?:it|that|this) for me|go ahead)$/;
+const NEXT_STEP = /^(?:and |ok |okay )?(?:what(?:'s| is) (?:next|the next step)|(?:the )?next step|show me (?:the )?next(?: step| one)?|what do i (?:do|click|press) next|where (?:to )?next|then what|i did (?:it|that)|i(?:'ve)? clicked (?:it|that))$/;
+const GUIDE_STOP = /^(?:stop|cancel|never ?mind|stop (?:it|that|pointing|guiding)|hide (?:it|that)|go away|that's (?:enough|all)|i(?:'ve)? got it)$/;
+
+/** Leafy Guide. General phrases ("show me where…") only count while it is on; "on this page" always does. */
+const guideSteps: Matcher = (text, { guide }) => {
+  if (guide?.hasStep) {
+    if (DO_IT.test(text)) return tool('press_on_screen');
+    if (NEXT_STEP.test(text)) return tool('show_on_screen');
+    if (GUIDE_STOP.test(text)) return { kind: 'guide-stop' };
+  }
+  const isOnScreen = ON_SCREEN.test(text);
+  const bare = text.replace(ON_SCREEN, '');
+  const clicks = /^(?:show me )?(?:where|what|which (?:button|link|one)) (?:do|should|can) i (?:click|press|tap|go)(?: on)?(?: (?:to|for) (.+))?$/.exec(bare);
+  const points = /^(?:show me|point (?:me )?to|point out|help me find)\s+(?:where (?:to|i can|i|do i|can i)\s+|where\s+|how to\s+|(?:the\s+)?(?:button|link|place) (?:to|for|that says)\s+)?(.+)$/.exec(bare)
+    ?? /^where(?:'s| is| are| do i| can i)\s+(.+)$/.exec(bare);
+  const goal = (clicks?.[1] ?? points?.[1])?.replace(/\s+(?:is|are)$/, '').trim();
+  if (!goal) return null;
+  const asksWhere = clicks !== null || /^(?:show me where|point (?:me )?to|point out|show me (?:the )?(?:button|link|place))\b/.test(bare);
+  return isOnScreen || (guide?.isOn && asksWhere) ? tool('show_on_screen', { goal: goal.slice(0, 200) }) : null;
 };
 
 const startDictation: Matcher = (text) =>
@@ -215,9 +254,16 @@ const openThing: Matcher = (text, context) => {
 };
 
 const MATCHERS: readonly Matcher[] = [
-  followUp, startDictation, timeOrDate, battery, timer, reminder, volume, media, darkMode, screenAndLock,
+  whereWasI, guideSteps, followUp, startDictation, timeOrDate, battery, timer, reminder, volume, media, darkMode, screenAndLock,
   files, web, note, leafyPage, quitApp, openThing,
 ];
+
+/** A plain yes or no to something Leafy just offered; null when it is anything else. */
+export function parseOfferAnswer(raw: string): boolean | null {
+  const text = raw.toLowerCase().replace(/[’‘`]/g, "'").replace(/[.!?,…]/g, ' ').replace(/\s+/g, ' ').trim().replace(/ (?:please|thanks|thank you|leafy)$/, '');
+  if (/^(?:yes|yeah|yep|yup|sure|ok|okay|please|please do|go ahead|yes (?:please|do|open it|open that)|sure thing|open it|open it again|reopen it|do it|take me back)$/.test(text)) return true;
+  return /^(?:no|nope|nah|not now|no (?:thanks|thank you)|no,? not now|never ?mind|leave it|i'm (?:good|fine|ok|okay))$/.test(text) ? false : null;
+}
 
 /** Parses one utterance into an intent, or null when the LLM should handle it. */
 export function parseIntent(raw: string, context: RouterContext): Intent | null {

@@ -105,3 +105,25 @@ describe('createHotkeysService', () => {
     expect(keys.registered.size).toBe(0);
   });
 });
+
+describe('Esc and Leafy Guide', () => {
+  it('belongs to the guide only while it is active, and stops voice too when both are', () => {
+    const { service, keys, voice, fake } = setup();
+    service.start();
+    expect(keys.registered.has('Escape')).toBe(false);
+
+    fake.bus.emit('guide:active', { active: true });
+    keys.registered.get('Escape')!();
+    expect(fake.ctx.guide.dismiss).toHaveBeenCalledWith('escape');
+    expect(voice.cancel).not.toHaveBeenCalled();
+
+    fake.bus.emit('voice:snapshot', { phase: 'confirming' } as VoiceSnapshot);
+    fake.bus.emit('guide:active', { active: false });
+    expect(keys.registered.has('Escape')).toBe(true);
+    keys.registered.get('Escape')!();
+    expect(voice.cancel).toHaveBeenCalledTimes(1);
+
+    fake.bus.emit('voice:snapshot', { phase: 'idle' } as VoiceSnapshot);
+    expect(keys.registered.has('Escape')).toBe(false);
+  });
+});

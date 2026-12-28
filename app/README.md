@@ -179,7 +179,7 @@ Leafy asks for each one during onboarding; you can also open them from Settings 
 | Permission | Why | Where |
 |---|---|---|
 | Microphone | to hear you while you hold `fn` (or after a double clap) | System Settings → Privacy & Security → Microphone |
-| Accessibility | to paste text at your cursor and read the `fn` key | Privacy & Security → Accessibility |
+| Accessibility | to paste text at your cursor, read the `fn` key, and (if you turn them on) see window titles and buttons | Privacy & Security → Accessibility |
 | Input Monitoring | needed on some Macs to see the `fn` key | Privacy & Security → Input Monitoring |
 | Automation | to change volume and appearance and run your Shortcuts when you ask | Privacy & Security → Automation |
 

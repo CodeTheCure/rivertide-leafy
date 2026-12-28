@@ -1,0 +1,90 @@
+/* Leafy Guide overlay: a ring around one control and a short caption. It covers a whole display,
+   so everything here lets the pointer through (the window does too). */
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+}
+
+.gd-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Light ring between two dark ones, so it shows on any background without relying on colour. */
+.gd-ring {
+  position: absolute;
+  border-radius: var(--radius-control);
+  outline: 4px solid var(--accent);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 11px var(--bg);
+  animation: gd-settle var(--dur-materialize) var(--ease-out) both;
+}
+
+.gd-pill {
+  position: absolute;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 12px 18px;
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  color: var(--ink);
+  box-shadow: var(--shadow-window);
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  animation: gd-fade var(--dur-panel) var(--ease) both;
+}
+
+.gd-pill svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.gd-caption {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: max-content;
+}
+
+.gd-hint {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.gd-status {
+  left: 50%;
+  bottom: 112px;
+  width: max-content;
+  translate: -50% 0;
+}
+
+.gd-stage[data-motion='reduced'] .gd-ring {
+  animation-name: gd-fade;
+}
+
+@keyframes gd-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes gd-fade {
+  from {
+    opacity: 0;
+  }
+}

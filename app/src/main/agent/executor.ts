@@ -7,7 +7,7 @@ import type { AgentActionSummary, AgentEvent, Id, PendingConfirmation } from '..
 import type { ToolCall, ToolResultEntry } from '../ai/llm/types';
 import type { EffectivePolicy } from './policy';
 import type { AnyTool } from './tools';
-import type { ToolContext, ToolOutcome } from './tools/types';
+import type { BoundStep, ToolContext, ToolOutcome } from './tools/types';
 
 export const MAX_RESULT_CHARS = 8000;
 const STOPPED = 'Stopped.';
@@ -16,7 +16,7 @@ const ISSUE_PREVIEW = 3;
 export interface ExecutorDeps {
   readonly runId: Id;
   readonly tools: ReadonlyMap<string, AnyTool>;
-  readonly policyFor: (tool: AnyTool, tainted: boolean) => EffectivePolicy;
+  readonly policyFor: (tool: AnyTool, tainted: boolean, mustConfirm: boolean) => EffectivePolicy;
   readonly emit: (event: AgentEvent) => void;
   /** Resolves true when approved; false on decline, timeout or cancel. */
   readonly confirm: (confirmation: PendingConfirmation, signal: AbortSignal) => Promise<boolean>;
@@ -32,10 +32,12 @@ export interface CallResult {
   readonly outcome: ToolOutcome | null;
   /** The tool returned outside content: later egress tools need confirmation. */
   readonly tainted: boolean;
+  /** The answer must not be kept once it has been given. */
+  readonly ephemeral: boolean;
 }
 
 const errorResult = (call: ToolCall, content: string, action: AgentActionSummary | null = null): CallResult => ({
-  entry: { callId: call.id, name: call.name, content, isError: true }, action, outcome: null, tainted: false,
+  entry: { callId: call.id, name: call.name, content, isError: true }, action, outcome: null, tainted: false, ephemeral: false,
 });
 
 function serialise(outcome: ToolOutcome): string {
@@ -43,7 +45,7 @@ function serialise(outcome: ToolOutcome): string {
   return text.length > MAX_RESULT_CHARS ? `${text.slice(0, MAX_RESULT_CHARS)}…(truncated)` : text;
 }
 
-async function runWithTimeout(tool: AnyTool, input: unknown, deps: ExecutorDeps): Promise<ToolOutcome> {
+async function runWithTimeout(run: (signal: AbortSignal) => Promise<ToolOutcome>, deps: ExecutorDeps): Promise<ToolOutcome> {
   const signal = AbortSignal.any([deps.signal, AbortSignal.timeout(deps.toolTimeoutMs)]);
   let timer: NodeJS.Timeout | undefined;
   let onAbort: () => void = () => undefined;
@@ -54,7 +56,7 @@ async function runWithTimeout(tool: AnyTool, input: unknown, deps: ExecutorDeps)
     deps.signal.addEventListener('abort', onAbort, { once: true });
   });
   try {
-    return await Promise.race([tool.run(input, deps.toolContext(signal)), stop]);
+    return await Promise.race([run(signal), stop]);
   } catch {
     return { ok: false, summary: deps.signal.aborted ? STOPPED : 'That didn’t work.' };
   } finally {
@@ -62,6 +64,16 @@ async function runWithTimeout(tool: AnyTool, input: unknown, deps: ExecutorDeps)
     deps.signal.removeEventListener('abort', onAbort);
   }
 }
+
+const isOutcome = (value: BoundStep | ToolOutcome): value is ToolOutcome => 'ok' in value;
+
+const finished = (call: ToolCall, tool: AnyTool, title: string, outcome: ToolOutcome): CallResult => ({
+  entry: { callId: call.id, name: call.name, content: serialise(outcome), isError: !outcome.ok },
+  action: { tool: tool.name, title, ok: outcome.ok },
+  outcome,
+  tainted: tool.untrustedOutput === true,
+  ephemeral: tool.ephemeral === true,
+});
 
 export async function executeCall(deps: ExecutorDeps, call: ToolCall, tainted: boolean): Promise<CallResult> {
   const tool = deps.tools.get(call.name);
@@ -75,14 +87,25 @@ export async function executeCall(deps: ExecutorDeps, call: ToolCall, tainted: b
   if (deps.signal.aborted) return errorResult(call, STOPPED);
   const input = parsed.data;
   const title = tool.title(input);
-  const policy = deps.policyFor(tool, tainted);
-  if (policy === 'block') return errorResult(call, 'The person turned this tool off in Settings. Tell them it is switched off.');
+  if (deps.policyFor(tool, tainted, false) === 'block') return errorResult(call, 'The person turned this tool off in Settings. Tell them it is switched off.');
+  const step = tool.bind?.(input, deps.toolContext(deps.signal)) ?? null;
+  if (step && isOutcome(step)) return finished(call, tool, title, step);
+  try {
+    return await confirmAndRun(deps, call, tool, input, title, step, tainted);
+  } finally {
+    step?.release();
+  }
+}
 
+async function confirmAndRun(
+  deps: ExecutorDeps, call: ToolCall, tool: AnyTool, input: unknown, title: string, step: BoundStep | null, tainted: boolean,
+): Promise<CallResult> {
+  const policy = deps.policyFor(tool, tainted, step?.mustConfirm ?? false);
   const callId = deps.newId();
   if (policy === 'ask') {
-    const confirmation: PendingConfirmation = { runId: deps.runId, callId, tool: tool.name, title, summary: tool.confirmText?.(input) ?? `${title}?` };
+    const confirmation: PendingConfirmation = { runId: deps.runId, callId, tool: tool.name, title: step?.confirmTitle ?? title, summary: step?.confirmText ?? tool.confirmText?.(input) ?? `${title}?` };
     deps.emit({ type: 'tool-confirm', runId: deps.runId, confirmation });
-    const approved = await deps.confirm(confirmation, deps.signal);
+    const approved = await deps.confirm(confirmation, step ? AbortSignal.any([deps.signal, step.signal]) : deps.signal);
     if (!approved) {
       deps.emit({ type: 'tool-end', runId: deps.runId, callId, ok: false, summary: 'Not done.' });
       return errorResult(call, 'The person said no (or did not answer), so nothing was done. Do not try again; tell them it was not done.', { tool: tool.name, title, ok: false });
@@ -91,12 +114,7 @@ export async function executeCall(deps: ExecutorDeps, call: ToolCall, tainted: b
   }
 
   deps.emit({ type: 'tool-start', runId: deps.runId, callId, tool: tool.name, title });
-  const outcome = await runWithTimeout(tool, input, deps);
+  const outcome = await runWithTimeout((signal) => (step ? step.run(signal) : tool.run(input, deps.toolContext(signal))), deps);
   deps.emit({ type: 'tool-end', runId: deps.runId, callId, ok: outcome.ok, summary: outcome.summary });
-  return {
-    entry: { callId: call.id, name: call.name, content: serialise(outcome), isError: !outcome.ok },
-    action: { tool: tool.name, title, ok: outcome.ok },
-    outcome,
-    tainted: tool.untrustedOutput === true,
-  };
+  return finished(call, tool, title, outcome);
 }
