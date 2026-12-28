@@ -6,6 +6,7 @@
  */
 import { z } from 'zod';
 import type { EventChannel, InvokeChannel, SendChannel } from './ipc-channels';
+import type { RivertideNote } from './appointment';
 import { FACT_CATEGORIES } from './types';
 import type {
   AgentEvent, AppInfo, AudioLevel, ChatEvent, ChatSession, ChatSummary, DataDomain, DictionaryEntry,
@@ -92,6 +93,7 @@ export const invokeSchemas = {
   'chat:rename': z.object({ id, title: z.string().trim().min(1).max(120) }),
   'chat:delete': z.object({ id }),
   'chat:send': z.object({ sessionId: id, text: z.string().trim().min(1).max(20_000) }),
+  'appointment:rivertide': none,
   'notes:list': z.object({ query: text(200).optional() }),
   'notes:upsert': z.object({
     note: z.object({ id: id.optional(), title: z.string().max(200), body: z.string().max(100_000), pinned: z.boolean().optional() }),
@@ -200,6 +202,8 @@ export interface InvokeResultMap {
   'chat:rename': ChatSummary;
   'chat:delete': Ok;
   'chat:send': { readonly userMessageId: Id; readonly assistantMessageId: Id };
+  /** Null when Rivertide isn't on this computer. */
+  'appointment:rivertide': readonly RivertideNote[] | null;
   'notes:list': readonly Note[];
   'notes:upsert': Note;
   'notes:delete': Ok;

@@ -7,6 +7,7 @@ import { ipcMain } from 'electron';
 import type { AppContext } from '../services';
 import { registerAgentHandlers } from './handlers/agent';
 import { registerAppHandlers } from './handlers/app';
+import { registerAppointmentHandlers } from './handlers/appointment';
 import { registerChatHandlers } from './handlers/chat';
 import { registerDataHandlers, type DataHandlerDeps } from './handlers/data';
 import { registerDictionaryHandlers } from './handlers/dictionary';
@@ -62,6 +63,7 @@ export function handlerModules(deps: DataHandlerDeps): readonly (readonly [strin
     ['dictionary', registerDictionaryHandlers],
     ['documents', registerDocumentsHandlers],
     ['chat', registerChatHandlers],
+    ['appointment', registerAppointmentHandlers],
     ['notes', registerNotesHandlers],
     ['reminders', registerRemindersHandlers],
     ['insights', registerInsightsHandlers],

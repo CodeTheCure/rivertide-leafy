@@ -39,6 +39,7 @@ export const INVOKE_CHANNELS = [
   'chat:rename',
   'chat:delete',
   'chat:send',
+  'appointment:rivertide',
   'notes:list',
   'notes:upsert',
   'notes:delete',
