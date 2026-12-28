@@ -6,7 +6,10 @@ import '../ui/base.css';
 import './styles/index';
 import { isElectron } from '../lib/ipc';
 import { installDevMock } from '../lib/mock-bridge';
+import { installPointerLight } from '../ui/light/pointer-light';
 import { App } from './App';
+
+installPointerLight();
 
 if (!isElectron()) installDevMock();
 

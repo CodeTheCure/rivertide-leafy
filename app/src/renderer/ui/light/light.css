@@ -1,0 +1,33 @@
+/* Glass drop: canvas placement, and a plain CSS version where WebGL is missing. */
+.glass-canvas {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glass-plain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.glass-plain--bar {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong), var(--shadow-lifted);
+}
+
+.light-canvas,
+.light-plain {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.light-plain {
+  background:
+    radial-gradient(120% 60% at 70% 30%, color-mix(in srgb, var(--sun) 40%, transparent), transparent 60%),
+    linear-gradient(150deg, var(--leaf-deep), var(--accent-deep));
+}

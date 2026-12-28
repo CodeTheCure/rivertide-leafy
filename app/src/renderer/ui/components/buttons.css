@@ -182,3 +182,72 @@
   }
 }
 
+
+/* ---------- Keys ----------
+   Filled buttons are keys: a lit face, an edge below it, and they go down when pressed.
+   `--mx/--my` follow the pointer (ui/light/pointer-light.ts). */
+.rt-btn--primary,
+.rt-btn--accent,
+.rt-btn--ghost,
+.rt-btn--danger-solid {
+  --key-face: var(--surface-3);
+  --key-edge: color-mix(in srgb, var(--key-face) 55%, black);
+  --key-light: rgb(255 255 255 / 0.16);
+  border-radius: 14px;
+  background:
+    radial-gradient(90px circle at var(--mx, 50%) var(--my, 0%), var(--key-glow, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--key-face) 90%, white), var(--key-face) 60%);
+  box-shadow: inset 0 1px 0 var(--key-light), 0 3px 0 var(--key-edge), 0 12px 18px -10px rgb(0 0 0 / 0.6);
+  transition: transform 90ms var(--ease), box-shadow 90ms var(--ease), color var(--dur-color) var(--ease);
+}
+
+.rt-btn--primary {
+  --key-face: var(--ink);
+}
+
+.rt-btn--accent {
+  --key-face: var(--accent);
+  --key-edge: color-mix(in srgb, var(--accent-strong) 62%, black);
+  --key-light: rgb(255 255 255 / 0.5);
+}
+
+.rt-btn--danger-solid {
+  --key-face: var(--danger);
+}
+
+:root[data-theme='light'] .rt-btn--ghost {
+  --key-face: var(--surface-1);
+  --key-edge: var(--surface-4);
+}
+
+:root[data-theme='light'] .rt-btn--accent {
+  background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+}
+
+.rt-btn__icon svg {
+  transition: transform 220ms var(--ease);
+}
+
+@media (hover: hover) {
+  .rt-btn:is(.rt-btn--primary, .rt-btn--accent, .rt-btn--ghost, .rt-btn--danger-solid):hover:not(:disabled, [aria-busy='true'], :active) {
+    --key-glow: rgb(255 255 255 / 0.22);
+    background:
+      radial-gradient(90px circle at var(--mx, 50%) var(--my, 0%), var(--key-glow), transparent 70%),
+      linear-gradient(180deg, color-mix(in srgb, var(--key-face) 86%, white), var(--key-face) 60%);
+    box-shadow: inset 0 1px 0 var(--key-light), 0 4px 0 var(--key-edge), 0 16px 22px -10px rgb(0 0 0 / 0.65);
+    transform: translateY(-1px);
+  }
+
+  :root[data-theme='light'] .rt-btn--accent:hover:not(:disabled, [aria-busy='true'], :active) {
+    background: var(--accent-strong);
+  }
+
+  .rt-btn:hover .rt-btn__icon:last-child:not(:first-child) svg {
+    transform: translateX(3px);
+  }
+}
+
+.rt-btn:is(.rt-btn--primary, .rt-btn--accent, .rt-btn--ghost, .rt-btn--danger-solid):active:not(:disabled, [aria-busy='true']) {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.22), 0 0 0 var(--key-edge);
+}

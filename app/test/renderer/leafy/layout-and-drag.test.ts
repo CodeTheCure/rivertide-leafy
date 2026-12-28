@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createClickGate, DOUBLE_CLICK_MS, exceedsDragThreshold, windowOrigin } from '../../../src/renderer/leafy/drag';
-import { LEAFY_SCALE, leafyLayout, SPRITE_HEADROOM_ROWS, TOOLBAR_HEIGHT, TOOLBAR_WIDTH } from '../../../src/renderer/leafy/layout';
+import { DROP_RISE, LEAFY_SCALE, leafyLayout, SPRITE_HEADROOM_ROWS, TOOLBAR_HEIGHT, TOOLBAR_WIDTH } from '../../../src/renderer/leafy/layout';
 
 describe('leafyLayout', () => {
   it('stands Leafy at the bottom on the screen-edge side with the toolbar centred above', () => {
@@ -35,7 +35,7 @@ describe('leafyLayout', () => {
     const layout = leafyLayout({ width: 300, height: 340, scale: LEAFY_SCALE.large, corner: 'right' });
     const centre = layout.sprite.left + layout.sprite.width / 2;
 
-    expect(layout.bubble.bottomLifted - layout.bubble.bottom).toBe(TOOLBAR_HEIGHT + 6);
+    expect(layout.bubble.bottomLifted - layout.bubble.bottom).toBe(TOOLBAR_HEIGHT + 6 + DROP_RISE);
     expect(300 - layout.bubble.inset - layout.bubble.tailOffset).toBeCloseTo(centre);
     expect(layout.bubble.minWidth).toBeGreaterThan(layout.bubble.tailOffset);
     expect(layout.bubble.maxWidth).toBe(284);

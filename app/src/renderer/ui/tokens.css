@@ -24,6 +24,13 @@
   --accent: #8fd27a;
   --accent-strong: #5cbf4a;
   --accent-ink: #0d1f0b;
+  --accent-deep: #06180a;
+  --ink-on-glass: #f2f4f1;
+  /* Leaf light: the sun through the leaves, and the shade under them. */
+  --sun: #ffd98a;
+  --leaf-deep: #0d3a20;
+  --claude: #d97757;
+  --groq: #f55036;
   --accent-soft: rgb(143 210 122 / 0.14);
   --ask: #ff8a3d;
   --warn: #e9a21a;

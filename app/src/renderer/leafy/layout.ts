@@ -25,6 +25,8 @@ const BOTTOM_MARGIN = 6;
 export const SPRITE_HEADROOM_ROWS = 6;
 const EDGE_MARGIN = 8;
 const STACK_GAP = 6;
+/** How far the mic's drop stands above the bar, so the bubble's tail clears it. */
+export const DROP_RISE = 6;
 /** The bubble's tail must sit at least this far inside its edge. */
 const TAIL_INSET = 22;
 
@@ -76,7 +78,7 @@ export function leafyLayout({ width, height, scale, corner }: LeafyLayoutInput):
       maxWidth: Math.max(0, width - EDGE_MARGIN * 2),
       minWidth: Math.min(width - EDGE_MARGIN * 2, tailOffset + TAIL_INSET),
       bottom: height - headTop + STACK_GAP,
-      bottomLifted: height - toolbarTop + STACK_GAP,
+      bottomLifted: height - toolbarTop + STACK_GAP + DROP_RISE,
       tailOffset,
     },
   };
