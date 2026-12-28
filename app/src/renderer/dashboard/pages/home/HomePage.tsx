@@ -1,22 +1,26 @@
 import { useState } from 'react';
-import { Lightbulb } from 'lucide-react';
-import { LeafySprite, type LeafyMood } from '@rivertide/leafy';
+import type { LeafyMood } from '@rivertide/leafy';
 import { dayKey, greeting } from '../../../lib/format';
 import { invoke } from '../../../lib/ipc';
-import { Card, ICON_STROKE, Keys } from '../../../ui/components';
+import { Keys } from '../../../ui/components';
+import { LightField } from '../../../ui/light/LightField';
 import { usePresentation } from '../../app-context';
 import { useIpcQuery, useNow } from '../../hooks/useIpc';
 import { moodForPhase, phaseLabel, useVoiceSnapshot } from '../../hooks/useVoice';
-import { Page, type PageComponentProps } from '../../shell/Page';
+import { PAGE_TITLE_ID, type PageComponentProps } from '../../shell/Page';
 import type { Settings } from '@shared/settings';
 import type { Platform } from '../../../lib/hooks/accelerator';
 import { currentOs, formattedCommandShortcut, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
 import { useSettings } from '../../state/settings-store';
-import { FogCard, RecentActivity, TodayCard, UpcomingReminders } from './HomeCards';
+import { DayStrip, type DayHint } from './DayStrip';
+import { RecentActivity, SpeechTrend, UpcomingReminders, upcomingOf, when } from './HomeCards';
 import { QuickActions } from './QuickActions';
+import { TalkControl } from './TalkControl';
+import { daylight } from './day';
 import './home.css';
 
-const RECENT_COUNT = 5;
+/** Enough to cover a talkative day on the strip; the list shows the latest few. */
+const RECENT_COUNT = 60;
 const FOG_DAYS = 14;
 
 interface Tip {
@@ -61,65 +65,69 @@ export function tipForDay(date: Date, tips: readonly Tip[] = TIPS): Tip {
   return tips[days % tips.length] as Tip;
 }
 
-function Hero({ compact }: { readonly compact: boolean }) {
-  const voice = useVoiceSnapshot();
-  const { reduceMotion } = usePresentation();
-  const [restMood, setRestMood] = useState<LeafyMood>('greeting');
-  const phase = voice?.phase ?? 'idle';
-  const heard = phase !== 'idle' && voice?.transcript ? voice.transcript : null;
-  return (
-    <Card className="home__hero">
-      <LeafySprite
-        mood={phase === 'idle' ? restMood : moodForPhase(phase)}
-        scale={4}
-        reducedMotion={reduceMotion}
-        label={`Leafy: ${phaseLabel(phase)}`}
-        onSettle={phase === 'idle' ? setRestMood : undefined}
-      />
-      <div className="home__hero-text">
-        <p className="home__hero-status" role="status">{phase === 'idle' ? 'What would you like to do?' : phaseLabel(phase)}</p>
-        {heard ? <p className="home__hero-heard">“{heard}”</p> : <p className="home__hero-heard">Speak naturally. Leafy writes clearly.</p>}
-        <QuickActions compact={compact} />
-      </div>
-    </Card>
-  );
-}
+const LONG_DATE = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
 export function HomePage(_props: PageComponentProps) {
   const settings = useSettings();
-  const { calm } = usePresentation();
+  const { calm, reduceMotion = false } = usePresentation();
   const now = useNow();
+  const voice = useVoiceSnapshot();
+  const [restMood, setRestMood] = useState<LeafyMood>('idle');
   const usage = useIpcQuery(() => invoke('insights:usage', { days: 1 }), [], ['history']);
   const dynamics = useIpcQuery(() => invoke('insights:dynamics', { days: FOG_DAYS }), [], ['dynamics']);
   const recent = useIpcQuery(() => invoke('history:list', { limit: RECENT_COUNT }), [], ['history']);
   const reminders = useIpcQuery(() => invoke('reminders:list', undefined), [], ['reminders']);
+  const [hint, setHint] = useState<DayHint | null>(null);
   const name = settings.profile.name.trim();
   const os = currentOs();
   const tip = tipForDay(now, tipsForPlatform(settings.hotkeys, os));
+  const phase = voice?.phase ?? 'idle';
+  const ahead = upcomingOf(reminders.data, now);
+  const next = ahead[0];
+  const heard = phase !== 'idle' && voice?.transcript ? voice.transcript : null;
 
   return (
-    <Page title={`${greeting(now.getHours())}${name ? `, ${name}` : ''}`}>
-      <div className="home">
-        <Hero compact={calm} />
-        {calm ? null : (
-          <>
-            <TodayCard usage={usage} />
-            <FogCard dynamics={dynamics} />
-            <RecentActivity items={recent.data} error={recent.error} reload={recent.reload} now={now} />
-          </>
-        )}
-        <UpcomingReminders items={reminders.data} error={reminders.error} reload={reminders.reload} now={now} />
-        {calm ? null : (
-          <p className="home__tip">
-            <Lightbulb size={18} strokeWidth={ICON_STROKE} aria-hidden />
-            <span>
-              <span className="visually-hidden">Tip: </span>
-              {tip.text}
-            </span>
-            {tip.keys === 'palette' ? <Keys keys={settings.hotkeys.palette} platform={os} /> : null}
-          </p>
-        )}
+    <div className="page page--scroll home">
+      <header className="home-hero" data-calm={calm || undefined}>
+        <LightField className="home-hero__light" quiet dawn={daylight(now)} listening={phase === 'listening'} reducedMotion={reduceMotion} />
+        <div className="home-hero__top">
+          <div className="home-hero__words">
+            <h1 id={PAGE_TITLE_ID} className="home-hero__title" tabIndex={-1}>{`${greeting(now.getHours())}${name ? `, ${name}` : ''}`}</h1>
+            <div className="home-hero__line" data-hint={hint ? true : undefined}>
+              <p role="status">
+                {heard ? `“${heard}”` : phase !== 'idle' ? phaseLabel(phase) : `${LONG_DATE.format(now)}${next ? `. Next: ${next.text}, ${when(next.dueAt, now)}` : ''}`}
+              </p>
+              {hint ? <p className="home-hero__hint" aria-hidden><b>{hint.time}</b> {hint.text}</p> : null}
+            </div>
+            <QuickActions compact={calm} />
+          </div>
+          <TalkControl voice={voice} reducedMotion={reduceMotion} />
+        </div>
+        <DayStrip
+          now={now}
+          items={calm ? [] : recent.data ?? []}
+          reminders={ahead}
+          onHint={setHint}
+          mood={phase === 'idle' ? restMood : moodForPhase(phase)}
+          label={`Leafy: ${phaseLabel(phase)}`}
+          reducedMotion={reduceMotion}
+          onSettle={phase === 'idle' ? setRestMood : undefined}
+        />
+      </header>
+      <div className="home-body" data-calm={calm || undefined}>
+        {calm ? null : <RecentActivity items={recent.data} error={recent.error} reload={recent.reload} now={now} usage={usage} />}
+        <div className="home-side">
+          <UpcomingReminders items={reminders.data} error={reminders.error} reload={reminders.reload} now={now} />
+          {calm ? null : <SpeechTrend dynamics={dynamics} />}
+        </div>
       </div>
-    </Page>
+      {calm ? null : (
+        <p className="home-tip">
+          <span className="visually-hidden">Tip: </span>
+          {tip.text}
+          {tip.keys === 'palette' ? <Keys keys={settings.hotkeys.palette} platform={os} /> : null}
+        </p>
+      )}
+    </div>
   );
 }

@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Mic, NotebookPen, Sprout, Timer } from 'lucide-react';
-import type { VoiceMode } from '@shared/types';
 import { errorMessage, invoke } from '../../../lib/ipc';
 import { navigate } from '../../../lib/router';
 import { Button, Dialog, Field, SegmentedControl, TextInput, toast } from '../../../ui/components';
+import { NoteIcon, SproutIcon, TimerIcon } from '../../../ui/icons';
 
 const TIMER_CHOICES = ['5', '10', '20', '30'] as const;
 type TimerChoice = (typeof TIMER_CHOICES)[number];
@@ -60,34 +59,29 @@ function TimerDialog({ open, onClose }: { readonly open: boolean; readonly onClo
   );
 }
 
-/** The four things people do most from Home. */
+/** What people do most from Home, after dictation. */
 export function QuickActions({ compact }: { readonly compact: boolean }) {
   const [timerOpen, setTimerOpen] = useState(false);
-  const [starting, setStarting] = useState<VoiceMode | null>(null);
+  const [starting, setStarting] = useState(false);
 
-  const startVoice = async (mode: VoiceMode) => {
-    setStarting(mode);
+  const talkToLeafy = async () => {
+    setStarting(true);
     try {
-      await invoke('voice:start', { mode, source: 'dashboard' });
+      await invoke('voice:start', { mode: 'command', source: 'dashboard' });
     } catch (err) {
       toast.error(`Leafy couldn’t start listening. ${errorMessage(err)}`);
     } finally {
-      setStarting(null);
+      setStarting(false);
     }
   };
 
   return (
-    <div className="home__actions">
-      <Button variant="accent" icon={Mic} loading={starting === 'dictate'} onClick={() => void startVoice('dictate')}>
-        Start dictation
-      </Button>
-      <Button icon={Sprout} loading={starting === 'command'} onClick={() => void startVoice('command')}>
-        Talk to Leafy
-      </Button>
+    <div className="home-actions">
+      <Button icon={SproutIcon} loading={starting} onClick={() => void talkToLeafy()}>Talk to Leafy</Button>
       {compact ? null : (
         <>
-          <Button icon={NotebookPen} onClick={() => navigate('/notes/new')}>New note</Button>
-          <Button icon={Timer} onClick={() => setTimerOpen(true)}>Set a timer</Button>
+          <Button icon={NoteIcon} onClick={() => navigate('/notes/new')}>New note</Button>
+          <Button icon={TimerIcon} onClick={() => setTimerOpen(true)}>Set a timer</Button>
         </>
       )}
       <TimerDialog open={timerOpen} onClose={() => setTimerOpen(false)} />

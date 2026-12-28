@@ -162,7 +162,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
+  position: relative;
+  min-height: 36px;
   max-width: 260px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
@@ -356,4 +357,46 @@
   font-size: var(--text-xs);
   color: var(--ink-muted);
   text-align: center;
+}
+
+/* The conversation sits on the page itself. */
+.chat {
+  gap: 0;
+}
+
+.chat-sessions {
+  padding: 0 var(--space-4) 0 0;
+  border-right: 1px solid var(--hairline);
+  border-radius: 0;
+  background: none;
+}
+
+.chat-main {
+  border-radius: 0;
+  background: none;
+}
+
+.chat-msg--assistant .chat-msg__bubble {
+  font-size: 18px;
+}
+
+@media (hover: hover) {
+  .chat-session:hover {
+    background: var(--lit), var(--surface-2);
+  }
+}
+
+.chat-session[data-current='true'] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.chat-session .rt-icon-btn {
+  background: transparent;
+}
+
+.chat-source::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }

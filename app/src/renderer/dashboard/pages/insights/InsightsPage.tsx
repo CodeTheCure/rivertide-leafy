@@ -21,13 +21,13 @@ export function InsightsPage({ route }: PageComponentProps) {
   }, [route.section]);
 
   return (
-    <Page title="Insights" description="How you use Leafy, and how your speech compares with your own usual.">
+    <Page title="Insights" pose="proud" description="How your speech compares with your own usual, and how you use Leafy.">
       <div className="ins-filters">
         <SegmentedControl label="Time range" options={RANGE_SEGMENTS} value={String(days)} onChange={(value) => setDays(parseRange(value))} />
       </div>
       <div className="ins-sections">
-        <UsageSection days={days} calm={calm} />
         <DynamicsSection days={days} calm={calm} />
+        <UsageSection days={days} calm={calm} />
       </div>
     </Page>
   );

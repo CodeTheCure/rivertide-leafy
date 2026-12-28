@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { UpIcon } from '../../../ui/icons';
 import { ICON_STROKE, Kbd } from '../../../ui/components';
 
 const MAX_CHARS = 20_000;
@@ -69,7 +69,7 @@ export function Composer({ onSend, busy, useFn }: ComposerProps) {
       </p>
       <span className="chat-composer__send" style={{ position: 'relative' }}>
         <button type="submit" className="chat-send" aria-label="Send" disabled={!text.trim() || busy}>
-          <ArrowUp size={18} strokeWidth={ICON_STROKE} aria-hidden />
+          <UpIcon size={18} strokeWidth={ICON_STROKE} aria-hidden />
         </button>
       </span>
     </form>

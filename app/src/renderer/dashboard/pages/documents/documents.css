@@ -121,3 +121,26 @@
   font-size: var(--text-xl);
   font-weight: 600;
 }
+
+/* Pointed at: lit. Chosen: tinted and outlined, so the two never look alike. */
+@media (hover: hover) {
+  .doc-row:hover {
+    background: var(--lit), var(--surface-2);
+  }
+}
+
+.doc-row[aria-current='true'] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.doc-viewer__title {
+  font-size: 28px;
+  letter-spacing: -0.035em;
+}
+
+.doc-viewer__text {
+  padding: 0;
+  background: none;
+  font-size: 17px;
+}

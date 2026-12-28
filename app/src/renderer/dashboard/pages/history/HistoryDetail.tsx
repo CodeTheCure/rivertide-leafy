@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { CircleCheck, CircleX, ClipboardPaste, Copy, Trash2 } from 'lucide-react';
+import { CircleCheck, CircleX } from 'lucide-react';
+import { CopyIcon, PasteIcon, TrashIcon } from '../../../ui/icons';
 import type { HistoryItem } from '@shared/types';
 import { formatCount, formatDateTime, formatDuration } from '../../../lib/format';
 import { errorMessage, invoke } from '../../../lib/ipc';
-import { Button, ICON_STROKE, toast } from '../../../ui/components';
+import { Button, ICON_STROKE, cx, toast } from '../../../ui/components';
 import { ModeBadge } from '../../components/ModeBadge';
 import { sideOf, wordDiff, type DiffPart } from '../../lib/diff';
 
@@ -34,6 +35,10 @@ export function providerLabel(raw: string, names: Readonly<Record<string, string
   return model && name ? `${name} (${model})` : name || model;
 }
 
+/** Short enough to set large, the way a quote is. */
+const LARGE_MAX = 220;
+const isShort = (text: string) => text.length <= LARGE_MAX;
+
 function DiffText({ parts }: { readonly parts: readonly DiffPart[] }) {
   return (
     <>
@@ -54,11 +59,11 @@ function Compare({ item }: { readonly item: HistoryItem }) {
       <div className="history-compare">
         <div>
           <h3 className="history-heading">{headings.raw}</h3>
-          <p className="history-text">{diff ? <DiffText parts={sideOf(diff, 'before')} /> : item.raw || <span className="muted">Nothing was heard.</span>}</p>
+          <p className={cx('history-text', item.mode !== 'dictate' && isShort(item.raw) && 'history-text--large')}>{diff ? <DiffText parts={sideOf(diff, 'before')} /> : item.raw || <span className="muted">Nothing was heard.</span>}</p>
         </div>
         <div>
           <h3 className="history-heading">{headings.output}</h3>
-          <p className="history-text">{diff ? <DiffText parts={sideOf(diff, 'after')} /> : item.output || <span className="muted">No output.</span>}</p>
+          <p className={cx('history-text', 'history-text--written', item.mode === 'dictate' && isShort(item.output) && 'history-text--large')}>{diff ? <DiffText parts={sideOf(diff, 'after')} /> : item.output || <span className="muted">No output.</span>}</p>
         </div>
       </div>
       {diff ? <p className="history-legend" style={{ marginTop: 8 }}>Crossed-out words were tidied away. Underlined words were added.</p> : null}
@@ -75,8 +80,8 @@ function Facts({ item }: { readonly item: HistoryItem }) {
     ['Total', formatDuration(item.timings.totalMs)],
   ];
   return (
-    <section aria-labelledby="history-details">
-      <h3 id="history-details" className="history-heading">Details</h3>
+    <details className="history-more-details">
+      <summary>Technical details</summary>
       <dl className="history-facts">
         {rows.map(([label, value]) => (
           <div key={label}>
@@ -93,7 +98,7 @@ function Facts({ item }: { readonly item: HistoryItem }) {
           ].filter(Boolean).join(', ')}.
         </p>
       ) : null}
-    </section>
+    </details>
   );
 }
 
@@ -163,9 +168,9 @@ export function HistoryDetail({ item, calm, onDelete }: HistoryDetailProps) {
       {item.error ? <p className="history-error" role="note">{item.error}</p> : null}
       <Compare item={item} />
       <div className="history-detail__actions">
-        <Button icon={Copy} onClick={() => void copy()} disabled={!text}>Copy</Button>
-        <Button icon={ClipboardPaste} loading={pasting} onClick={() => void repaste()} disabled={!text}>Paste again</Button>
-        <Button icon={Trash2} variant="danger" onClick={() => onDelete(item)}>Delete</Button>
+        <Button icon={CopyIcon} onClick={() => void copy()} disabled={!text}>Copy</Button>
+        <Button icon={PasteIcon} loading={pasting} onClick={() => void repaste()} disabled={!text}>Paste again</Button>
+        <Button icon={TrashIcon} variant="danger" onClick={() => onDelete(item)}>Delete</Button>
       </div>
       {calm ? null : (
         <>

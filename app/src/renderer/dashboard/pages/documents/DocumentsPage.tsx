@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { FileText, Lock, Trash2, Upload } from 'lucide-react';
+import { DocumentsIcon, LockIcon, TrashIcon, UploadIcon } from '../../../ui/icons';
 import type { DocumentMeta } from '@shared/types';
 import { formatChars, formatDateTime } from '../../../lib/format';
 import { errorMessage, invoke } from '../../../lib/ipc';
@@ -30,7 +30,7 @@ function Viewer({ meta, onDelete }: { readonly meta: DocumentMeta; readonly onDe
           <h2 id="doc-title" className="doc-viewer__title">{meta.name}</h2>
           <p className="muted">{kindLabel(meta.kind)} · {formatChars(meta.chars)} · added {formatDateTime(meta.createdAt, now)}</p>
         </div>
-        <Button icon={Trash2} variant="danger" onClick={onDelete}>Delete</Button>
+        <Button icon={TrashIcon} variant="danger" onClick={onDelete}>Delete</Button>
       </div>
       {doc.error ? <PageError message={doc.error} onRetry={doc.reload} /> : null}
       {doc.loading ? <Skeleton height={240} radius={12} /> : null}
@@ -78,15 +78,15 @@ export function DocumentsPage({ route }: PageComponentProps) {
   };
 
   const importButton = (id?: string) => (
-    <Button id={id} variant="accent" icon={Upload} loading={picking || drop.importing} onClick={() => void pick()}>Import</Button>
+    <Button id={id} variant="accent" icon={UploadIcon} loading={picking || drop.importing} onClick={() => void pick()}>Import</Button>
   );
 
   return (
-    <Page title="Documents" layout="split" actions={importButton(IMPORT_BUTTON_ID)}>
+    <Page title="Documents" pose="reading" layout="split" actions={importButton(IMPORT_BUTTON_ID)}>
       <div className="docs" {...drop.handlers}>
         {calm ? null : (
           <p className="docs-note">
-            <Lock size={16} strokeWidth={ICON_STROKE} aria-hidden />
+            <LockIcon size={16} strokeWidth={ICON_STROKE} aria-hidden />
             Leafy uses these to answer questions in Chat. They stay on this computer. You can also drop text files here.
           </p>
         )}
@@ -104,7 +104,7 @@ export function DocumentsPage({ route }: PageComponentProps) {
                   {docs.map((d) => (
                     <li key={d.id}>
                       <button type="button" className="doc-row" aria-current={d.id === selected?.id || undefined} onClick={() => navigate(`/documents/${d.id}`, { replace: true })} {...{ [DOC_ID_ATTR]: d.id }}>
-                        <span className="doc-row__icon"><FileText size={18} strokeWidth={ICON_STROKE} aria-hidden /></span>
+                        <span className="doc-row__icon"><DocumentsIcon size={18} strokeWidth={ICON_STROKE} aria-hidden /></span>
                         <span>
                           <span className="doc-row__name">{d.name}</span>
                           <span className="doc-row__meta">{kindLabel(d.kind)} · {formatChars(d.chars)} · {formatDateTime(d.createdAt, now)}</span>

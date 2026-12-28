@@ -1,8 +1,8 @@
-import { ArrowRight, Bell, Timer } from 'lucide-react';
 import type { DynamicsSummary, FogLabel, HistoryItem, Reminder, UsageSummary } from '@shared/types';
-import { firstLine, formatClock, formatCount, formatDayHeading, formatRelative } from '../../../lib/format';
-import { Card, ICON_STROKE, Skeleton } from '../../../ui/components';
-import { ModeBadge } from '../../components/ModeBadge';
+import { firstLine, formatClock, formatCount, formatDayHeading } from '../../../lib/format';
+import { Skeleton } from '../../../ui/components';
+import { ArrowIcon, BellIcon, TimerIcon } from '../../../ui/icons';
+import { MODE_ICONS, MODE_LABELS } from '../../components/ModeBadge';
 import { Sparkline } from '../../components/Sparkline';
 import { currentOs, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
 import { useSettings } from '../../state/settings-store';
@@ -24,61 +24,63 @@ interface Loadable<T> {
   readonly reload: () => void;
 }
 
-export function TodayCard({ usage }: { readonly usage: Loadable<UsageSummary> }) {
+const LIST_COUNT = 7;
+const AHEAD_COUNT = 4;
+
+/** Clock time today, otherwise the day as well. */
+export function when(iso: string, now: Date): string {
+  const day = formatDayHeading(iso, now);
+  return day === 'Today' ? formatClock(iso) : `${day}, ${formatClock(iso)}`;
+}
+
+function TodayCount({ usage }: { readonly usage: Loadable<UsageSummary> }) {
+  if (usage.error) return <PageError message={usage.error} onRetry={usage.reload} />;
   const today = usage.data?.daily[usage.data.daily.length - 1];
+  if (!today) return <Skeleton width={160} height={20} />;
   return (
-    <Card as="section" className="home__today" aria-labelledby="home-today">
-      <h2 id="home-today" className="home-label">Today so far</h2>
-      {usage.error ? <PageError message={usage.error} onRetry={usage.reload} /> : (
-        <div className="home-stats">
-          {[
-            { label: 'words spoken', value: today?.words },
-            { label: today?.sessions === 1 ? 'session' : 'sessions', value: today?.sessions },
-          ].map((stat) => (
-            <div key={stat.label}>
-              <div className="home-stat__value tabular">{stat.value === undefined ? <Skeleton width={72} height={36} /> : formatCount(stat.value)}</div>
-              <div className="home-stat__label">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-      )}
-    </Card>
+    <p className="home-count tabular">
+      <b>{formatCount(today.words)}</b> <span>words spoken</span> <b>{formatCount(today.sessions)}</b> <span>{today.sessions === 1 ? 'session today' : 'sessions today'}</span>
+    </p>
   );
 }
 
-export function FogCard({ dynamics }: { readonly dynamics: Loadable<DynamicsSummary> }) {
+export function SpeechTrend({ dynamics }: { readonly dynamics: Loadable<DynamicsSummary> }) {
   const data = dynamics.data;
   let body;
   if (dynamics.error) body = <PageError message={dynamics.error} onRetry={dynamics.reload} />;
-  else if (!data) body = <Skeleton height={48} />;
+  else if (!data) body = <Skeleton height={96} />;
   else if (!data.baselineReady || !data.latest) body = <p className="muted">Insights appear after a few days of talking with Leafy.</p>;
   else {
     body = (
-      <div className="home-fog">
-        <div>
-          <p className="home-fog__sentence">{fogSentence(data.latest.label)}</p>
-          <p className="home-fog__note">Compared only with your own recent days. Not a diagnosis. <a href="#/insights">See insights</a></p>
+      <>
+        <p className="home-speech__sentence">{fogSentence(data.latest.label)}</p>
+        <div className="home-speech__chart">
+          <Sparkline values={data.daily.map((d) => d.fogIndex)} width={340} height={76} label="Fog index over the last 14 days. Lower is clearer." />
+          <p aria-hidden><span>14 days ago</span><span>Today</span></p>
         </div>
-        <Sparkline values={data.daily.map((d) => d.fogIndex)} width={168} height={44} label="Fog index over the last 14 days. Lower is clearer." />
-      </div>
+        <p className="home-speech__note">Lower is clearer. Compared only with your own recent days. Not a diagnosis.</p>
+      </>
     );
   }
   return (
-    <Card as="section" className="home__fog" aria-labelledby="home-fog">
-      <h2 id="home-fog" className="home-label">How your speech is doing</h2>
+    <section className="home-section" aria-labelledby="home-speech">
+      <header className="home-section__head">
+        <h2 id="home-speech">Your speech</h2>
+        <a href="#/insights" className="home-more">See insights <ArrowIcon size={18} /></a>
+      </header>
       {body}
-    </Card>
+    </section>
   );
 }
 
-interface ListCardProps<T> {
+interface ListProps<T> {
   readonly error: string | null;
   readonly reload: () => void;
   readonly now: Date;
   readonly items: readonly T[] | undefined;
 }
 
-export function RecentActivity({ items, error, reload, now }: ListCardProps<HistoryItem>) {
+export function RecentActivity({ items, error, reload, now, usage }: ListProps<HistoryItem> & { readonly usage: Loadable<UsageSummary> }) {
   const settings = useSettings();
   const os = currentOs();
   const useFn = usesFnKey(settings.hotkeys, os);
@@ -88,57 +90,26 @@ export function RecentActivity({ items, error, reload, now }: ListCardProps<Hist
     : dictate
       ? `Nothing yet today. Press ${dictate} and say something to get started.`
       : 'Nothing yet today. Use your dictation shortcut and say something to get started.';
-  const validItems = items?.filter((item) => item.status === 'ok' && Boolean((item.output || item.raw).trim()));
+  const validItems = items?.filter((item) => item.status === 'ok' && Boolean((item.output || item.raw).trim())).slice(0, LIST_COUNT);
   let body;
   if (error) body = <PageError message={error} onRetry={reload} />;
-  else if (!validItems) body = <div style={{ display: 'grid', gap: 8 }}>{[0, 1, 2].map((i) => <Skeleton key={i} height={44} />)}</div>;
+  else if (!validItems) body = <div className="home-loading">{[0, 1, 2].map((i) => <Skeleton key={i} height={52} />)}</div>;
   else if (validItems.length === 0) body = <p className="muted">{emptyHint}</p>;
   else {
     body = (
       <ul className="home-list">
-        {validItems.map((item) => (
-          <li key={item.id}>
-            <a className="home-row" href={`#/history/${item.id}`}>
-              <span className="home-row__time">{formatClock(item.createdAt)}</span>
-              <span className="home-row__text">{firstLine(item.mode === 'dictate' ? item.output || item.raw : item.raw, 90)}</span>
-              <ModeBadge mode={item.mode} />
-            </a>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-  return (
-    <Card as="section" className="home__recent" aria-labelledby="home-recent">
-      <h2 id="home-recent" className="home-label">Recent activity{validItems && validItems[0] ? ` · ${formatRelative(validItems[0].createdAt, now)}` : ''}</h2>
-      {body}
-      <div className="home-card-foot">
-        <a href="#/history" className="rt-status">
-          See all history <ArrowRight size={16} strokeWidth={ICON_STROKE} aria-hidden />
-        </a>
-      </div>
-    </Card>
-  );
-}
-
-export function UpcomingReminders({ items: reminders, error, reload, now }: ListCardProps<Reminder>) {
-  const upcoming = (reminders ?? []).filter((r) => r.status === 'scheduled' && Date.parse(r.dueAt) >= now.getTime()).slice(0, 4);
-  let body;
-  if (error) body = <PageError message={error} onRetry={reload} />;
-  else if (!reminders) body = <Skeleton height={88} />;
-  else if (upcoming.length === 0) body = <p className="muted">No reminders coming up. Say “remind me…” to Leafy to add one.</p>;
-  else {
-    body = (
-      <ul className="home-list">
-        {upcoming.map((r) => {
-          const Icon = r.kind === 'timer' ? Timer : Bell;
+        {validItems.map((item) => {
+          const Icon = MODE_ICONS[item.mode];
           return (
-            <li key={r.id} className="home-row" style={{ gridTemplateColumns: '24px minmax(0,1fr) auto' }}>
-              <Icon size={18} strokeWidth={ICON_STROKE} aria-label={r.kind === 'timer' ? 'Timer' : 'Reminder'} />
-              <span className="home-row__text">{r.text}</span>
-              <span className="home-row__time">
-                {formatDayHeading(r.dueAt, now) === 'Today' ? formatClock(r.dueAt) : `${formatDayHeading(r.dueAt, now)}, ${formatClock(r.dueAt)}`}
-              </span>
+            <li key={item.id}>
+              <a className="home-row lit" href={`#/history/${item.id}`}>
+                <Icon size={24} />
+                <span className="home-row__words">
+                  <span className="home-row__text">{firstLine(item.mode === 'dictate' ? item.output || item.raw : item.raw, 200)}</span>
+                  <span className="home-row__meta">{MODE_LABELS[item.mode]}{item.mode === 'dictate' && item.app ? ` in ${item.app.name}` : ''}</span>
+                </span>
+                <span className="home-row__time">{when(item.createdAt, now)}</span>
+              </a>
             </li>
           );
         })}
@@ -146,14 +117,53 @@ export function UpcomingReminders({ items: reminders, error, reload, now }: List
     );
   }
   return (
-    <Card as="section" className="home__reminders" aria-labelledby="home-reminders">
-      <h2 id="home-reminders" className="home-label">Coming up</h2>
+    <section className="home-section" aria-labelledby="home-recent">
+      <header className="home-section__head">
+        <h2 id="home-recent">What you’ve said</h2>
+        <TodayCount usage={usage} />
+      </header>
       {body}
-      <div className="home-card-foot">
-        <a href="#/notes" className="rt-status">
-          Notes &amp; reminders <ArrowRight size={16} strokeWidth={ICON_STROKE} aria-hidden />
-        </a>
-      </div>
-    </Card>
+      <a href="#/history" className="home-more">See all history <ArrowIcon size={18} /></a>
+    </section>
+  );
+}
+
+/** Still to come, soonest first. */
+export function upcomingOf(reminders: readonly Reminder[] | undefined, now: Date): readonly Reminder[] {
+  return (reminders ?? [])
+    .filter((r) => r.status === 'scheduled' && Date.parse(r.dueAt) >= now.getTime())
+    .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
+}
+
+export function UpcomingReminders({ items: reminders, error, reload, now }: ListProps<Reminder>) {
+  const [next, ...later] = upcomingOf(reminders, now).slice(0, AHEAD_COUNT);
+  let body;
+  if (error) body = <PageError message={error} onRetry={reload} />;
+  else if (!reminders) body = <Skeleton height={88} />;
+  else if (!next) body = <p className="muted">No reminders coming up. Say “remind me…” to Leafy to add one.</p>;
+  else {
+    body = (
+      <ul className="home-ahead">
+        {[next, ...later].map((r, i) => {
+          const Icon = r.kind === 'timer' ? TimerIcon : BellIcon;
+          return (
+            <li key={r.id} data-next={i === 0 || undefined}>
+              <Icon size={i === 0 ? 36 : 24} />
+              <span className="home-ahead__text">{r.text}</span>
+              <span className="home-ahead__time">{when(r.dueAt, now)}</span>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+  return (
+    <section className="home-section" aria-labelledby="home-reminders">
+      <header className="home-section__head">
+        <h2 id="home-reminders">Coming up</h2>
+        <a href="#/notes" className="home-more">Notes &amp; reminders <ArrowIcon size={18} /></a>
+      </header>
+      {body}
+    </section>
   );
 }

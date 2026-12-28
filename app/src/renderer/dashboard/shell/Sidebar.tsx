@@ -1,5 +1,5 @@
 import { navigate, type Route } from '../../lib/router';
-import { ICON_STROKE, Kbd, Keys } from '../../ui/components';
+import { Kbd, Keys } from '../../ui/components';
 import { currentOs } from '../lib/shortcuts';
 import { usePresentation } from '../app-context';
 import leafyMark from '../../assets/leafy-mark.svg';
@@ -26,10 +26,11 @@ export function Sidebar({ route, useFn, dictateShortcut }: SidebarProps) {
       <nav aria-label="Main">
         <ul className="sidebar__nav">
           {visibleNav(calm).map(({ name, label, path, icon: Icon }) => (
-            <li key={name}>
+            <li key={name} className={name === 'settings' ? 'sidebar__last' : undefined}>
               <a
-                className="nav-link"
+                className="nav-link lit"
                 href={`#${path}`}
+                title={label}
                 aria-current={route.name === name ? 'page' : undefined}
                 onClick={(event) => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -37,8 +38,8 @@ export function Sidebar({ route, useFn, dictateShortcut }: SidebarProps) {
                   navigate(path);
                 }}
               >
-                <Icon size={20} strokeWidth={ICON_STROKE} aria-hidden />
-                {label}
+                <Icon size={24} />
+                <span className="nav-link__label">{label}</span>
               </a>
             </li>
           ))}

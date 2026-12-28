@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { SearchIcon } from '../../../ui/icons';
 import type { HistoryItem, VoiceMode } from '@shared/types';
 import { groupByDay } from '../../../lib/format';
 import { invoke } from '../../../lib/ipc';
@@ -39,7 +40,7 @@ function Toolbar({ query, setQuery, mode, setMode }: { query: string; setQuery: 
           type="search"
           aria-label="Search history"
           placeholder="Search what you said"
-          leadingIcon={Search}
+          leadingIcon={SearchIcon}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           trailing={query ? <IconButton label="Clear search" icon={X} size="sm" variant="plain" tooltip={false} onClick={() => setQuery('')} /> : undefined}
@@ -94,7 +95,7 @@ export function HistoryPage({ route }: PageComponentProps) {
   };
 
   return (
-    <Page title="History" description={calm ? undefined : 'Everything you said to Leafy, and what it wrote. Only on this computer.'} layout="split">
+    <Page title="History" pose="smile" description={calm ? undefined : 'Everything you said to Leafy, and what it wrote. Only on this computer.'} layout="split">
       {calm ? null : <Toolbar query={query} setQuery={setQuery} mode={mode} setMode={setMode} />}
       {list.error && list.items.length === 0 ? <PageError message={list.error} onRetry={list.reload} /> : (
         <div className="split">

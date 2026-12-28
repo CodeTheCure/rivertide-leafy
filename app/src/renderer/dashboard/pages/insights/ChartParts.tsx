@@ -1,6 +1,6 @@
 /** Shared chart pieces: the figure frame, axes, the plot shell with tooltip, markers and table twins. */
 import { useId, type ReactNode } from 'react';
-import { ChartColumn, Table2 } from 'lucide-react';
+import { InsightsIcon, ListIcon } from '../../../ui/icons';
 import { Button, Card, cx } from '../../../ui/components';
 import type { ChartCursor } from './chart-hooks';
 import { labelAnchor, type LinearScale } from './scales';
@@ -186,7 +186,7 @@ export function ChartMessage({ height, children }: { readonly height: number; re
 /** Switches a section's charts to their table twins and back. */
 export function TableToggle({ showTable, onToggle }: { readonly showTable: boolean; readonly onToggle: () => void }) {
   return (
-    <Button size="sm" variant="ghost" icon={showTable ? ChartColumn : Table2} onClick={onToggle}>
+    <Button size="sm" variant="ghost" icon={showTable ? InsightsIcon : ListIcon} onClick={onToggle}>
       {showTable ? 'Show as chart' : 'Show as table'}
     </Button>
   );

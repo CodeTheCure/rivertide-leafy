@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Download, Trash2 } from 'lucide-react';
+import { Download } from 'lucide-react';
+import { TrashIcon } from '../../../../ui/icons';
 import { errorMessage, invoke } from '../../../../lib/ipc';
 import { Button, Field, Select, Toggle, toast } from '../../../../ui/components';
 import { useSettings, useUpdateSettings } from '../../../state/settings-store';
@@ -102,7 +103,7 @@ export function PrivacySection() {
 
       <SettingGroup title="Delete all data" description="Removes everything Leafy keeps on this computer, including your API keys. This can’t be undone.">
         <div className="settings-actions">
-          <Button variant="danger" icon={Trash2} onClick={() => setWipeOpen(true)}>
+          <Button variant="danger" icon={TrashIcon} onClick={() => setWipeOpen(true)}>
             Delete all data…
           </Button>
         </div>

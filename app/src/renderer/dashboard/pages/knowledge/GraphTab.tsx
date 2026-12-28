@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '../../../ui/icons';
 import type { Fact } from '@shared/types';
 import { Button, Card, EmptyState, Skeleton } from '../../../ui/components';
 import { invoke } from '../../../lib/ipc';
@@ -69,7 +69,7 @@ export function GraphTab({ onEditFact, onAddFact }: GraphTabProps) {
       <EmptyState
         pose="sprouting"
         title="Nothing to map yet."
-        action={<Button variant="primary" icon={Plus} onClick={onAddFact}>Add a fact</Button>}
+        action={<Button variant="accent" icon={PlusIcon} onClick={onAddFact}>Add a fact</Button>}
       >
         Facts Leafy learns about you will show up here, grouped by topic.
       </EmptyState>

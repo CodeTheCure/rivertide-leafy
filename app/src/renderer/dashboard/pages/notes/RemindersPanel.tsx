@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { Bell, Timer } from 'lucide-react';
+import { BellIcon, TimerIcon } from '../../../ui/icons';
 import type { Reminder } from '@shared/types';
 import { formatDateTime, formatRelative } from '../../../lib/format';
 import { invoke } from '../../../lib/ipc';
@@ -25,7 +25,7 @@ export function splitReminders(reminders: readonly Reminder[], now: Date): { upc
 }
 
 function ReminderRow({ reminder, now, onCancel }: { readonly reminder: Reminder; readonly now: Date; readonly onCancel?: () => void }) {
-  const Icon = reminder.kind === 'timer' ? Timer : Bell;
+  const Icon = reminder.kind === 'timer' ? TimerIcon : BellIcon;
   return (
     <li className={cx('reminder-row', !onCancel && 'reminder-row--past')}>
       <Icon size={18} strokeWidth={ICON_STROKE} aria-label={reminder.kind === 'timer' ? 'Timer' : 'Reminder'} />

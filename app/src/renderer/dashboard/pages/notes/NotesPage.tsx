@@ -1,4 +1,4 @@
-import { Bell, NotebookPen } from 'lucide-react';
+import { BellIcon, NoteIcon } from '../../../ui/icons';
 import { navigate } from '../../../lib/router';
 import { SegmentedControl, TabPanel } from '../../../ui/components';
 import { useCalm } from '../../app-context';
@@ -17,7 +17,7 @@ export function NotesPage({ route }: PageComponentProps) {
   const setTab = (next: Tab) => navigate(next === 'reminders' ? `/notes/${REMINDERS}` : '/notes', { replace: true });
 
   return (
-    <Page title="Notes & reminders" layout="split">
+    <Page title="Notes & reminders" pose="writing-notes" layout="split">
       <div className="notes">
         <SegmentedControl
           mode="tabs"
@@ -26,8 +26,8 @@ export function NotesPage({ route }: PageComponentProps) {
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'notes', label: 'Notes', icon: NotebookPen },
-            { value: 'reminders', label: 'Reminders', icon: Bell },
+            { value: 'notes', label: 'Notes', icon: NoteIcon },
+            { value: 'reminders', label: 'Reminders', icon: BellIcon },
           ]}
           className="notes-tabs"
         />

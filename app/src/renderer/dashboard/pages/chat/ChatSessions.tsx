@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { PencilIcon, PlusIcon, TrashIcon } from '../../../ui/icons';
 import type { ChatSummary } from '@shared/types';
 import { formatRelative } from '../../../lib/format';
 import { errorMessage, invoke } from '../../../lib/ipc';
@@ -82,7 +82,7 @@ export function ChatSessions({ sessions, currentId, creating, now, onCreate, onD
 
   return (
     <nav className="chat-sessions" aria-label="Chats">
-      <Button id={NEW_CHAT_ID} variant="primary" icon={Plus} loading={creating} onClick={onCreate} block>New chat</Button>
+      <Button id={NEW_CHAT_ID} variant="accent" icon={PlusIcon} loading={creating} onClick={onCreate} block>New chat</Button>
       {!sessions ? <div style={{ marginTop: 12 }}><SkeletonList rows={3} height={52} label="Loading chats" /></div> : (
         <ul className="chat-sessions__list">
           {sessions.length === 0 ? <li className="muted" style={{ padding: 12 }}>No chats yet.</li> : null}
@@ -104,8 +104,8 @@ export function ChatSessions({ sessions, currentId, creating, now, onCreate, onD
                     <span className="chat-session__meta">{formatRelative(s.updatedAt, now)}{s.preview ? ` · ${s.preview}` : ''}</span>
                   </a>
                   <span className="chat-session__tools">
-                    <IconButton label={`Rename ${s.title}`} icon={Pencil} size="sm" variant="plain" onClick={() => setRenaming(s.id)} />
-                    <IconButton label={`Delete ${s.title}`} icon={Trash2} size="sm" variant="danger" onClick={() => setConfirming(s)} />
+                    <IconButton label={`Rename ${s.title}`} icon={PencilIcon} size="sm" variant="plain" onClick={() => setRenaming(s.id)} />
+                    <IconButton label={`Delete ${s.title}`} icon={TrashIcon} size="sm" variant="danger" onClick={() => setConfirming(s)} />
                   </span>
                 </>
               )}

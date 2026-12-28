@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Pin, Plus, Search } from 'lucide-react';
+import { PinIcon, PlusIcon, SearchIcon } from '../../../ui/icons';
 import type { Note } from '@shared/types';
 import { firstLine, formatRelative } from '../../../lib/format';
 import { invoke } from '../../../lib/ipc';
@@ -32,7 +32,7 @@ function NoteRow({ note, current, now }: { readonly note: Note; readonly current
       {...{ [NOTE_ID_ATTR]: note.id }}
     >
       <span className="note-row__title">
-        {note.pinned ? <Pin size={14} strokeWidth={ICON_STROKE} aria-label="Pinned" /> : null}
+        {note.pinned ? <PinIcon size={14} strokeWidth={ICON_STROKE} aria-label="Pinned" /> : null}
         {note.title || 'Untitled note'}
       </span>
       <span className="note-row__preview">{formatRelative(note.updatedAt, now)}{note.body ? ` · ${firstLine(note.body, 60)}` : ''}</span>
@@ -71,9 +71,9 @@ export function NotesPanel({ section }: { readonly section: string | null }) {
       <section className="split__list" aria-label="Notes">
         <div className="notes-list-head">
           <div style={{ flex: 1 }}>
-            <TextInput type="search" aria-label="Search notes" placeholder="Search notes" leadingIcon={Search} value={query} onChange={(e) => setQuery(e.target.value)} />
+            <TextInput type="search" aria-label="Search notes" placeholder="Search notes" leadingIcon={SearchIcon} value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
-          <IconButton id={NEW_NOTE_BUTTON_ID} label="New note" icon={Plus} onClick={() => navigate(`/notes/${NEW_NOTE}`)} />
+          <IconButton id={NEW_NOTE_BUTTON_ID} label="New note" icon={PlusIcon} onClick={() => navigate(`/notes/${NEW_NOTE}`)} />
         </div>
         {list.error ? <div style={{ padding: 12 }}><PageError message={list.error} onRetry={list.reload} /></div> : null}
         {list.loading ? <div style={{ padding: 8 }}><SkeletonList rows={4} label="Loading notes" /></div> : (
@@ -95,7 +95,7 @@ export function NotesPanel({ section }: { readonly section: string | null }) {
         ) : lookup.status === 'error' ? (
           <div style={{ padding: 24 }}><PageError message={`This note didn’t load. ${lookup.error ?? ''}`} /></div>
         ) : (
-          <EmptyState pose="writing-notes" title="Nothing written yet." action={<Button variant="accent" icon={Plus} onClick={() => navigate(`/notes/${NEW_NOTE}`)}>New note</Button>}>
+          <EmptyState pose="writing-notes" title="Nothing written yet." action={<Button variant="accent" icon={PlusIcon} onClick={() => navigate(`/notes/${NEW_NOTE}`)}>New note</Button>}>
             Jot something down, or ask Leafy to “make a note”.
           </EmptyState>
         )}
