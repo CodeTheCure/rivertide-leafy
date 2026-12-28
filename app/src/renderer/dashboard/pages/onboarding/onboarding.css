@@ -346,6 +346,13 @@
   .onb-step {
     gap: var(--space-4);
   }
+  /* Every choice has to be visible before Continue, so here the picture is one line. */
+  .onb[data-step='ai'] {
+    grid-template-rows: 116px minmax(0, 1fr);
+  }
+  .onb[data-step='ai'] .route__line {
+    display: none;
+  }
   .onb[data-step='done'] {
     grid-template-rows: minmax(0, 1fr);
   }

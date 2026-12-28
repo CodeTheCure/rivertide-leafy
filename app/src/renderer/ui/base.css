@@ -35,7 +35,7 @@
   --viz-3: #199e70;
   --viz-series: var(--accent);
   --viz-grid: rgb(255 255 255 / 0.07);
-  --viz-band: rgb(255 255 255 / 0.06);
+  --viz-band: rgb(143 211 122 / 0.16);
 }
 
 :root[data-theme='light'] {
@@ -55,7 +55,7 @@
   --viz-2: #eb6834;
   --viz-3: #1baf7a;
   --viz-grid: rgb(17 19 17 / 0.08);
-  --viz-band: rgb(17 19 17 / 0.05);
+  --viz-band: rgb(47 116 39 / 0.14);
 }
 
 html,

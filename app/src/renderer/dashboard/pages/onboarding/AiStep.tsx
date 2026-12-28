@@ -48,7 +48,7 @@ export function AiStep() {
 
   return (
     <>
-      <StepHeader lede="Leafy uses an AI service to tidy your words and answer questions. You can change this later in Settings." />
+      <StepHeader lede="This tidies your words and answers questions. Change it any time." />
       <PresetCards value={choice.preset} onChange={(preset) => setChoice((current) => ({ ...current, preset }))} />
       {choice.preset === 'private' ? (
         <SpeechChoice value={choice.speech} onChange={(speech) => setChoice((current) => ({ ...current, speech }))} />

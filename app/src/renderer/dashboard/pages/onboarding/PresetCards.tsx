@@ -16,22 +16,22 @@ const CARDS: readonly PresetCard[] = [
     id: 'claude',
     logo: 'claude',
     title: 'Claude',
-    body: 'Most capable. Best for questions, chat and Leafy’s tasks.',
-    needs: 'Needs a Claude key for thinking and a Groq key for fast speech-to-text.',
+    body: 'Best for questions, chat and tasks.',
+    needs: 'Needs a Claude key and a Groq key.',
   },
   {
     id: 'fast',
     logo: 'groq',
     title: 'Fast & free tier',
-    body: 'Groq for both thinking and speech. Quick, and Groq has a free tier.',
+    body: 'Quick. Groq does it all, with a free tier.',
     needs: 'Needs one Groq key.',
   },
   {
     id: 'private',
     logo: 'ollama',
     title: 'Private',
-    body: 'Thinking runs on this computer with Ollama. Works best on a recent Mac.',
-    needs: 'Speech stays on this computer with whisper, or uses a Groq key.',
+    body: 'Thinking stays on this computer.',
+    needs: 'Uses Ollama, best on a recent Mac. Speech can stay here too, or use Groq.',
   },
 ];
 
