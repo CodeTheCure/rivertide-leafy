@@ -1,6 +1,7 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '../icons';
 import { ICON_STROKE } from './Button';
 import { cx } from './cx';
 
@@ -9,7 +10,7 @@ export const SPRING = { type: 'spring', bounce: 0, duration: 0.4 } as const;
 export interface SegmentOption<T extends string> {
   readonly value: T;
   readonly label: string;
-  readonly icon?: LucideIcon;
+  readonly icon?: LucideIcon | AppIcon;
   readonly count?: number;
   readonly disabled?: boolean;
 }

@@ -1,19 +1,126 @@
 /* Onboarding step content: welcome points, permissions, AI presets, provider keys, practice, shortcuts. */
 
-/* ---------- Welcome ---------- */
-.onb-points {
+/* ---------- Welcome: rough speech becoming clear writing ---------- */
+.demo {
+  position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  list-style: none;
+  justify-content: center;
+  width: 100%;
+  max-width: 640px;
+  min-height: 0;
 }
 
-.onb-points__item {
+.demo__who {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: rgb(242 244 241 / 0.78);
+}
+
+.demo__words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.02em 0.27em;
+  min-height: 4.6em;
+  align-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.7vw, 56px);
+  font-weight: 640;
+  line-height: 1.12;
+  letter-spacing: -0.042em;
+  text-shadow: 0 2px 24px rgb(3 14 7 / 0.55);
+}
+
+.demo__word {
+  display: inline-block;
+  transition: color 300ms var(--ease);
+}
+
+.demo__word--filler {
+  color: rgb(255 217 138 / 0.72);
+}
+
+.demo__result {
+  position: absolute;
+  left: 0;
+  bottom: 0;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  color: var(--ink-muted);
-  line-height: 1.55;
+  max-width: 100%;
+  padding: 14px 20px 14px 16px;
+  border-radius: 18px;
+  background: #f6f8f0;
+  color: #14210f;
+  font-size: 17px;
+  line-height: 1.4;
+  box-shadow: 0 22px 40px -16px rgb(0 0 0 / 0.7);
+}
+
+.demo__result svg {
+  flex-shrink: 0;
+  color: #2f7a27;
+}
+
+.demo-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 720px;
+  margin-top: var(--space-6);
+}
+
+.demo-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: rgb(6 24 12 / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: rgb(242 244 241 / 0.86);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 110ms var(--ease);
+}
+
+.demo-tab__name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.demo-tab__text {
+  font-size: 14.5px;
+  line-height: 1.42;
+}
+
+.demo-tab[aria-pressed='true'] {
+  background: #f6f8f0;
+  color: #14210f;
+}
+
+.demo-tab[aria-pressed='true'] svg {
+  color: #2f7a27;
+}
+
+.demo-tab:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .demo-tab:hover:not([aria-pressed='true']) {
+    background: rgb(20 60 32 / 0.8);
+  }
 }
 
 /* ---------- Permissions ---------- */
@@ -25,11 +132,40 @@
 }
 
 .onb-perm {
+  position: relative;
   display: flex;
   gap: var(--space-4);
-  padding: var(--space-5) var(--space-6);
-  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  border-radius: 20px;
   background: var(--surface-1);
+  transition: background-color 180ms var(--ease);
+}
+
+.onb-perm[data-active='true'] {
+  background: var(--surface-2);
+}
+
+.onb-perm__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--surface-3);
+  color: var(--ink);
+  transition: background-color 260ms var(--ease), color 260ms var(--ease);
+}
+
+.onb-perm[data-state='granted'] .onb-perm__icon {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (hover: hover) {
+  .onb-perm:hover {
+    background: var(--lit), var(--surface-2);
+  }
 }
 
 .onb-perm__body {
@@ -71,15 +207,10 @@
   margin-top: var(--space-2);
 }
 
-/* Status pill: icon + words, tone is only a second cue. */
 .onb-grant {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  background: var(--ghost-fill);
+  gap: 7px;
   color: var(--ink-muted);
   font-family: var(--font-display);
   font-size: var(--text-sm);
@@ -87,13 +218,17 @@
   white-space: nowrap;
 }
 
+.onb-grant__ring {
+  width: 10px;
+  height: 10px;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
 .onb-grant--granted {
-  background: var(--accent-soft);
   color: var(--accent);
 }
 
 .onb-grant--blocked {
-  background: var(--warn-soft);
   color: var(--warn);
 }
 
@@ -101,9 +236,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-card);
-  background: var(--bg-raised);
+  padding: 0 var(--space-5);
   color: var(--ink-muted);
   font-size: var(--text-sm);
   line-height: 1.6;
@@ -113,7 +246,7 @@
 .onb-presets {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 8px;
 }
 
 .onb-preset {
@@ -121,27 +254,66 @@
   align-items: flex-start;
   gap: var(--space-4);
   width: 100%;
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
   border: 0;
-  border-radius: var(--radius-card);
+  border-radius: 20px;
   background: var(--surface-1);
   color: var(--ink);
   text-align: left;
-  transition: background-color var(--dur-color) var(--ease), transform var(--dur-micro) var(--ease);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: background-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 110ms var(--ease);
 }
 
 .onb-preset--checked {
-  background: var(--surface-3);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 @media (hover: hover) {
-  .onb-preset:hover:not(.onb-preset--checked) {
-    background: var(--surface-2);
+  .onb-preset:hover {
+    background: var(--lit), var(--surface-2);
+  }
+
+  .onb-preset:hover .onb-preset__logo {
+    transform: scale(1.05);
   }
 }
 
 .onb-preset:active {
   transform: scale(0.99);
+}
+
+/* Each service in its own colours, on a tile like its app icon. */
+.onb-preset__logo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  background: #f6f4ee;
+  color: #111;
+  transition: transform 260ms var(--ease);
+}
+
+.provider-logo--claude {
+  color: var(--claude);
+}
+
+.provider-logo--groq {
+  color: var(--groq);
+}
+
+.onb-provider__logo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #f6f4ee;
+  color: #111;
 }
 
 .onb-preset__text {
@@ -172,14 +344,17 @@
 }
 
 .onb-preset__mark {
-  display: inline-flex;
+  align-self: center;
   flex-shrink: 0;
-  margin-top: 6px;
-  color: var(--ink-ghost);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--ink-ghost);
+  transition: box-shadow 200ms var(--ease);
 }
 
 .onb-preset--checked .onb-preset__mark {
-  color: var(--accent);
+  box-shadow: inset 0 0 0 7px var(--accent);
 }
 
 .onb-speech {
@@ -215,11 +390,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: space-between;
   gap: var(--space-3);
 }
 
 .onb-provider__text {
+  flex: 1;
   min-width: 0;
 }
 
@@ -288,9 +463,6 @@
 }
 
 .onb-try__status-label {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.12em;
   color: var(--ink-muted);
 }
 
@@ -318,20 +490,639 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  border-radius: var(--radius-card);
-  background: var(--surface-1);
-  padding: var(--space-3) var(--space-6);
+  margin: 0 calc(var(--space-3) * -1);
 }
 
 .onb-shortcuts__row {
   display: grid;
-  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
+  grid-template-columns: 132px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-4);
-  min-height: 52px;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 3px var(--space-3);
+  border-radius: 14px;
+  transition: background-color 160ms var(--ease);
+}
+
+.onb-shortcuts__row[data-shown='true'] {
+  background: var(--lit), var(--surface-2);
 }
 
 .onb-shortcuts__does {
   margin: 0;
   color: var(--ink-muted);
+}
+
+/* ---------- What macOS will ask ---------- */
+.mac-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.mac-scene__caption {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.mac-alert,
+.mac-window {
+  color: #1d1d1f;
+  font-family: -apple-system, system-ui, sans-serif;
+  background: #f3f3f1;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.16), 0 44px 80px -24px rgb(0 0 0 / 0.8);
+  animation: mac-in 480ms var(--ease) both;
+}
+
+@keyframes mac-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(14px);
+  }
+}
+
+.mac-alert {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 300px;
+  padding: 24px 18px 18px;
+  border-radius: 24px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.mac-alert__icon {
+  position: relative;
+}
+
+.mac-alert__icon img {
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+
+.mac-alert__badge {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #ff9f0a;
+  color: #fff;
+}
+
+.mac-alert__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.mac-btn {
+  padding: 8px 10px;
+  border-radius: 99px;
+  background: #e1e1de;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.mac-btn--main {
+  background: #0a6cff;
+  color: #fff;
+  animation: mac-nudge 1.4s 700ms var(--ease) 3;
+}
+
+.mac-btn--main[data-done='true'] {
+  background: #257d33;
+  animation: none;
+}
+
+@keyframes mac-nudge {
+  40% {
+    box-shadow: 0 0 0 7px rgb(10 108 255 / 0.26);
+  }
+}
+
+.mac-window {
+  width: min(400px, 100%);
+  overflow: hidden;
+  border-radius: 18px;
+  font-size: 14.5px;
+}
+
+.mac-window__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  font-weight: 650;
+}
+
+.mac-window__bar i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d5d5d1;
+}
+
+.mac-window__bar span {
+  margin-left: 8px;
+}
+
+.mac-window__note {
+  padding: 0 18px 12px;
+  font-size: 13px;
+  color: #5b5b5f;
+}
+
+.mac-window ul {
+  margin: 0 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  list-style: none;
+}
+
+.mac-window li {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  color: #6b6b70;
+}
+
+.mac-window li img,
+.mac-app {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.mac-app {
+  background: #dededa;
+}
+
+.mac-window .mac-window__target {
+  border-radius: 12px;
+  background: #e7f4e1;
+  color: #1d1d1f;
+  font-weight: 650;
+}
+
+.mac-switch {
+  width: 40px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 99px;
+  background: #cfcfcb;
+}
+
+.mac-switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+
+.mac-switch[data-on='true'] {
+  background: #34a94a;
+}
+
+.mac-switch[data-on='true'] span {
+  transform: translateX(16px);
+}
+
+/* Shows the movement three times, then rests off: it is a picture of what to do. */
+.mac-window__target[data-on='false'] .mac-switch {
+  animation: mac-track 2.4s 600ms ease-in-out 3;
+}
+
+.mac-window__target[data-on='false'] .mac-switch span {
+  animation: mac-knob 2.4s 600ms ease-in-out 3;
+}
+
+@keyframes mac-track {
+  35%,
+  75% {
+    background: #34a94a;
+  }
+}
+
+@keyframes mac-knob {
+  35%,
+  75% {
+    transform: translateX(16px);
+  }
+}
+
+/* ---------- Where your words go ---------- */
+.route {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(28px, 5vh, 56px);
+  width: 100%;
+}
+
+.route__line {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  max-width: 660px;
+  list-style: none;
+}
+
+/* The path your words take, cell by cell. */
+.route__line::before {
+  content: '';
+  position: absolute;
+  top: 44px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--sun) 0 6px, transparent 6px 14px);
+  animation: route-run 900ms linear 10;
+}
+
+@keyframes route-run {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: 14px;
+  }
+}
+
+.route__stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.route__tile {
+  display: grid;
+  place-items: center;
+  width: 94px;
+  height: 94px;
+  border-radius: 25px;
+  background: #f6f4ee;
+  color: #14210f;
+  box-shadow: 0 24px 40px -18px rgb(0 0 0 / 0.75);
+}
+
+.route__stop--mine .route__tile {
+  background: #11331b;
+  color: #d8f3c6;
+}
+
+.route__stop[data-local='true'] .route__tile {
+  box-shadow: 0 0 0 5px #11331b, 0 24px 40px -14px rgb(0 0 0 / 0.75);
+}
+
+.route__word {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.route__name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.route__name small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: rgb(242 244 241 / 0.92);
+}
+
+.route__sentence {
+  max-width: 21em;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.3vw, 34px);
+  font-weight: 620;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---------- Talk key ---------- */
+.onb-talk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.onb-talk > :first-child {
+  margin-bottom: 6px;
+  z-index: 1;
+}
+
+.onb-talk__words {
+  min-height: 1.4em;
+  margin-top: 44px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.talk-key {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 30px;
+  background: none;
+  color: #1c2618;
+  cursor: pointer;
+}
+
+.talk-key canvas {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+.talk-key:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 10px;
+}
+
+.talk-key__row {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  height: 100%;
+}
+
+.talk-key__face {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 30px 32px;
+}
+
+.talk-key__face:has(svg) {
+  flex-direction: column-reverse;
+}
+
+.talk-key__face svg {
+  align-self: flex-start;
+  margin-left: -3px;
+}
+
+.talk-key__label {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.talk-key--plain .talk-key__face {
+  border-radius: 30px;
+  background: linear-gradient(#f7f9ee, #dfe6d0);
+  box-shadow: 0 14px 0 #56614c;
+}
+
+.talk-key--plain[data-pressed='true'] .talk-key__face {
+  transform: translateY(14px);
+  box-shadow: none;
+}
+
+.onb-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--space-2);
+  color: var(--ink-muted);
+}
+
+.onb-prompt q {
+  color: var(--ink);
+}
+
+/* ---------- Leafy on the stage ---------- */
+.onb-scene__leafy,
+.onb-bloom {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.onb-scene__shadow {
+  width: 170px;
+  height: 18px;
+  margin-top: -12px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.5);
+  filter: blur(9px);
+  z-index: -1;
+}
+
+.onb-bloom p {
+  margin-top: var(--space-5);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 14px rgb(3 14 7 / 0.9);
+}
+
+.onb-first ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--space-3);
+  list-style: none;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* The corner of the screen where Leafy lives, drawn at twice its real size. */
+.onb-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.onb-corner__bubble {
+  position: relative;
+  max-width: 17em;
+  margin-bottom: 30px;
+  padding: 16px 22px 18px;
+  border-radius: 24px;
+  background: #fff;
+  color: #121412;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 620;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 0 28px 50px -18px rgb(0 0 0 / 0.7);
+  animation: mac-in 320ms var(--ease) both;
+}
+
+.onb-corner__bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+@media (max-height: 760px) {
+  .onb-corner__bubble {
+    margin-bottom: 18px;
+    padding: 12px 18px 14px;
+    font-size: 20px;
+  }
+}
+
+.onb-corner__bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 116px 1fr;
+  place-items: center;
+  width: 296px;
+  height: 104px;
+  margin-bottom: -28px;
+  color: rgb(242 244 241 / 0.8);
+}
+
+.onb-corner__bar svg {
+  position: relative;
+}
+
+.onb-corner__bar svg:nth-of-type(2) {
+  color: var(--accent-deep);
+}
+
+/* ---------- Practice note ---------- */
+textarea.onb-note {
+  min-height: 168px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 540;
+  line-height: 1.36;
+  letter-spacing: -0.02em;
+  resize: none;
+}
+
+.onb-prompt__next {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .onb-prompt__next:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* What a choice needs only matters once it is picked. It stays readable for screen readers. */
+.onb-preset:not(.onb-preset--checked) .onb-preset__needs {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The scene is drawn at half size in narrow windows, so its words start bigger. */
+@media (max-width: 940px) {
+  .mac-scene__caption,
+  .route__sentence {
+    font-size: 34px;
+  }
+
+  .route__name,
+  .route__name small,
+  .onb-talk__words {
+    font-size: 27px;
+  }
+
+  .onb-corner__bubble {
+    font-size: 30px;
+  }
+
+  .route__line {
+    max-width: 1100px;
+  }
+
+  .mac-scene {
+    gap: 14px;
+  }
+
+  .mac-window__note,
+  .mac-window li:last-child {
+    display: none;
+  }
+
+  .onb-preset {
+    align-items: center;
+    padding-block: 10px;
+  }
+
+  .onb-preset__logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .onb-preset__needs {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The bar is pale glass in the light theme, so its icons go dark. */
+:root[data-theme='light'] .onb-corner__bar {
+  color: rgb(17 19 17 / 0.78);
 }

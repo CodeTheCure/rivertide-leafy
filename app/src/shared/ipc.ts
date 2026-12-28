@@ -9,8 +9,8 @@ import type { EventChannel, InvokeChannel, SendChannel } from './ipc-channels';
 import { FACT_CATEGORIES } from './types';
 import type {
   AgentEvent, AppInfo, AudioLevel, ChatEvent, ChatSession, ChatSummary, DataDomain, DictionaryEntry,
-  DocumentMeta, DynamicsSummary, Fact, HistoryItem, HotkeyStatus, Id, KnowledgeGraph, LeafyCue, Note,
-  PermissionStatus, Reminder, SearchResult, Toast, UsageSummary, VoiceSnapshot,
+  DocumentMeta, DynamicsSummary, Fact, GuideView, HistoryItem, HotkeyStatus, Id, KnowledgeGraph, LeafyCue, Note,
+  PermissionStatus, Reminder, SearchResult, Toast, TrailStatus, UsageSummary, VoiceSnapshot,
 } from './types';
 import { LLM_PROVIDER_IDS, type SecretId, type Settings, type SettingsPatch } from './settings';
 
@@ -126,6 +126,11 @@ export const invokeSchemas = {
   'leafy:menu': none,
   'leafy:position': none,
   'island:pointer': z.object({ interactive: z.boolean() }),
+  'trail:status': none,
+  'trail:forget': none,
+  'guide:view': none,
+  // The overlay reports what is really on screen: Leafy never reads a window before its notice shows.
+  'guide:painted': z.object({ seq: z.number().int().nonnegative() }),
   'window:open': z.object({ target: z.enum(['dashboard', 'palette']), route: route.optional(), mode: z.enum(['search', 'voice']).optional() }),
   'window:close': none,
   'window:minimize': none,
@@ -225,6 +230,10 @@ export interface InvokeResultMap {
   'leafy:menu': Ok;
   'leafy:position': { readonly x: number; readonly y: number; readonly corner: 'left' | 'right' };
   'island:pointer': Ok;
+  'trail:status': TrailStatus;
+  'trail:forget': TrailStatus;
+  'guide:view': GuideView;
+  'guide:painted': Ok;
   'window:open': Ok;
   'window:close': Ok;
   'window:minimize': Ok;
@@ -272,6 +281,7 @@ export interface EventPayloadMap {
   'navigate': { readonly route: string };
   'palette:open': { readonly mode: 'search' | 'voice'; readonly query: string | null };
   'engine:command': EngineCommand;
+  'guide:changed': GuideView;
   'toast': Toast;
 }
 

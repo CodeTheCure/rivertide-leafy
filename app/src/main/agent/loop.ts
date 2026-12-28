@@ -42,6 +42,8 @@ export interface LoopResult {
   readonly actions: readonly AgentActionSummary[];
   /** Messages this run added (user, context, assistant/tool turns) — committed only on success. */
   readonly transcript: readonly AgentMessage[];
+  /** The run saw the person's screen or trail: neither transcript nor reply may be kept. */
+  readonly ephemeral: boolean;
 }
 
 const REPLIES = {
@@ -66,7 +68,8 @@ export async function runAgentLoop(input: LoopInput): Promise<LoopResult> {
   const transcript: AgentMessage[] = [{ role: 'user', text: input.userText }, { role: 'context', text: input.contextText }];
   const actions: AgentActionSummary[] = [];
   let tainted = false;
-  const result = (stop: LoopStop, reply: string, ok: boolean): LoopResult => ({ reply, ok, stop, actions, transcript });
+  let ephemeral = false;
+  const result = (stop: LoopStop, reply: string, ok: boolean): LoopResult => ({ reply, ok, stop, actions, transcript, ephemeral });
 
   try {
     for (let round = 0; round < limits.maxRounds; round += 1) {
@@ -88,6 +91,7 @@ export async function runAgentLoop(input: LoopInput): Promise<LoopResult> {
         results.push(outcome.entry);
         if (outcome.action) actions.push(outcome.action);
         tainted = tainted || outcome.tainted;
+        ephemeral = ephemeral || outcome.ephemeral;
       }
       transcript.push({ role: 'tool', results });
       if (signal.aborted) break;

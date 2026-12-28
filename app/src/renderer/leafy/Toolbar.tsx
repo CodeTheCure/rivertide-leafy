@@ -1,7 +1,10 @@
 import type { FocusEvent, RefObject } from 'react';
-import { Ellipsis, Mic, Search, Square } from 'lucide-react';
+import { Square } from 'lucide-react';
 import type { AudioLevel } from '@shared/types';
 import { Waveform } from '../lib/hooks/Waveform';
+import { MicIcon, MoreIcon, SearchIcon } from '../ui/icons';
+import { GlassDrop } from '../ui/light/GlassDrop';
+import '../ui/light/light.css';
 import type { LeafyLayout } from './layout';
 import type { RegionHandlers } from './usePointerRegions';
 
@@ -23,7 +26,10 @@ export interface ToolbarProps {
   readonly onMore: () => void;
 }
 
-const ICON = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const;
+const ICON = { size: 24, 'aria-hidden': true } as const;
+
+/** The drop stands a little proud of the bar it rests in. */
+const DROP_RADIUS = 29;
 
 const MIC_LABEL: Readonly<Record<MicState, string>> = {
   ready: 'Talk to Leafy',
@@ -43,7 +49,7 @@ function Tip({ label, shortcut }: { readonly label: string; readonly shortcut?: 
 function MicGlyph({ state, levelRef, reducedMotion }: Pick<ToolbarProps, 'levelRef' | 'reducedMotion'> & { readonly state: MicState }) {
   if (state === 'listening') return <Waveform levelRef={levelRef} bars={5} barWidth={3} gap={2.5} height={20} reducedMotion={reducedMotion} />;
   if (state === 'busy') return <Square size={14} strokeWidth={2.25} fill="currentColor" aria-hidden />;
-  return <Mic {...ICON} />;
+  return <MicIcon {...ICON} />;
 }
 
 /**
@@ -66,8 +72,18 @@ export function Toolbar(props: ToolbarProps) {
       onBlur={onBlur}
       {...regionHandlers}
     >
+      <GlassDrop
+        bar
+        width={box.width}
+        height={box.height}
+        dropRadius={DROP_RADIUS}
+        state={micState}
+        levelRef={props.levelRef}
+        active={visible}
+        reducedMotion={props.reducedMotion}
+      />
       <button type="button" className="lf-tool" aria-label="Search or type" aria-keyshortcuts={paletteShortcut} onClick={props.onSearch}>
-        <Search {...ICON} />
+        <SearchIcon {...ICON} />
         <Tip label="Search or type" shortcut={paletteShortcut} />
       </button>
       <button
@@ -83,7 +99,7 @@ export function Toolbar(props: ToolbarProps) {
         <Tip label={MIC_LABEL[micState]} shortcut={micState === 'ready' ? commandShortcut : undefined} />
       </button>
       <button type="button" className="lf-tool" aria-label="More" aria-haspopup="menu" onClick={props.onMore}>
-        <Ellipsis {...ICON} />
+        <MoreIcon {...ICON} />
         <Tip label="More" />
       </button>
     </div>

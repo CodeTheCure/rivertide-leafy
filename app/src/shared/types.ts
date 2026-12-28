@@ -350,6 +350,23 @@ export interface PermissionStatus {
   readonly encryptionAvailable?: boolean;
 }
 
+// ── "Where was I?" and Leafy Guide ───────────────────────────────────────────
+/** What Settings shows about the activity trail. */
+export interface TrailStatus {
+  /** False on Windows and Linux: only Leafy's own actions can be kept there. */
+  readonly seesWindows: boolean;
+  /** Newest first, exactly what is kept right now. */
+  readonly entries: readonly { readonly at: IsoDate; readonly text: string }[];
+  readonly total: number;
+}
+
+/** What the Leafy Guide overlay draws. Coordinates are relative to the overlay window. */
+export type GuideView =
+  | { readonly kind: 'hidden'; readonly seq: number }
+  /** A pill of text: Leafy is reading or clicking, or has something to say. */
+  | { readonly kind: 'status'; readonly seq: number; readonly tone: 'reading' | 'acting' | 'notice'; readonly text: string }
+  | { readonly kind: 'highlight'; readonly seq: number; readonly text: string; readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+
 export interface HotkeyStatus {
   readonly action: 'palette' | 'command' | 'dictate';
   readonly accelerator: string;

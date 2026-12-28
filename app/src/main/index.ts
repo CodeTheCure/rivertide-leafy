@@ -60,6 +60,8 @@ function onWillQuit(): void {
   if (!runtime) return;
   const { ctx } = runtime;
   const steps: readonly [string, () => void][] = [
+    ['guide.stop', () => ctx.guide.stop()],
+    ['trail.stop', () => ctx.trail.stop()],
     ['os.stop', () => ctx.os.stop()],
     ['reminders.stop', () => ctx.reminders.stop()],
     ['hotkeys.stop', () => ctx.hotkeys.stop()],

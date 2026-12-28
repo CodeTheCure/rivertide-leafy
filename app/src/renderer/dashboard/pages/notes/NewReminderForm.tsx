@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Bell } from 'lucide-react';
+import { BellIcon } from '../../../ui/icons';
 import { formatDateTime } from '../../../lib/format';
 import { errorMessage, invoke } from '../../../lib/ipc';
 import { Button, Card, Field, SegmentedControl, Select, TextInput, Toggle, toast } from '../../../ui/components';
@@ -78,7 +78,7 @@ export function NewReminderForm({ now }: { readonly now: Date }) {
         )}
         {kind === 'in' && whenError ? <p className="rt-status rt-status--error" role="alert">{whenError}</p> : null}
         <Toggle label="Every day" description="Repeat at the same time each day." checked={daily} onChange={setDaily} />
-        <Button type="submit" variant="accent" icon={Bell} loading={saving}>Set reminder</Button>
+        <Button type="submit" variant="accent" icon={BellIcon} loading={saving}>Set reminder</Button>
       </form>
     </Card>
   );

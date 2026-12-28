@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, BookOpen, Brain, History, RotateCcw, StickyNote } from 'lucide-react';
+import { ArrowUpRight, RotateCcw } from 'lucide-react';
+import { HistoryIcon, KnowledgeIcon, NoteIcon } from '../../../ui/icons';
 import { LeafySprite } from '@rivertide/leafy';
 import type { ChatMessage, Citation } from '@shared/types';
 import { Button, ICON_STROKE, Markdown, Spinner, SkeletonList } from '../../../ui/components';
@@ -12,7 +13,7 @@ export const STARTERS = [
   'What questions should I ask at my next visit?',
 ] as const;
 
-const CITATION_ICON = { document: BookOpen, fact: Brain, history: History, note: StickyNote } as const;
+const CITATION_ICON = { document: KnowledgeIcon, fact: KnowledgeIcon, history: HistoryIcon, note: NoteIcon } as const;
 
 export function citationHref(citation: Citation): string {
   if (citation.kind === 'document') return `#/documents/${citation.id}`;

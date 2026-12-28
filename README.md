@@ -54,6 +54,8 @@ Everything Leafy stores — history, notes, facts, documents, settings — lives
 your computer. Audio goes only to the speech-to-text provider you choose (or stays local with
 whisper.cpp); text goes only to the AI provider you choose (or stays local with Ollama). API keys are
 encrypted with your operating system's secure storage. Code the Cure runs no servers that see your
-data. Speech insights are a gentle signal, not a diagnosis.
+data. Two optional features are off until you turn them on: “Where was I?” notes your front window in memory
+only, and Leafy Guide reads the names of on-screen buttons when you ask. Sending either to your AI provider
+needs its own switch. Speech insights are a gentle signal, not a diagnosis.
 
 Built by [Code the Cure](https://codethecure.org). MIT licensed.

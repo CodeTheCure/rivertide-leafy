@@ -47,7 +47,7 @@ describe('InsightsPage', () => {
     // Assert
     expect(await screen.findByRole('img', { name: /Words per day/ })).toBeTruthy();
     const usage = usageSection();
-    expect(within(usage).getByText('Streak')).toBeTruthy();
+    expect(within(usage).getByText('Sessions')).toBeTruthy();
     expect(within(usage).getByText('Dictations')).toBeTruthy();
     expect(within(usage).getByRole('list', { name: 'Top apps by sessions' })).toBeTruthy();
     expect(await screen.findByRole('img', { name: /Fog index/ })).toBeTruthy();
@@ -132,7 +132,7 @@ describe('InsightsPage', () => {
     await waitFor(() => expect(invoke).toHaveBeenCalledWith('insights:usage', { days: 30 }));
     expect(invoke).toHaveBeenCalledWith('insights:dynamics', { days: 30 });
     expect(screen.getByRole('radio', { name: '30 days' }).getAttribute('aria-checked')).toBe('true');
-    await waitFor(() => expect(within(usageSection()).getAllByText('in the last 30 days').length).toBe(2));
+    await waitFor(() => expect(within(usageSection()).getByText('in the last 30 days')).toBeTruthy());
   });
 
   it('opens on the range named in the route', async () => {
@@ -262,7 +262,7 @@ describe('InsightsPage', () => {
     expect(await screen.findByRole('img', { name: /Fog index/ })).toBeTruthy();
     expect(screen.getByText(/^Your speech look/)).toBeTruthy();
     expect(screen.getByText(DISCLAIMER)).toBeTruthy();
-    expect(within(usageSection()).getByText('Streak')).toBeTruthy();
+    expect(within(usageSection()).getByText('Sessions')).toBeTruthy();
     expect(screen.queryByRole('img', { name: /Words per day/ })).toBeNull();
     expect(screen.queryByRole('list', { name: 'Top apps by sessions' })).toBeNull();
     expect(screen.queryByRole('img', { name: /^Pace/ })).toBeNull();

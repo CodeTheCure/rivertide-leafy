@@ -148,10 +148,10 @@ describe('OnboardingPage flow', () => {
     expect(bridge.getState().settings.onboarded).toBe(false);
   });
 
-  it('shows an immediate Skip intro button on the intro film and remembers skipping it', async () => {
+  it('offers a way past the intro straight away and remembers it', async () => {
     renderOnboarding('/onboarding');
-    const skipBtn = await screen.findByRole('button', { name: 'Skip intro' });
-    fireEvent.click(skipBtn);
+    // No waiting: the button is there on the first frame.
+    fireEvent.click(screen.getByRole('button', { name: 'Enter' }));
     await title(/You speak naturally/);
     await waitFor(() => expect(bridge.getState().settings.skipOnboardingIntro).toBe(true));
   });

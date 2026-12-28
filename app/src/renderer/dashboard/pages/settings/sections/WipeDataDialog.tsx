@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CircleAlert, Trash2 } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
+import { TrashIcon } from '../../../../ui/icons';
 import { errorMessage, invoke } from '../../../../lib/ipc';
 import { Button, Dialog, Field, ICON_STROKE, TextInput, toast } from '../../../../ui/components';
 
@@ -59,7 +60,7 @@ export function WipeDataDialog({ open, onClose }: WipeDataDialogProps) {
       actions={
         <>
           <Button onClick={close} disabled={pending}>Cancel</Button>
-          <Button variant="danger-solid" icon={Trash2} disabled={!ready} loading={pending} onClick={() => void wipe()}>
+          <Button variant="danger-solid" icon={TrashIcon} disabled={!ready} loading={pending} onClick={() => void wipe()}>
             Delete everything
           </Button>
         </>

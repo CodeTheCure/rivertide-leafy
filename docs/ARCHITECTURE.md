@@ -62,7 +62,7 @@ app/
   src/main/           Electron main process (Node)
     index.ts            lifecycle only
     context.ts          AppContext: explicit dependency container passed to every service
-    windows/            dashboard, island, leafy, palette, engine windows + secure defaults
+    windows/            dashboard, island, leafy, palette, engine, guide windows + secure defaults
     ipc/                register.ts (validation + routing) and handlers/<namespace>.ts
     store/              json-store (atomic, debounced, backup) + one repository per domain
     secrets.ts          safeStorage-encrypted API keys, never sent to renderers
@@ -75,17 +75,20 @@ app/
     analytics/          usage stats + speech dynamics (deterministic metrics, personal baseline)
     scheduler/          reminders & timers
     input/              hotkeys (globalShortcut), fn/keys via helper, clap → session bridge
+    trail/              "Where was I?": in-memory activity trail and local summary (§3.14)
+    guide/              Leafy Guide: find, highlight and press one on-screen control (§3.14)
     wake/               "Hey Leafy": service (utility process lifecycle), worker + ONNX chain (§3.13)
     tray.ts, permissions.ts, logger.ts
   src/preload/        index.ts — exposes `window.leafy` (typed invoke/on over an allowlist)
   src/renderer/
-    main.html island.html leafy.html palette.html engine.html
+    main.html island.html leafy.html palette.html engine.html guide.html
     lib/                ipc client, browser mock (for `npm run dev:web`), hooks, formatters
     ui/                 tokens.css, fonts, primitives (Button, Field, Toggle, Select, Kbd, …)
     dashboard/          main window React app (routes, pages, stores)
     island/             Dynamic Island window
     leafy/              Leafy pet window
     palette/            Leafy command palette window
+    guide/              Leafy Guide overlay (highlight ring, caption, notices)
     engine/             hidden audio engine: mic capture, VAD, level meter, clap detector, TTS, cues
   test/               Vitest suites mirroring src/ (unit + integration with fakes)
 ```
@@ -105,6 +108,7 @@ app/
 | leafy | 240×280 transparent | bottom-right by default, position persisted, same always-on-top/click-through rules as island, manual drag via IPC |
 | palette | 720×560 transparent, rounded via CSS | centered on cursor display at 22% height, takes focus, hides on blur/Esc, returns focus to the previous app on hide (mac: `app.hide()` when no other Leafy window is visible) |
 | engine | hidden 1×1 | `show: false`, `backgroundThrottling: false`; owns the microphone |
+| guide | covers one display, transparent | created on first use, always click-through, `focusable: false`; reports each view as painted before Leafy reads or presses |
 
 ### 3.4 IPC contract (`src/shared/ipc.ts`)
 Single source of truth: a map of invoke channels (`'namespace:action'`) to zod request schemas and
@@ -159,6 +163,7 @@ One JSON object per line. Helper → app:
 {"type":"key","key":"fn","down":true,"mods":{"ctrl":false,"shift":false,"alt":false,"cmd":false},"t":123456}
 {"type":"result","id":"7","ok":true,"data":{}}
 {"type":"error","id":"7","message":"..."}
+{"type":"input","kind":"key|click|scroll|move"}      only while watchInput is on; never which key or where
 {"type":"log","level":"warn","message":"event tap re-enabled after timeout"}
 ```
 App → helper (`id` is echoed in the result):
@@ -170,6 +175,12 @@ App → helper (`id` is echoed in the result):
 {"id":"5","cmd":"focusedText"}                        → {"role","value","selectedText"} (≤ 4000 chars)
 {"id":"6","cmd":"mediaKey","key":"playpause|next|previous|mute|volumeUp|volumeDown"}
 {"id":"7","cmd":"checkAccess"}                        → {"accessibility":bool}
+{"id":"8","cmd":"frontmostWindow"}                    → {"name","bundleId","pid","title"} ("" without Accessibility)
+{"id":"9","cmd":"axRead","pid":42}                    → {"snapshot","app","window","controls"} (names and frames, never field contents)
+{"id":"10","cmd":"axCheck","snapshot":"…","ref":3}    → the control as it is now
+{"id":"11","cmd":"axPress","snapshot":"…","ref":3,"pid":42,"role":"AXButton","label":"Refill"} → {"result":"pressed|unclear"}
+{"id":"12","cmd":"axRelease"}                         → forgets the last reading
+{"id":"13","cmd":"watchInput","on":true}              → {"watching":bool}
 ```
 
 ### 3.8 AI providers
@@ -190,6 +201,7 @@ App → helper (`id` is echoed in the result):
   note. Anything else → LLM agent loop (max 8 tool rounds).
 - Tools have a **risk level**: `read` (auto), `act` (auto, shown in island), `confirm` (needs a
   yes — click, Enter, or saying "yes"). Users can override per tool: Always / Ask / Never.
+  A step marked `mustConfirm` asks even under Always.
 - Tool inputs are zod-validated; paths are resolved and checked; URLs must be http(s); no shell
   tool, ever. Content from documents/files/web is wrapped as untrusted data in prompts.
 - Tool set: `open_app`, `quit_app`(confirm), `open_url`, `web_search`, `search_files`, `open_file`,
@@ -199,7 +211,8 @@ App → helper (`id` is echoed in the result):
   `create_note`, `search_notes`, `remember_fact`, `recall_facts`, `search_documents`,
   `search_history`, `copy_to_clipboard`, `read_clipboard`, `type_text`(confirm),
   `compose_email` (opens mailto, never sends), `run_shortcut`(confirm), `list_shortcuts`,
-  `open_system_settings`, `open_leafy`, `get_weather` (Open-Meteo, no key).
+  `open_system_settings`, `open_leafy`, `get_weather` (Open-Meteo, no key), `where_was_i`,
+  `show_on_screen`, `press_on_screen`(confirm; see §3.14).
 
 ### 3.10 Data (all local, `app.getPath('userData')`)
 | File | Shape |
@@ -284,6 +297,23 @@ main            detected → voice.onWake → command session (source 'wake', en
   The feature models (Apache-2.0) and Moonshine (MIT) are fetched with pinned SHA-256 by
   `npm run fetch:wake-models`. openWakeWord's pre-trained (CC BY-NC-SA) models are not used.
 - Measured false-accept rates and recall: `app/scripts/wake-word/README.md` → Results.
+
+### 3.14 "Where was I?" and Leafy Guide (both opt-in, off by default)
+- **Trail** (`main/trail`): front app, window title and Leafy's own actions, checked every 5 s. Memory
+  only: never written to disk or exported, pruned after `trail.retentionHours`, erased on forget, off or
+  quit. Password managers, recognisable private windows and the person's exclusions are left out; an
+  excluded app's title is never requested. The summary is local; `trail.shareWithAi` lets the model word it.
+- **Guide** (`main/guide`, macOS): order is notice painted → input watch running → read → highlight. If
+  either of the first two fails, nothing is read. Local word matching first; `guide.shareWithAi` lets the
+  model pick from a numbered list of control names. No screenshots.
+- **Stopping**: Esc, a key, click or scroll stops it. Moving the mouse stops reading and pressing, but not
+  a waiting highlight, which the person has to be able to reach.
+- **Pressing** goes through `AgentTool.bind`: the question names one exact control, and the answer covers only
+  that. Risky or unreadable names, a click the model chose, and a control no longer highlighted always ask
+  (`guide/risk.ts`). Main and the helper each re-check app, role, label and state before pressing. Never in
+  password managers, System Settings, system prompts or password fields.
+- Both tools' results taint the run and are `ephemeral`: conversation memory and history keep a placeholder.
+  The model sees these tools only when the feature and its `shareWithAi` are both on.
 
 ## 4. Design system (shared by app and website)
 See `docs/DESIGN.md`. Summary: dark-first, sibling to codethecure.org — near-black tonal surfaces,

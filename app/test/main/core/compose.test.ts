@@ -48,6 +48,8 @@ function fakeFactories(seen: AppContext[] = []): ServiceFactories {
     createRemindersService: factory('reminders'),
     createInsightsService: factory('insights'),
     createPaletteService: factory('palette'),
+    createTrailService: factory('trail'),
+    createGuideService: factory('guide'),
   };
 }
 
@@ -68,7 +70,7 @@ describe('bootstrap composition (with fakes)', () => {
 
     // Assert
     expect(Object.isFrozen(ctx)).toBe(true);
-    expect(seen).toHaveLength(20);
+    expect(seen).toHaveLength(22);
     seen.forEach((received) => expect(received).toBe(ctx));
     expect(ctx.windows.start).toBeDefined();
     expect(ctx.palette).toBeDefined();
@@ -83,6 +85,7 @@ describe('bootstrap composition (with fakes)', () => {
     vi.mocked(ctx.hotkeys.start).mockImplementation(() => { order.push('hotkeys'); });
     vi.mocked(ctx.reminders.start).mockImplementation(() => { order.push('reminders'); });
     vi.mocked(ctx.insights.start).mockImplementation(() => { order.push('insights'); });
+    vi.mocked(ctx.trail.start).mockImplementation(() => { order.push('trail'); });
 
     // Act
     const failed = await startServices(ctx);

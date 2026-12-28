@@ -10,7 +10,9 @@ import { EventEmitter } from 'node:events';
 
 // ── Protocol types ─────────────────────────────────────────────────────────────────────────────
 
-export type HelperCommand = 'ping' | 'frontmostApp' | 'paste' | 'typeText' | 'focusedText' | 'mediaKey' | 'checkAccess';
+export type HelperCommand =
+  | 'ping' | 'frontmostApp' | 'paste' | 'typeText' | 'focusedText' | 'mediaKey' | 'checkAccess'
+  | 'frontmostWindow' | 'axRead' | 'axCheck' | 'axPress' | 'axRelease' | 'watchInput';
 export const MEDIA_KEYS = ['playpause', 'next', 'previous', 'mute', 'volumeUp', 'volumeDown'] as const;
 export type MediaKey = (typeof MEDIA_KEYS)[number];
 /** Error message the helper uses when an action needs Accessibility permission. */
@@ -21,6 +23,9 @@ export type KeyModifiers = Readonly<{ ctrl: boolean; shift: boolean; alt: boolea
 export type HelperReady = Readonly<{ version: number; accessibility: boolean }>;
 /** `t` is milliseconds since boot, taken in the helper when it saw the transition. */
 export type HelperKeyEvent = Readonly<{ key: 'fn'; down: boolean; mods: KeyModifiers; t: number }>;
+export const INPUT_KINDS = ['key', 'click', 'scroll', 'move'] as const;
+/** The person used the keyboard or mouse. Never says which key or where. */
+export type HelperInputEvent = Readonly<{ kind: (typeof INPUT_KINDS)[number] }>;
 export type HelperLog = Readonly<{ level: HelperLogLevel; message: string }>;
 export type HelperUnavailable = Readonly<{ reason: string; code?: string }>;
 /** `restartInMs` is null when no automatic restart is scheduled. */
@@ -30,6 +35,7 @@ export type HelperExit = Readonly<{ code: number | null; signal: NodeJS.Signals 
 export type HelperMessage =
   | (Readonly<{ type: 'ready' }> & HelperReady)
   | (Readonly<{ type: 'key' }> & HelperKeyEvent)
+  | (Readonly<{ type: 'input' }> & HelperInputEvent)
   | (Readonly<{ type: 'log' }> & HelperLog)
   | Readonly<{ type: 'result'; id: string; ok: true; data: unknown }>
   | Readonly<{ type: 'error'; id?: string; message: string }>;
@@ -42,6 +48,7 @@ export type AccessStatus = Readonly<{ accessibility: boolean }>;
 export type HelperEvents = {
   ready: [HelperReady];
   key: [HelperKeyEvent];
+  input: [HelperInputEvent];
   log: [HelperLog];
   unavailable: [HelperUnavailable];
   exit: [HelperExit];
@@ -105,6 +112,10 @@ export function parseHelperMessage(line: string): HelperMessage | null {
       return value.key === 'fn' && isBoolean(value.down) && mods && isNumber(value.t)
         ? { type: 'key', key: 'fn', down: value.down, mods, t: value.t }
         : null;
+    }
+    case 'input': {
+      const kind = INPUT_KINDS.find((known) => known === value.kind);
+      return kind ? { type: 'input', kind } : null;
     }
     case 'log':
       return isString(value.message) ? { type: 'log', level: toLogLevel(value.level), message: value.message } : null;
@@ -344,6 +355,9 @@ export class NativeHelper extends EventEmitter<HelperEvents> {
         return;
       case 'key':
         this.safeEmit('key', { key: message.key, down: message.down, mods: message.mods, t: message.t });
+        return;
+      case 'input':
+        this.safeEmit('input', { kind: message.kind });
         return;
       case 'log':
         this.logger[message.level](`native helper: ${message.message}`);

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { PlusIcon, SearchIcon } from '../../../ui/icons';
 import type { Fact } from '@shared/types';
 import { Button, EmptyState, IconButton, SkeletonList, TextInput, toast } from '../../../ui/components';
 import { errorMessage, invoke } from '../../../lib/ipc';
@@ -58,7 +59,7 @@ function SearchBox({ value, onChange, onClear, inputRef }: SearchBoxProps) {
         type="search"
         aria-label="Search facts"
         placeholder="Search facts"
-        leadingIcon={Search}
+        leadingIcon={SearchIcon}
         maxLength={SEARCH_MAX}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -89,7 +90,7 @@ function Results({ facts, groups, query, onAdd, onClear, rowActions }: ResultsPr
   if (facts.error && !facts.data) return <PageError message={`Couldn’t load your facts. ${facts.error}`} onRetry={facts.reload} />;
   if (groups.length === 0 && !query) {
     return (
-      <EmptyState pose="seed" title="Leafy hasn't learned anything yet." action={<Button variant="primary" icon={Plus} onClick={onAdd}>Add a fact</Button>}>
+      <EmptyState pose="seed" title="Leafy hasn't learned anything yet." action={<Button variant="accent" icon={PlusIcon} onClick={onAdd}>Add a fact</Button>}>
         Facts you add, or that Leafy picks up while you talk, show up here.
       </EmptyState>
     );
@@ -140,7 +141,7 @@ export function FactsTab({ onEdit, onAdd }: FactsTabProps) {
     <div className="knowledge-facts">
       <div className="knowledge-toolbar">
         <SearchBox value={query} onChange={setQuery} onClear={clear} inputRef={searchRef} />
-        <Button variant="primary" icon={Plus} onClick={onAdd}>Add a fact</Button>
+        <Button variant="accent" icon={PlusIcon} onClick={onAdd}>Add a fact</Button>
       </div>
       <p className="visually-hidden" role="status">{resultCount}</p>
       <p className="visually-hidden" role="status">{status}</p>

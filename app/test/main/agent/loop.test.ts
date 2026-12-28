@@ -199,3 +199,13 @@ describe('effectivePolicy', () => {
     expect(effectivePolicy({ name: 'open_url', risk: 'act', egress: true }, { open_url: 'always' }, true)).toBe('run');
   });
 });
+
+describe('steps that always need a fresh yes', () => {
+  it('asks even when the person set the tool to "always", and still respects "never"', () => {
+    const tool = { name: 'press_on_screen', risk: 'confirm' } as const;
+    expect(effectivePolicy(tool, { press_on_screen: 'always' }, false, true)).toBe('ask');
+    expect(effectivePolicy(tool, { press_on_screen: 'always' }, false, false)).toBe('run');
+    expect(effectivePolicy(tool, { press_on_screen: 'never' }, false, true)).toBe('block');
+    expect(effectivePolicy({ name: 'look', risk: 'read' }, {}, false, true)).toBe('ask');
+  });
+});

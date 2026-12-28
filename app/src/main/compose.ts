@@ -6,10 +6,10 @@ import type { Settings } from '../shared/settings';
 import type { HistoryItem } from '../shared/types';
 import { guarded, runInBackground } from './guard';
 import type {
-  AgentService, AppContext, ChatService, DictionaryService, DocumentsService, EventBus, HistoryRepository,
+  AgentService, AppContext, ChatService, DictionaryService, DocumentsService, EventBus, GuideService, HistoryRepository,
   HotkeysService, InsightsService, KnowledgeService, LlmRouter, Logger, NotesService, OsServices, PaletteService, Paths,
   PermissionsService, RemindersService, SearchIndex, SecretsService, ServiceFactory, SettingsService, SttService,
-  VoiceService, WindowsService,
+  TrailService, VoiceService, WindowsService,
 } from './services';
 
 export interface CoreParts {
@@ -43,6 +43,8 @@ export interface ServiceFactories {
   readonly createRemindersService: ServiceFactory<RemindersService>;
   readonly createInsightsService: ServiceFactory<InsightsService>;
   readonly createPaletteService: ServiceFactory<PaletteService>;
+  readonly createTrailService: ServiceFactory<TrailService>;
+  readonly createGuideService: ServiceFactory<GuideService>;
 }
 
 type Assembling = { -readonly [K in keyof AppContext]: AppContext[K] };
@@ -73,10 +75,12 @@ export function assembleContext(core: CoreParts, factories: ServiceFactories): A
   ctx.reminders = factories.createRemindersService(ctx);
   ctx.insights = factories.createInsightsService(ctx);
   ctx.palette = factories.createPaletteService(ctx);
+  ctx.trail = factories.createTrailService(ctx);
+  ctx.guide = factories.createGuideService(ctx);
   return Object.freeze(ctx);
 }
 
-export const START_ORDER = ['windows', 'os', 'hotkeys', 'reminders', 'insights'] as const;
+export const START_ORDER = ['windows', 'os', 'hotkeys', 'reminders', 'insights', 'trail'] as const;
 export type StartStep = (typeof START_ORDER)[number];
 
 const STARTERS: Readonly<Record<StartStep, (ctx: AppContext) => unknown>> = {
@@ -85,6 +89,7 @@ const STARTERS: Readonly<Record<StartStep, (ctx: AppContext) => unknown>> = {
   hotkeys: (ctx) => ctx.hotkeys.start(),
   reminders: (ctx) => ctx.reminders.start(),
   insights: (ctx) => ctx.insights.start(),
+  trail: (ctx) => ctx.trail.start(),
 };
 
 /** Starts services in order. A failing step is logged and the rest still start; returns the failures. */

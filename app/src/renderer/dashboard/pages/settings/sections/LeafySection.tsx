@@ -1,4 +1,4 @@
-import { Mic } from 'lucide-react';
+import { MicIcon } from '../../../../ui/icons';
 import type { Settings, SettingsPatch } from '@shared/settings';
 import { ICON_STROKE, Toggle, type SegmentOption } from '../../../../ui/components';
 import { useSettings, useUpdateSettings } from '../../../state/settings-store';
@@ -79,7 +79,7 @@ export function LeafySection() {
           </>
         ) : null}
         <p className="settings-callout">
-          <Mic size={18} strokeWidth={ICON_STROKE} aria-hidden />
+          <MicIcon size={18} strokeWidth={ICON_STROKE} aria-hidden />
           <span>{CLAP_PRIVACY_NOTE}</span>
         </p>
       </SettingGroup>
@@ -99,7 +99,7 @@ export function LeafySection() {
           />
         ) : null}
         <p className="settings-callout">
-          <Mic size={18} strokeWidth={ICON_STROKE} aria-hidden />
+          <MicIcon size={18} strokeWidth={ICON_STROKE} aria-hidden />
           <span>{WAKE_PRIVACY_NOTE}</span>
         </p>
       </SettingGroup>

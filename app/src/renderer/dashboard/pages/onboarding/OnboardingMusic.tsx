@@ -3,8 +3,8 @@
  * hard-stopped and rewound on unmount so it can never play on any other page.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
-import { ICON_STROKE } from '../../../ui/components';
+import { useVoiceSnapshot } from '../../hooks/useVoice';
+import { PauseIcon, PlayIcon } from '../../../ui/icons';
 import audioSrc from '../../../assets/onboarding/tranquility.mp3';
 
 const VOLUME = 0.3;
@@ -51,6 +51,18 @@ export function OnboardingMusic() {
     };
   }, [start]);
 
+  // Quiet while someone is talking to Leafy, then carry on if it was playing before.
+  const phase = useVoiceSnapshot()?.phase;
+  const talking = phase === 'listening' || phase === 'speaking';
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!talking || !el || el.paused) return undefined;
+    el.pause();
+    return () => {
+      if (audioRef.current) start();
+    };
+  }, [talking, start]);
+
   const toggle = () => {
     const el = audioRef.current;
     if (!el) return;
@@ -63,7 +75,7 @@ export function OnboardingMusic() {
   };
 
   const label = playing ? 'Pause music' : 'Play music';
-  const Icon = playing ? Pause : Play;
+  const Icon = playing ? PauseIcon : PlayIcon;
 
   return (
     <>
@@ -76,7 +88,8 @@ export function OnboardingMusic() {
         title={label}
         className="onb-music no-drag"
       >
-        <Icon size={14} strokeWidth={ICON_STROKE} aria-hidden />
+        <Icon size={18} aria-hidden />
+        <span aria-hidden>Music</span>
       </button>
     </>
   );

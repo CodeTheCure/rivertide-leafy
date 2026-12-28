@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { PencilIcon, PlusIcon, TrashIcon } from '../../../ui/icons';
 import type { DictionaryEntry } from '@shared/types';
 import { Badge, Button, Card, EmptyState, IconButton, SkeletonList } from '../../../ui/components';
 import { invoke } from '../../../lib/ipc';
@@ -43,8 +43,8 @@ function DictionaryRow({ entry, onEdit, onDelete }: RowProps) {
       <td>{DICTIONARY_SOURCE_NAMES[entry.source]}</td>
       <td>
         <div className="knowledge-table__actions">
-          <IconButton label={`Edit ${entry.term}`} icon={Pencil} onClick={() => onEdit(entry)} />
-          <IconButton label={`Delete ${entry.term}`} icon={Trash2} variant="danger" onClick={() => onDelete(entry)} />
+          <IconButton label={`Edit ${entry.term}`} icon={PencilIcon} onClick={() => onEdit(entry)} />
+          <IconButton label={`Delete ${entry.term}`} icon={TrashIcon} variant="danger" onClick={() => onDelete(entry)} />
         </div>
       </td>
     </tr>
@@ -90,7 +90,7 @@ export function DictionaryTab() {
     if (entries.error && !entries.data) return <PageError message={`Couldn’t load your dictionary. ${entries.error}`} onRetry={entries.reload} />;
     if (visible.length === 0) {
       return (
-        <EmptyState pose="writing-notes" title="No words yet." action={<Button variant="primary" icon={Plus} onClick={add}>Add a word</Button>}>
+        <EmptyState pose="writing-notes" title="No words yet." action={<Button variant="accent" icon={PlusIcon} onClick={add}>Add a word</Button>}>
           Add a word and what Leafy hears instead, and it will use your spelling.
         </EmptyState>
       );
@@ -102,7 +102,7 @@ export function DictionaryTab() {
     <div className="knowledge-dictionary">
       <div className="knowledge-toolbar">
         <p className="knowledge-toolbar__intro">Add names and medicines Leafy mishears.</p>
-        <Button variant="primary" icon={Plus} onClick={add}>Add a word</Button>
+        <Button variant="accent" icon={PlusIcon} onClick={add}>Add a word</Button>
       </div>
       {body}
       {editing ? <DictionaryDialog entry={editing.entry} onClose={() => setEditing(null)} /> : null}

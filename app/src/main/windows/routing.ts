@@ -10,7 +10,7 @@ export const RENDERER_WINDOWS: readonly WindowKind[] = ['dashboard', 'island', '
 const OVERLAYS_AND_PALETTE: readonly WindowKind[] = ['island', 'leafy', 'palette'];
 
 export const EVENT_ROUTES: Readonly<Record<EventChannel, readonly WindowKind[]>> = {
-  'settings:changed': RENDERER_WINDOWS,
+  'settings:changed': [...RENDERER_WINDOWS, 'guide'],
   'voice:snapshot': RENDERER_WINDOWS,
   'agent:event': RENDERER_WINDOWS,
   'chat:event': RENDERER_WINDOWS,
@@ -21,6 +21,7 @@ export const EVENT_ROUTES: Readonly<Record<EventChannel, readonly WindowKind[]>>
   navigate: ['dashboard'],
   'palette:open': ['palette'],
   'engine:command': ['engine'],
+  'guide:changed': ['guide'],
 };
 
 /** High-rate events that are pointless for hidden windows. */

@@ -305,3 +305,29 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* "Where was I?": what is kept right now */
+.settings-kept summary {
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.settings-kept__list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.settings-kept__list li {
+  display: flex;
+  gap: 14px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-kept__list time {
+  flex: none;
+  color: var(--ink-muted);
+}

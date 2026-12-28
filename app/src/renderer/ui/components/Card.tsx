@@ -1,5 +1,6 @@
 import type { CSSProperties, ElementType, HTMLAttributes, ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '../icons';
 import { LeafySprite, type PoseName } from '@rivertide/leafy';
 import { ICON_STROKE } from './Button';
 import { cx } from './cx';
@@ -45,7 +46,7 @@ export function SectionHeader({ title, description, actions, level = 2, id }: Se
 
 export type BadgeTone = 'neutral' | 'accent' | 'ask' | 'info' | 'warn' | 'danger';
 
-export function Badge({ tone = 'neutral', icon: Icon, children }: { readonly tone?: BadgeTone; readonly icon?: LucideIcon; readonly children: ReactNode }) {
+export function Badge({ tone = 'neutral', icon: Icon, children }: { readonly tone?: BadgeTone; readonly icon?: LucideIcon | AppIcon; readonly children: ReactNode }) {
   return (
     <span className={cx('rt-badge', tone !== 'neutral' && `rt-badge--${tone}`)}>
       {Icon ? <Icon size={13} strokeWidth={ICON_STROKE} aria-hidden /> : null}

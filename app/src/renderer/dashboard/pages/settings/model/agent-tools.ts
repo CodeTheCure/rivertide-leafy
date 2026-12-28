@@ -54,6 +54,9 @@ export const AGENT_TOOLS: readonly AgentToolInfo[] = [
   tool('list_shortcuts', 'List Shortcuts', 'Reads the names of your Shortcuts.', 'read'),
   tool('open_system_settings', 'Open System Settings', 'Opens a page of System Settings.', 'act'),
   tool('open_leafy', 'Open Leafy pages', 'Opens a page of this dashboard.', 'act'),
+  tool('where_was_i', 'Say where you were', 'Tells you what you had open. Only when “Where was I?” is on.', 'read'),
+  tool('show_on_screen', 'Point things out on screen', 'Highlights a button or link. Only when Leafy Guide is on.', 'read'),
+  tool('press_on_screen', 'Click for you', 'Clicks what Leafy Guide highlighted. It always asks before anything that sends, pays, deletes or agrees.', 'confirm'),
   tool('get_weather', 'Check the weather', 'Gets the forecast from Open-Meteo. No account needed.', 'read', true),
 ];
 

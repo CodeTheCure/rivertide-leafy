@@ -1,11 +1,11 @@
 import { useId, useRef, type KeyboardEvent } from 'react';
-import { Circle, CircleCheck, Lock, Sparkles, Zap, type LucideIcon } from 'lucide-react';
-import { ICON_STROKE, cx } from '../../../ui/components';
+import { cx } from '../../../ui/components';
+import { ProviderLogo, type ProviderMark } from '../../../ui/ProviderLogo';
 import type { AiPreset } from './ai-presets';
 
 interface PresetCard {
   readonly id: AiPreset;
-  readonly icon: LucideIcon;
+  readonly logo: ProviderMark;
   readonly title: string;
   readonly body: string;
   readonly needs: string;
@@ -14,24 +14,24 @@ interface PresetCard {
 const CARDS: readonly PresetCard[] = [
   {
     id: 'claude',
-    icon: Sparkles,
+    logo: 'claude',
     title: 'Claude',
-    body: 'Most capable. Best for questions, chat and Leafy’s tasks.',
-    needs: 'Needs a Claude key for thinking and a Groq key for fast speech-to-text.',
+    body: 'Best for questions, chat and tasks.',
+    needs: 'Needs a Claude key and a Groq key.',
   },
   {
     id: 'fast',
-    icon: Zap,
+    logo: 'groq',
     title: 'Fast & free tier',
-    body: 'Groq for both thinking and speech. Quick, and Groq has a free tier.',
+    body: 'Quick. Groq does it all, with a free tier.',
     needs: 'Needs one Groq key.',
   },
   {
     id: 'private',
-    icon: Lock,
+    logo: 'ollama',
     title: 'Private',
-    body: 'Thinking runs on this computer with Ollama. Works best on a recent Mac.',
-    needs: 'Speech stays on this computer with whisper, or uses a Groq key.',
+    body: 'Thinking stays on this computer.',
+    needs: 'Uses Ollama, best on a recent Mac. Speech can stay here too, or use Groq.',
   },
 ];
 
@@ -62,8 +62,6 @@ export function PresetCards({ value, onChange }: PresetCardsProps) {
     <div role="radiogroup" aria-label="AI setup" className="onb-presets">
       {CARDS.map((card, index) => {
         const checked = card.id === value;
-        const Icon = card.icon;
-        const Mark = checked ? CircleCheck : Circle;
         return (
           <button
             key={card.id}
@@ -76,12 +74,12 @@ export function PresetCards({ value, onChange }: PresetCardsProps) {
             aria-labelledby={`${uid}-${card.id}-title`}
             aria-describedby={`${uid}-${card.id}-body`}
             tabIndex={checked ? 0 : -1}
-            className={cx('onb-preset', checked && 'onb-preset--checked')}
+            className={cx('onb-preset lit', checked && 'onb-preset--checked')}
             onClick={() => onChange(card.id)}
             onKeyDown={(event) => onKeyDown(event, index)}
           >
-            <span className="onb-chip" aria-hidden>
-              <Icon size={20} strokeWidth={ICON_STROKE} />
+            <span className={`onb-preset__logo onb-preset__logo--${card.logo}`} aria-hidden>
+              <ProviderLogo name={card.logo} size={30} />
             </span>
             <span className="onb-preset__text">
               <span id={`${uid}-${card.id}-title`} className="onb-preset__title">{card.title}</span>
@@ -89,9 +87,7 @@ export function PresetCards({ value, onChange }: PresetCardsProps) {
                 {card.body} <span className="onb-preset__needs">{card.needs}</span>
               </span>
             </span>
-            <span className="onb-preset__mark" aria-hidden>
-              <Mark size={20} strokeWidth={ICON_STROKE} />
-            </span>
+            <span className="onb-preset__mark" aria-hidden />
           </button>
         );
       })}

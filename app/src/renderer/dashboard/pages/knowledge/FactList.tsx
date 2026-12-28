@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Pencil, Pin, Trash2 } from 'lucide-react';
+import { PencilIcon, PinIcon, TrashIcon } from '../../../ui/icons';
 import type { Fact } from '@shared/types';
 import { Badge, IconButton } from '../../../ui/components';
 import { formatRelative, pluralize } from '../../../lib/format';
@@ -22,7 +22,7 @@ function FactRow({ fact, now, onEdit, onDelete, onTogglePin }: FactRowProps) {
       <div className="knowledge-fact__text">
         <p className="knowledge-fact__label">
           <span>{fact.label}</span>
-          {fact.pinned ? <Badge tone="accent" icon={Pin}>Pinned</Badge> : null}
+          {fact.pinned ? <Badge tone="accent" icon={PinIcon}>Pinned</Badge> : null}
         </p>
         <p className="knowledge-fact__value">{fact.value}</p>
         <p className="knowledge-fact__meta">
@@ -30,9 +30,9 @@ function FactRow({ fact, now, onEdit, onDelete, onTogglePin }: FactRowProps) {
         </p>
       </div>
       <div className="knowledge-fact__actions">
-        <IconButton label={`Pin ${fact.label}`} icon={Pin} aria-pressed={fact.pinned} onClick={() => onTogglePin(fact)} />
-        <IconButton label={`Edit ${fact.label}`} icon={Pencil} onClick={() => onEdit(fact)} />
-        <IconButton label={`Delete ${fact.label}`} icon={Trash2} variant="danger" onClick={() => onDelete(fact)} />
+        <IconButton label={`Pin ${fact.label}`} icon={PinIcon} aria-pressed={fact.pinned} onClick={() => onTogglePin(fact)} />
+        <IconButton label={`Edit ${fact.label}`} icon={PencilIcon} onClick={() => onEdit(fact)} />
+        <IconButton label={`Delete ${fact.label}`} icon={TrashIcon} variant="danger" onClick={() => onDelete(fact)} />
       </div>
     </li>
   );

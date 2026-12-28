@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BookA, List, Network } from 'lucide-react';
+import { DictionaryIcon, GraphIcon, ListIcon } from '../../../ui/icons';
 import type { Fact } from '@shared/types';
 import { SegmentedControl, TabPanel, type SegmentOption } from '../../../ui/components';
 import { invoke } from '../../../lib/ipc';
@@ -32,9 +32,9 @@ function useFactLink(section: string | null, open: (fact: Fact) => void): void {
 }
 
 const TAB_OPTIONS: readonly SegmentOption<KnowledgeTab>[] = [
-  { value: 'facts', label: 'Facts', icon: List },
-  { value: 'graph', label: 'Graph', icon: Network },
-  { value: 'dictionary', label: 'Dictionary', icon: BookA },
+  { value: 'facts', label: 'Facts', icon: ListIcon },
+  { value: 'graph', label: 'Graph', icon: GraphIcon },
+  { value: 'dictionary', label: 'Dictionary', icon: DictionaryIcon },
 ];
 
 /** Follows `/knowledge/<section>` when the route changes (adjusting state during render, not in an effect). */
@@ -67,7 +67,7 @@ export function KnowledgePage({ route }: PageComponentProps) {
         : <FactsTab onEdit={editFact} onAdd={addFact} />;
 
   return (
-    <Page title="Knowledge" description="What Leafy remembers about you. Edit or remove anything.">
+    <Page title="Knowledge" pose="holding-heart" description="What Leafy remembers about you. Edit or remove anything.">
       {calm ? (
         <div className="knowledge-panel">{panel}</div>
       ) : (

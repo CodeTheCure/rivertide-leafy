@@ -44,7 +44,8 @@ function sampleRequests(bridge: MockBridge): { [C in InvokeChannel]: InvokeReque
     'island:pointer': { interactive: false }, 'window:open': { target: 'dashboard', route: '/history' }, 'window:close': undefined, 'window:minimize': undefined,
     'data:export': undefined, 'data:wipe': { confirm: 'DELETE' }, 'system:openExternal': { url: 'https://codethecure.org' },
     'engine:ready': undefined, 'engine:capture': { requestId: 'q', reason: 'stopped', wav: null, stats }, 'engine:clap': { at: 1 },
-    'engine:voices': { voices: [] }, 'engine:error': { scope: 'mic', message: 'x' },
+    'engine:voices': { voices: [] }, 'trail:status': undefined, 'trail:forget': undefined, 'guide:view': undefined, 'guide:painted': { seq: 1 },
+  'engine:error': { scope: 'mic', message: 'x' },
   };
 }
 

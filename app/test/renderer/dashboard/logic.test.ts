@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { ChatEvent, ChatMessage, Reminder } from '../../../src/shared/types';
-import { isCalm, resolveReduceMotion } from '../../../src/renderer/dashboard/app-context';
+import { isCalm } from '../../../src/renderer/dashboard/app-context';
 import { sparklinePath } from '../../../src/renderer/dashboard/components/Sparkline';
 import { moodForPhase, phaseLabel } from '../../../src/renderer/dashboard/hooks/useVoice';
 import { diffStats, MAX_DIFF_WORDS, sideOf, wordDiff } from '../../../src/renderer/dashboard/lib/diff';
 import { applyChatEvent, type StreamState } from '../../../src/renderer/dashboard/pages/chat/useChat';
 import { citationHref } from '../../../src/renderer/dashboard/pages/chat/ChatThread';
 import { checkDroppedFile, kindLabel, MAX_IMPORT_BYTES, safeDocumentName } from '../../../src/renderer/dashboard/pages/documents/files';
+import { barCells, daylight, dayPosition, daySpan, hourTicks } from '../../../src/renderer/dashboard/pages/home/day';
+import { routeSentence } from '../../../src/renderer/dashboard/pages/onboarding/AiRoute';
 import { fogSentence } from '../../../src/renderer/dashboard/pages/home/HomeCards';
 import { TIPS, tipForDay } from '../../../src/renderer/dashboard/pages/home/HomePage';
 import { splitReminders } from '../../../src/renderer/dashboard/pages/notes/RemindersPanel';
@@ -162,7 +164,6 @@ describe('small helpers', () => {
     expect(isCalm('auto', 'foggy')).toBe(true);
     expect(isCalm('auto', 'a-little-foggy')).toBe(false);
     expect(isCalm('off', 'foggy')).toBe(false);
-    expect([resolveReduceMotion('on'), resolveReduceMotion('off'), resolveReduceMotion('system')]).toEqual([true, false, undefined]);
   });
 
   it('trims the sidebar to four essentials in calm mode', () => {
@@ -215,5 +216,46 @@ describe('focus and note-session helpers', () => {
     expect(first.key).not.toBe(second.key);
     expect(sessionFor('n1')).toEqual({ mode: 'note', key: 'note-n1', noteId: 'n1' });
     expect(sessionFor(null).mode).toBe('first');
+  });
+});
+
+describe('the day on Home', () => {
+  const at = (hour: number, minute = 0) => new Date(2026, 5, 10, hour, minute);
+
+  it('runs from six to midnight, and starts earlier for someone up earlier', () => {
+    expect(daySpan([at(9)])).toEqual({ from: 6, to: 24 });
+    expect(daySpan([at(4, 30)])).toEqual({ from: 3, to: 24 });
+    expect(daySpan([at(0, 5)]).from).toBe(0);
+  });
+
+  it('places times along the strip and never outside it', () => {
+    const span = daySpan([]);
+    expect(dayPosition(at(15), span)).toBeCloseTo(0.5);
+    expect(dayPosition(at(2), span)).toBe(0);
+  });
+
+  it('labels every three hours in plain words', () => {
+    expect(hourTicks({ from: 0, to: 24 }).map((t) => t.label)).toEqual(['12 AM', '3 AM', '6 AM', '9 AM', 'Noon', '3 PM', '6 PM', '9 PM']);
+  });
+
+  it('is bright at midday, dim at night, and never dark', () => {
+    expect(daylight(at(12))).toBe(1);
+    expect(daylight(at(2))).toBeCloseTo(0.3);
+    expect(daylight(at(19))).toBeLessThan(1);
+  });
+
+  it('draws longer talks taller, within limits', () => {
+    expect(barCells(0)).toBe(3);
+    expect(barCells(40)).toBeGreaterThan(barCells(8));
+    expect(barCells(5000)).toBe(14);
+  });
+});
+
+describe('where your words go', () => {
+  it('says plainly what leaves the computer for each setup', () => {
+    expect(routeSentence({ preset: 'claude', speech: 'groq' })).toBe('Your recording goes to Groq, then the words go to Claude.');
+    expect(routeSentence({ preset: 'fast', speech: 'groq' })).toBe('Your recording and your words go to Groq.');
+    expect(routeSentence({ preset: 'private', speech: 'groq' })).toBe('Your recording goes to Groq. The rest stays on this computer.');
+    expect(routeSentence({ preset: 'private', speech: 'local' })).toBe('Everything stays on this computer.');
   });
 });

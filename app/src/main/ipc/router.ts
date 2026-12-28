@@ -53,7 +53,7 @@ export interface IpcRouter {
  */
 const DASHBOARD_ONLY_PREFIXES = [
   'secrets:', 'settings:update', 'history:', 'knowledge:', 'dictionary:', 'documents:', 'chat:',
-  'notes:', 'reminders:', 'insights:', 'data:', 'providers:', 'hotkeys:', 'permissions:', 'app:info',
+  'notes:', 'reminders:', 'insights:', 'data:', 'providers:', 'hotkeys:', 'permissions:', 'app:info', 'trail:',
 ] as const;
 
 const isDashboardOnly = (channel: string): boolean =>
@@ -63,6 +63,7 @@ export function defaultAllow(channel: InvokeChannel): readonly WindowKind[] {
   if (channel.startsWith('engine:')) return ['engine'];
   if (channel.startsWith('leafy:')) return ['leafy'];
   if (channel === 'island:pointer') return ['island'];
+  if (channel.startsWith('guide:')) return ['guide'];
   if (isDashboardOnly(channel)) return ['dashboard'];
   return RENDERER_WINDOWS;
 }

@@ -1,4 +1,5 @@
 /** Window-wide presentation state derived from settings: theme, text size, motion and calm mode. */
+import { useReducedMotion } from '../lib/hooks/useReducedMotion';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Settings } from '@shared/settings';
 import type { FogLabel } from '@shared/types';
@@ -28,12 +29,6 @@ export function useCalm(): boolean {
 
 export function isCalm(mode: Settings['appearance']['calmMode'], fog: FogLabel | null): boolean {
   return mode === 'on' || (mode === 'auto' && fog === 'foggy');
-}
-
-export function resolveReduceMotion(mode: Settings['appearance']['reduceMotion']): boolean | undefined {
-  if (mode === 'on') return true;
-  if (mode === 'off') return false;
-  return undefined;
 }
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
@@ -68,9 +63,10 @@ export function PresentationProvider({ settings, children }: { readonly settings
     root.dataset.calm = calm ? 'on' : 'off';
   }, [theme, systemDark, textScale, calm, reduceMotion]);
 
+  const still = useReducedMotion(reduceMotion);
   const value = useMemo<Presentation>(
-    () => ({ calm, reduceMotion: resolveReduceMotion(reduceMotion), latestFog }),
-    [calm, reduceMotion, latestFog],
+    () => ({ calm, reduceMotion: still, latestFog }),
+    [calm, still, latestFog],
   );
   return <PresentationContext.Provider value={value}>{children}</PresentationContext.Provider>;
 }

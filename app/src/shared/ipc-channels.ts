@@ -64,6 +64,10 @@ export const INVOKE_CHANNELS = [
   'leafy:menu',
   'leafy:position',
   'island:pointer',
+  'trail:status',
+  'trail:forget',
+  'guide:view',
+  'guide:painted',
   'window:open',
   'window:close',
   'window:minimize',
@@ -92,6 +96,7 @@ export const EVENT_CHANNELS = [
   'navigate',
   'palette:open',
   'engine:command',
+  'guide:changed',
   'toast',
 ] as const;
 

@@ -135,3 +135,26 @@ export function sttModelFor(providerId: SttProviderId, current: string): string 
 export function providerName(id: string): string {
   return PROVIDERS.find((p) => p.id === id)?.name ?? id;
 }
+
+export const EXCLUSIONS_MAX = 50;
+export const EXCLUSION_LENGTH_MAX = 80;
+
+/** "Messages, bank" → ['Messages', 'bank'], without blanks or repeats. */
+export function parseExclusions(value: string): readonly string[] {
+  const items = value.split(/[,\n]/).map((item) => item.trim()).filter(Boolean);
+  return items.filter((item, index) => items.findIndex((other) => other.toLowerCase() === item.toLowerCase()) === index);
+}
+
+export const formatExclusions = (items: readonly string[]): string => items.join(', ');
+
+export function validateExclusions(value: string): string | null {
+  const items = parseExclusions(value);
+  if (items.length > EXCLUSIONS_MAX) return `Use ${EXCLUSIONS_MAX} entries or fewer.`;
+  return items.some((item) => item.length > EXCLUSION_LENGTH_MAX) ? `Keep each entry to ${EXCLUSION_LENGTH_MAX} characters or fewer.` : null;
+}
+
+/** Choices for how long "Where was I?" remembers; keeps an unusual saved value selectable. */
+export function trailRetentionOptions(current: number): readonly { readonly value: string; readonly label: string }[] {
+  const hours = [...new Set([1, 2, 4, 8, 12, current])].sort((a, b) => a - b);
+  return hours.map((value) => ({ value: String(value), label: value === 1 ? '1 hour' : `${value} hours` }));
+}

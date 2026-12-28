@@ -90,6 +90,12 @@ export function resizeAnchored(rect: Rect, size: Size, area: Rect): Rect {
   return clampToArea({ x, y, width: size.width, height: size.height }, area);
 }
 
+/** A screen rect in the coordinates of a window whose content starts at `origin`. */
+export const relativeTo = (rect: Rect, origin: Point): Rect => ({ x: rect.x - origin.x, y: rect.y - origin.y, width: rect.width, height: rect.height });
+
+export const containsPoint = (rect: Rect, point: Point): boolean =>
+  point.x >= rect.x && point.x < rect.x + rect.width && point.y >= rect.y && point.y < rect.y + rect.height;
+
 export function rectsIntersect(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }

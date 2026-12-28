@@ -63,15 +63,19 @@ Shadows: none on flat UI; lifted objects only (keycaps, floating windows):
 - Only animate `transform`, `opacity`, `filter`. Never `transition: all`.
 
 ## Components (recipes)
-- **Buttons:** primary = pill 44–48 px, `--ink` on `--bg` inverted (light pill, dark text) or
-  `--accent` for the single most important action in a view; ghost = `rgb(255 255 255 / .07)` →
-  `.12` on hover; `:active { transform: scale(.98) }`; hover effects inside `@media (hover:hover)`.
+- **Buttons:** filled buttons are keys: a lit face with an edge below, and they go down when
+  pressed. One green (`accent`) key per page for the main action. Delete is a plain key with red
+  text. Hover effects inside `@media (hover:hover)`.
+- **Pages:** title, then the ground line with Leafy standing on it (`<Page pose>`). Content sits on
+  the page, not in cards. Rows light up under the pointer; the chosen row is tinted and outlined.
+- **Leaf light (`LightField`):** only on the intro, setup and Home. Words on it are always light.
+- **Glass drop (`GlassDrop`):** only for the talk button.
 - **Cards:** `--surface-1`, radius 18, no border; hover brightens tone one step (no lift).
 - **Segmented control:** track `rgb(255 255 255 / .05)`, thumb `--surface-4` sliding with a shared
   `layoutId` spring.
 - **Keycap (`<Kbd>`):** `--surface-2`, radius 8–12, inset top highlight, mono label.
-- **Icons:** lucide-react, `strokeWidth={1.75}`, 18–20 px, optionally inside 32 px chips
-  (`radius 10`, `rgb(255 255 255 / .07)`).
+- **Icons:** Leafy's own pixel icons (`ui/icons.tsx`, 12 cells, two tones). lucide-react only for
+  small marks such as close, warning and external link.
 - **Toasts/status:** `aria-live="polite"`, never steal focus, stay until read for errors.
 - **Empty states:** Leafy pose + one sentence + one action.
 

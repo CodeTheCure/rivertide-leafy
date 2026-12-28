@@ -1,44 +1,32 @@
-/** Usage figures: the KPI row of stat tiles and the top-apps bar list. */
-import type { ReactNode } from 'react';
+/** Usage figures: the line of counts and the top-apps bar list. */
 import type { UsageSummary } from '@shared/types';
-import { Card } from '../../../ui/components';
 import { formatCompact, formatCount, pluralize } from '../../../lib/format';
 import { modeSplit, type LabelledCount, type RangeDays } from './series';
 
 const PERCENT = 100;
 
-function StatTile({ label, value, caption }: { readonly label: string; readonly value: ReactNode; readonly caption?: string }) {
-  return (
-    <Card padding="tight" className="ins-tile">
-      <dt className="ins-tile__label">{label}</dt>
-      <dd className="ins-tile__value">{value}</dd>
-      {caption ? <dd className="ins-tile__caption">{caption}</dd> : null}
-    </Card>
-  );
-}
-
-/** Words, sessions, streak and the dictation / ask / command split for the chosen range. */
+/**
+ * The counts as one line, not a row of tiles. There is no streak on purpose: a gap can simply mean
+ * someone was too ill to talk.
+ */
 export function KpiRow({ usage, days }: { readonly usage: UsageSummary; readonly days: RangeDays }) {
-  const range = `in the last ${days} days`;
+  const counts = [
+    { label: 'Words', text: formatCompact(usage.totals.words) },
+    { label: 'Sessions', text: formatCount(usage.totals.sessions) },
+    ...modeSplit(usage.totals).map((mode) => ({ label: mode.label, text: formatCount(mode.value) })),
+  ];
   return (
-    <dl className="ins-kpis">
-      <StatTile label="Words" value={formatCompact(usage.totals.words)} caption={range} />
-      <StatTile label="Sessions" value={formatCount(usage.totals.sessions)} caption={range} />
-      <StatTile label="Streak" value={pluralize(usage.streakDays, 'day')} caption="in a row" />
-      <Card padding="tight" className="ins-tile">
-        <dt className="ins-tile__label">By mode</dt>
-        <dd className="ins-tile__split">
-          <ul>
-            {modeSplit(usage.totals).map((mode) => (
-              <li key={mode.label}>
-                <span>{mode.label}</span>
-                <span className="tabular">{formatCount(mode.value)}</span>
-              </li>
-            ))}
-          </ul>
-        </dd>
-      </Card>
-    </dl>
+    <div className="ins-counts">
+      <dl>
+        {counts.map((count) => (
+          <div key={count.label}>
+            <dt>{count.label}</dt>
+            <dd>{count.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>{`in the last ${days} days`}</p>
+    </div>
   );
 }
 

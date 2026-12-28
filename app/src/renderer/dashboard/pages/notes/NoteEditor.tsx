@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CircleAlert, CircleCheck, Pin, Trash2 } from 'lucide-react';
+import { CircleAlert, CircleCheck } from 'lucide-react';
+import { PinIcon, TrashIcon } from '../../../ui/icons';
 import type { Note } from '@shared/types';
 import { errorMessage, invoke } from '../../../lib/ipc';
 import { currentOs, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
@@ -114,8 +115,8 @@ export function NoteEditor({ note, onCreated, onDelete }: NoteEditorProps) {
       <div className="note-editor__bar">
         <div aria-live="polite"><SaveStatusText status={autosave.status} error={autosave.error} onRetry={requestSave} /></div>
         <div className="note-editor__tools">
-          <IconButton label="Pin note" icon={Pin} aria-pressed={pinned} onClick={() => setPinned((p) => !p)} />
-          {id ? <IconButton label="Delete note" icon={Trash2} variant="danger" onClick={() => onDelete(id)} /> : null}
+          <IconButton label="Pin note" icon={PinIcon} aria-pressed={pinned} onClick={() => setPinned((p) => !p)} />
+          {id ? <IconButton label="Delete note" icon={TrashIcon} variant="danger" onClick={() => onDelete(id)} /> : null}
         </div>
       </div>
       <label htmlFor="note-title" className="visually-hidden">Title</label>

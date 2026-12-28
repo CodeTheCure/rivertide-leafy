@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
-import { Check, ExternalLink, KeyRound, Trash2 } from "lucide-react";
+import { Check, ExternalLink } from 'lucide-react';
+import { KeyIcon, TrashIcon } from '../../../../ui/icons';
 import type { SecretStatus } from "@shared/ipc";
 import type { SecretId } from "@shared/settings";
 import { errorMessage, invoke } from "../../../../lib/ipc";
@@ -110,7 +111,7 @@ export function ProviderKeyCard({ secretId, name, note, keyUrl, isSet, test, onS
         <Field label={`${name} API key`} error={error}>
           <TextInput
             type="password"
-            leadingIcon={KeyRound}
+            leadingIcon={KeyIcon}
             value={draft}
             autoComplete="off"
             spellCheck={false}
@@ -126,7 +127,7 @@ export function ProviderKeyCard({ secretId, name, note, keyUrl, isSet, test, onS
             </Button>
           ) : null}
           {isSet ? (
-            <Button size="sm" variant="danger" icon={Trash2} onClick={() => setConfirmRemove(true)}>Remove key</Button>
+            <Button size="sm" variant="danger" icon={TrashIcon} onClick={() => setConfirmRemove(true)}>Remove key</Button>
           ) : null}
           {keyUrl ? (
             <Button size="sm" variant="quiet" iconEnd={ExternalLink} onClick={() => void openExternal(keyUrl)}>Get a key</Button>
@@ -144,7 +145,7 @@ export function ProviderKeyCard({ secretId, name, note, keyUrl, isSet, test, onS
         actions={
           <>
             <Button onClick={() => setConfirmRemove(false)} disabled={removing}>Keep key</Button>
-            <Button variant="danger-solid" icon={Trash2} loading={removing} onClick={() => void remove()}>Remove key</Button>
+            <Button variant="danger-solid" icon={TrashIcon} loading={removing} onClick={() => void remove()}>Remove key</Button>
           </>
         }
       />

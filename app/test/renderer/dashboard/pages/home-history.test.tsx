@@ -158,8 +158,8 @@ describe('HistoryPage', () => {
 
     cleanup();
     renderUi(<HomePage route={parseRoute('/')} />);
-    const recentHeading = await screen.findByRole('heading', { level: 2, name: /Recent activity/ });
-    expect(recentHeading.textContent).toBe('Recent activity');
+    const recentHeading = await screen.findByRole('heading', { level: 2, name: /What you’ve said/ });
+    expect(recentHeading.textContent).toBe('What you’ve said');
     expect(screen.getByText(/Nothing yet today\. Press Ctrl\+Shift\+D/)).toBeTruthy();
   });
 

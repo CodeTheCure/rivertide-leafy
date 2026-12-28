@@ -3,12 +3,16 @@ import { CircleAlert, CircleCheck, CircleDashed, ExternalLink, PlugZap } from 'l
 import type { ProviderTestResult, SecretStatus } from '@shared/ipc';
 import { invoke } from '../../../lib/ipc';
 import { Button, Field, ICON_STROKE, Skeleton, TextInput, cx } from '../../../ui/components';
+import { ProviderLogo, type ProviderMark } from '../../../ui/ProviderLogo';
 import { useSettings, useUpdateSettings } from '../../state/settings-store';
 import { formatTestResult, secretIdFor, type ProviderNeed } from './ai-presets';
 import { InlineError } from './step-frame';
 import { useAsyncAction } from './use-async-action';
 
 const KEY_MAX = 500;
+
+const MARKS = { anthropic: 'claude', groq: 'groq', ollama: 'ollama' } as const satisfies Record<string, ProviderMark>;
+const isMark = (id: string): id is keyof typeof MARKS => id in MARKS;
 
 /** "Claude (Anthropic)" → "Claude". */
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/, '');
@@ -104,6 +108,7 @@ export function ProviderRow({ need, secrets, onSecrets }: ProviderRowProps) {
   return (
     <section className="onb-provider" aria-labelledby={titleId}>
       <div className="onb-provider__head">
+        {isMark(need.providerId) ? <span className="onb-provider__logo"><ProviderLogo name={MARKS[need.providerId]} size={22} /></span> : null}
         <div className="onb-provider__text">
           <h3 id={titleId} className="onb-provider__title">{need.info.name}</h3>
           <p className="onb-provider__purpose">{need.purpose}</p>

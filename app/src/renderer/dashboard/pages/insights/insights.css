@@ -56,62 +56,31 @@
   color: var(--ink-muted);
 }
 
-/* ---------- Stat tiles ---------- */
-.ins-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.ins-tile {
+/* ---------- Counts ---------- */
+.ins-counts,
+.ins-counts dl {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ins-tile dd {
+  flex-wrap: wrap;
+  gap: 4px var(--space-6);
   margin: 0;
+  font-size: var(--text-lg);
 }
 
-.ins-tile__label {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
-
-/* Big standalone figures keep proportional digits; tabular is for columns. */
-.ins-tile__value {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  font-variant-numeric: proportional-nums;
-}
-
-.ins-tile__caption {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
-
-.ins-tile__split ul {
-  display: grid;
-  gap: 2px;
-  margin-top: var(--space-1);
-  list-style: none;
-}
-
-.ins-tile__split li {
+.ins-counts dl div {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
+  flex-direction: row-reverse;
+  gap: 6px;
+}
+
+.ins-counts dt,
+.ins-counts p {
   color: var(--ink-muted);
 }
 
-.ins-tile__split li span:last-child {
-  color: var(--ink);
-  font-weight: 600;
+.ins-counts dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Figures ---------- */
@@ -276,4 +245,29 @@
 .ins-disclaimer svg {
   flex-shrink: 0;
   margin-top: 2px;
+}
+
+/* Charts sit on the page; the sentence about today is the largest thing here. */
+.ins-section .rt-card {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.ins-stack {
+  gap: var(--space-8);
+}
+
+.ins-usage-grid,
+.ins-multiples {
+  gap: var(--space-8);
+}
+
+.ins-section .ins-reading__text {
+  max-width: 20em;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 620;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
 }

@@ -12,6 +12,7 @@ import { registerDataHandlers, type DataHandlerDeps } from './handlers/data';
 import { registerDictionaryHandlers } from './handlers/dictionary';
 import { registerDocumentsHandlers } from './handlers/documents';
 import { registerEngineHandlers } from './handlers/engine';
+import { registerGuideHandlers } from './handlers/guide';
 import { registerHistoryHandlers } from './handlers/history';
 import { registerHotkeysHandlers } from './handlers/hotkeys';
 import { registerInsightsHandlers } from './handlers/insights';
@@ -26,6 +27,7 @@ import { registerRemindersHandlers } from './handlers/reminders';
 import { registerSecretsHandlers } from './handlers/secrets';
 import { registerSettingsHandlers } from './handlers/settings';
 import { registerSystemHandlers } from './handlers/system';
+import { registerTrailHandlers } from './handlers/trail';
 import { registerVoiceHandlers } from './handlers/voice';
 import { registerWindowHandlers } from './handlers/window';
 import { createIpcRouter, type IpcMainLike } from './router';
@@ -50,6 +52,8 @@ export function handlerModules(deps: DataHandlerDeps): readonly (readonly [strin
     ['system', registerSystemHandlers],
     ['leafy', registerLeafyHandlers],
     ['island', registerIslandHandlers],
+    ['trail', registerTrailHandlers],
+    ['guide', registerGuideHandlers],
     ['engine', registerEngineHandlers],
     // voice / agent agent
     ['voice', registerVoiceHandlers],

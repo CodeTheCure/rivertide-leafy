@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
-import { Info, Keyboard, Lock, Mic, ShieldCheck, SlidersHorizontal, Sparkles, Sprout, type LucideIcon } from 'lucide-react';
+import { Info, type LucideIcon } from 'lucide-react';
+import { KeyboardIcon, LockIcon, MicIcon, SettingsIcon, ShieldIcon, SparkIcon, SproutIcon, type AppIcon } from '../../../ui/icons';
 import { navigate } from '../../../lib/router';
 import { ICON_STROKE } from '../../../ui/components';
 import { useCalm } from '../../app-context';
@@ -28,14 +29,14 @@ const SECTION_VIEWS: Readonly<Record<SettingsSectionId, ComponentType>> = {
   about: AboutSection,
 };
 
-const SECTION_ICONS: Readonly<Record<SettingsSectionId, LucideIcon>> = {
-  general: SlidersHorizontal,
-  voice: Mic,
-  shortcuts: Keyboard,
-  ai: Sparkles,
-  leafy: Sprout,
-  'leafy-permissions': ShieldCheck,
-  privacy: Lock,
+const SECTION_ICONS: Readonly<Record<SettingsSectionId, AppIcon>> = {
+  general: SettingsIcon,
+  voice: MicIcon,
+  shortcuts: KeyboardIcon,
+  ai: SparkIcon,
+  leafy: SproutIcon,
+  'leafy-permissions': ShieldIcon,
+  privacy: LockIcon,
   about: Info,
 };
 
@@ -74,7 +75,7 @@ export function SettingsPage({ route }: PageComponentProps) {
   const active = resolveSection(route.section);
   const Section = SECTION_VIEWS[active];
   return (
-    <Page title="Settings" actions={<SavedIndicator />}>
+    <Page title="Settings" pose="coffee" actions={<SavedIndicator />}>
       <div className="settings-layout">
         <SettingsNav active={active} calm={calm} />
         <div className="settings-content">

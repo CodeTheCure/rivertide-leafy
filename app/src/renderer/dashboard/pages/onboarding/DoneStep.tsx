@@ -4,8 +4,18 @@ import { Button } from '../../../ui/components';
 import { currentOs, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
 import { useSettings, useUpdateSettings } from '../../state/settings-store';
 import { InlineError, StepFooter, StepHeader } from './step-frame';
-import { StepLeafy } from './StepLeafy';
+import { LeafySprite } from '@rivertide/leafy';
+import { ArrowIcon } from '../../../ui/icons';
+import { Stage } from './Stage';
 import { useAsyncAction } from './use-async-action';
+
+const FIRST_WORDS = [
+  'Remind me to drink some water at three',
+  'Make a note: ask about the rash on Monday',
+  'What did I say about my appointment?',
+] as const;
+
+const PLANTED = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
 
 export function DoneStep() {
   const settings = useSettings();
@@ -29,7 +39,6 @@ export function DoneStep() {
   return (
     <>
       <StepHeader
-        leading={<StepLeafy mood="celebrate" label="Leafy celebrating" />}
         lede={
           useFn
             ? "Hold fn whenever you want to write. Leafy is in the corner if you need a hand."
@@ -38,14 +47,27 @@ export function DoneStep() {
               : "Use your dictation shortcut whenever you want to write. Leafy is in the corner if you need a hand."
         }
       />
+      <div className="onb-first">
+        <h2 className="onb-section-title">Good first things to say</h2>
+        <ul>
+          {FIRST_WORDS.map((line) => <li key={line}>“{line}”</li>)}
+        </ul>
+      </div>
       <StepFooter
         note={finish.error ? <InlineError>{finish.error}</InlineError> : null}
         primary={(
-          <Button variant="accent" size="lg" loading={finish.pending} onClick={() => void open()}>
+          <Button variant="accent" size="lg" iconEnd={ArrowIcon} loading={finish.pending} onClick={() => void open()}>
             Open Leafy
           </Button>
         )}
       />
+      <Stage>
+        <div className="onb-bloom">
+          <LeafySprite pose="bloom" scale={12} label="Leafy in flower" />
+          <span className="onb-scene__shadow" />
+          <p>Planted {PLANTED.format(new Date())}</p>
+        </div>
+      </Stage>
     </>
   );
 }

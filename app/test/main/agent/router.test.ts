@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeUtterance, parseIntent, type Intent, type RouterContext } from '../../../src/main/agent/router';
+import { normalizeUtterance, parseIntent, parseOfferAnswer, type Intent, type RouterContext } from '../../../src/main/agent/router';
 
 // Thursday 15 October 2026, 2:03 PM local time.
 const NOW = new Date(2026, 9, 15, 14, 3, 0);
@@ -202,4 +202,65 @@ describe('parseIntent — near misses go to the LLM', () => {
     for (let i = 0; i < 200; i += 1) parse('remind me to call Dr. Lee tomorrow at 9');
     expect((performance.now() - started) / 200).toBeLessThan(5);
   });
+});
+
+describe('parseIntent — where was I', () => {
+  it.each([
+    'where was I?', 'Where was I just now?', 'what was I doing', 'What was I just doing?', 'what was I working on', 'where did I leave off',
+    'I lost my train of thought', 'I’ve lost track of what I was doing', 'remind me what I was doing', 'remind me where I was',
+    'Leafy, what was I up to?', 'okay what was I doing before', 'I forgot what I was doing',
+  ])('"%s" asks for the trail', (text) => {
+    expect(toolOf(text)).toEqual({ tool: 'where_was_i', input: {} });
+  });
+
+  it.each(['where was I born', 'what was I prescribed last week', 'where was the appointment', 'remind me what to bring'])('"%s" is something else', (text) => {
+    expect(toolOf(text)).not.toEqual({ tool: 'where_was_i', input: {} });
+  });
+});
+
+describe('parseIntent — Leafy Guide', () => {
+  const guided = (text: string, guide = { isOn: true, hasStep: false }) => {
+    const intent = parseIntent(text, { ...context, guide });
+    return intent?.kind === 'tool' ? { tool: intent.tool, input: intent.input } : intent;
+  };
+
+  it.each([
+    ['show me where to refill my prescription', 'refill my prescription'],
+    ['Show me where the search box is', 'the search box'],
+    ['point to the print button', 'the print button'],
+    ['where do I click to change my address?', 'change my address'],
+    ['which button do I press to log in', 'log in'],
+  ])('"%s" looks for %j', (text, goal) => {
+    expect(guided(text)).toEqual({ tool: 'show_on_screen', input: { goal } });
+  });
+
+  it('answers "on this page" questions even while it is off, so it can say so', () => {
+    const off = { isOn: false, hasStep: false };
+    expect(guided('where is the search box on this page', off)).toEqual({ tool: 'show_on_screen', input: { goal: 'the search box' } });
+    expect(guided('show me where to refill my prescription', off)).toBeNull();
+  });
+
+  it('only understands "do it", "what\'s next" and "stop" while there is a step', () => {
+    const step = { isOn: true, hasStep: true };
+    for (const text of ['do it for me', 'click it', 'please click that', 'you do it', 'yes, click it']) {
+      expect(guided(text, step)).toEqual({ tool: 'press_on_screen', input: {} });
+      expect(guided(text)).not.toEqual({ tool: 'press_on_screen', input: {} });
+    }
+    expect(guided('what’s next?', step)).toEqual({ tool: 'show_on_screen', input: {} });
+    expect(guided('stop', step)).toEqual({ kind: 'guide-stop' });
+    expect(guided('stop')).toBeNull();
+  });
+
+  it('leaves everyday commands alone while a step is waiting', () => {
+    const step = { isOn: true, hasStep: true };
+    expect(guided('open Spotify', step)).toEqual({ tool: 'open_app', input: { name: 'Spotify' } });
+    expect(guided('stop the music', step)).toEqual({ tool: 'media_control', input: { action: 'pause' } });
+    expect(guided('open the second one', step)).toEqual({ kind: 'follow-up', action: 'open', index: 1 });
+  });
+});
+
+describe('parseOfferAnswer', () => {
+  it.each(['yes', 'Yes please.', 'sure', 'OK', 'go ahead', 'open it'])('"%s" accepts', (text) => expect(parseOfferAnswer(text)).toBe(true));
+  it.each(['no', 'No, thanks', 'not now', 'never mind'])('"%s" declines', (text) => expect(parseOfferAnswer(text)).toBe(false));
+  it.each(['yes and also delete my notes', 'what time is it', ''])('"%s" is neither', (text) => expect(parseOfferAnswer(text)).toBeNull());
 });

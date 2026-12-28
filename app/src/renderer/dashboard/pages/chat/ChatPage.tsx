@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '../../../ui/icons';
 import { errorMessage, invoke, platform } from '../../../lib/ipc';
 import { navigate } from '../../../lib/router';
 import { Button, cx, toast } from '../../../ui/components';
@@ -56,9 +56,10 @@ export function ChatPage({ route }: PageComponentProps) {
   const busy = chat.stream !== null && chat.stream.status !== 'error';
   return (
     <Page
+      pose="think-dots"
       title="Chat"
       layout="split"
-      actions={calm ? <Button icon={Plus} loading={creating} onClick={() => void create()}>New chat</Button> : undefined}
+      actions={calm ? <Button icon={PlusIcon} loading={creating} onClick={() => void create()}>New chat</Button> : undefined}
     >
       {sessions.error ? <PageError message={sessions.error} onRetry={sessions.reload} /> : (
         <div className={cx('chat', calm && 'chat--calm')}>

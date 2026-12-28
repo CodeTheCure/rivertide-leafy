@@ -15,7 +15,7 @@
   --surface-4: #2c2f2d;
   --ink: #f2f4f1;
   --ink-muted: rgb(242 244 241 / 0.64);
-  --ink-faint: rgb(242 244 241 / 0.42);
+  --ink-faint: rgb(242 244 241 / 0.56);
   --ink-ghost: rgb(242 244 241 / 0.24);
   --hairline: rgb(255 255 255 / 0.08);
   --hairline-strong: rgb(255 255 255 / 0.14);
@@ -24,6 +24,13 @@
   --accent: #8fd27a;
   --accent-strong: #5cbf4a;
   --accent-ink: #0d1f0b;
+  --accent-deep: #06180a;
+  --ink-on-glass: #f2f4f1;
+  /* Leaf light: the sun through the leaves, and the shade under them. */
+  --sun: #ffd98a;
+  --leaf-deep: #0d3a20;
+  --claude: #d97757;
+  --groq: #f55036;
   --accent-soft: rgb(143 210 122 / 0.14);
   --ask: #ff8a3d;
   --warn: #e9a21a;
@@ -63,17 +70,19 @@
   --surface-4: #d9d9d2;
   --ink: #111311;
   --ink-muted: #5c605c;
-  --ink-faint: #7a7e7a;
+  --ink-faint: #666a66;
   --ink-ghost: rgb(17 19 17 / 0.28);
   --hairline: rgb(17 19 17 / 0.1);
   --hairline-strong: rgb(17 19 17 / 0.18);
   --ghost-fill: rgb(17 19 17 / 0.05);
   --ghost-fill-hover: rgb(17 19 17 / 0.09);
-  --accent: #3f8f35;
-  --accent-strong: #2e7a26;
+  --accent: #2f7427;
+  --accent-strong: #265f1f;
   --accent-ink: #ffffff;
   --accent-soft: rgb(63 143 53 / 0.12);
   --focus: #2e7a26;
+  --ask: #a8480c;
+  --warn: #8a5a00;
   --shadow-window: 0 0 0 1px rgb(17 19 17 / 0.08), 0 24px 60px -12px rgb(0 0 0 / 0.25);
 }
 

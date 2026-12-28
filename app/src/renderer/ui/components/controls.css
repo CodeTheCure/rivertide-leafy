@@ -308,7 +308,7 @@
 
 .rt-segmented__item {
   position: relative;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--space-4);
   border: 0;
   border-radius: 10px;

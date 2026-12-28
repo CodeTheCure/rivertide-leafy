@@ -10,9 +10,9 @@
  */
 import type {
   AgentActionSummary, AgentEvent, AudioLevel, ChatEvent, ChatSession, ChatSummary, DataDomain, DictionaryEntry,
-  DocumentMeta, DynamicsSummary, Fact, FactCategory, FactSource, FogReading, FrontmostApp, HistoryItem,
+  DocumentMeta, DynamicsSummary, Fact, FactCategory, FactSource, FogReading, FrontmostApp, GuideView, HistoryItem,
   HotkeyStatus, Id, KnowledgeGraph, LeafyCue, Note, PermissionStatus, Reminder, SearchResult, SpeechStats,
-  Toast, UsageSummary, VoiceMode, VoiceSnapshot, VoiceSource,
+  Toast, TrailStatus, UsageSummary, VoiceMode, VoiceSnapshot, VoiceSource,
 } from '../shared/types';
 import type { EngineCommand, EventPayload, ProviderTestResult, SecretStatus, CaptureEndReason } from '../shared/ipc';
 import type { EventChannel } from '../shared/ipc-channels';
@@ -54,6 +54,8 @@ export interface BusEvents {
   'voice:completed': { readonly item: HistoryItem; readonly stats: SpeechStats | null };
   'reminder:fired': Reminder;
   'clap': { readonly at: number };
+  /** Leafy Guide started or stopped (Esc belongs to it while active). */
+  'guide:active': { readonly active: boolean };
 }
 
 export interface EventBus {
@@ -76,7 +78,7 @@ export interface SecretsService {
   isEncryptionAvailable(): boolean;
 }
 
-export type WindowKind = 'dashboard' | 'island' | 'leafy' | 'palette' | 'engine';
+export type WindowKind = 'dashboard' | 'island' | 'leafy' | 'palette' | 'engine' | 'guide';
 
 export interface WindowsService {
   start(): Promise<void>;
@@ -88,11 +90,27 @@ export interface WindowsService {
     moveTo(x: number, y: number): void; persistPosition(): void; position(): { x: number; y: number; corner: 'left' | 'right' };
     popupMenu(): void; applySize(size: Settings['leafy']['size']): void;
   };
+  /** The Leafy Guide overlay: never takes focus and never catches a click. */
+  readonly guide: {
+    /** Resolves true once the scene is really on screen; false when it could not be shown. */
+    show(scene: GuideScene): Promise<boolean>;
+    hide(): void;
+    view(): GuideView;
+    painted(seq: number): void;
+    /** True when the point is on something of Leafy's that can be clicked (island, palette, Leafy). */
+    isOverLeafy(): boolean;
+  };
   readonly engine: { send(command: EngineCommand): void; isReady(): boolean; markReady(): void };
   broadcast<C extends EventChannel>(channel: C, payload: EventPayload<C>): void;
   /** Identifies which of our windows sent an IPC message (null = not ours → reject). */
   kindOf(webContentsId: number): WindowKind | null;
 }
+
+/** What the overlay should show; `x`/`y` are screen points (top-left of the main display is 0,0). */
+export type GuideScene =
+  | { readonly kind: 'status'; readonly tone: 'reading' | 'acting' | 'notice'; readonly text: string; readonly near: ScreenRect | null }
+  | { readonly kind: 'highlight'; readonly text: string; readonly target: ScreenRect };
+export interface ScreenRect { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 
 export type PermissionKind = 'microphone' | 'accessibility' | 'input-monitoring' | 'automation' | 'screen';
 
@@ -197,9 +215,51 @@ export interface VoiceService {
 export interface AgentService {
   ask(text: string, source: 'palette' | 'leafy' | 'dashboard' | 'voice'): { runId: Id };
   /** Runs a full command and resolves with the final reply (used by voice). */
-  run(text: string, source: 'voice' | 'palette' | 'leafy' | 'dashboard'): Promise<{ runId: Id; reply: string; ok: boolean; actions: readonly AgentActionSummary[] }>;
+  run(text: string, source: 'voice' | 'palette' | 'leafy' | 'dashboard'): Promise<{ runId: Id; reply: string; ok: boolean; actions: readonly AgentActionSummary[]; ephemeral?: boolean }>;
   confirm(runId: Id, callId: Id, approved: boolean): void;
   cancel(runId: Id): void;
+}
+
+/** "Where was I?" (main/trail). Everything is kept in memory only and is gone when Leafy quits. */
+export interface TrailService {
+  start(): void;
+  stop(): void;
+  status(): TrailStatus;
+  /** Erases the whole trail now. */
+  forget(): void;
+  answer(options: { readonly allowAi: boolean; readonly signal?: AbortSignal }): Promise<TrailAnswer>;
+}
+
+export interface TrailAnswer {
+  readonly text: string;
+  /** The app offered in `text`, when there is one. */
+  readonly reopen: { readonly name: string; readonly bundleId: string } | null;
+}
+
+/** Leafy Guide (main/guide): points at one control, and presses it only when the person says so. */
+export interface GuideService {
+  stop(): void;
+  /** True while there is a step to follow up on ("do it for me", "what's next"). */
+  hasStep(): boolean;
+  /** Finds the control for `goal` (null = the next step of the last goal) and highlights it. */
+  point(goal: string | null, options: GuideRunOptions): Promise<GuideReply>;
+  /** Prepares pressing the current step. Nothing is pressed until `run`. */
+  preparePress(options: { readonly byPerson: boolean; readonly fromPalette: boolean }): GuidePress | GuideReply;
+  dismiss(reason: 'escape' | 'asked' | 'off'): void;
+}
+export interface GuideRunOptions { readonly signal: AbortSignal; readonly fromPalette: boolean }
+export interface GuideReply { readonly ok: boolean; readonly text: string }
+export interface GuidePress {
+  readonly title: string;
+  /** Names the control and the app. */
+  readonly confirmText: string;
+  /** True when no setting may skip the question. */
+  readonly mustConfirm: boolean;
+  /** Aborts when the person takes over while Leafy waits for a yes. */
+  readonly signal: AbortSignal;
+  run(signal: AbortSignal): Promise<GuideReply>;
+  /** Always called when the question was declined or the press is over. */
+  release(): void;
 }
 
 export interface HotkeysService {
@@ -328,6 +388,8 @@ export interface AppContext {
   readonly reminders: RemindersService;
   readonly insights: InsightsService;
   readonly palette: PaletteService;
+  readonly trail: TrailService;
+  readonly guide: GuideService;
 }
 
 /**
@@ -342,6 +404,7 @@ export interface AppContext {
  *                   createDocumentsService main/knowledge/documents.ts · createSearchIndex main/knowledge/search-index.ts
  *                   createChatService main/chat/index.ts · createRemindersService main/scheduler/index.ts
  *                   createInsightsService main/analytics/index.ts · createPaletteService main/palette/index.ts
+ *   where was I   : createTrailService main/trail/index.ts · createGuideService main/guide/index.ts
  * Each factory: `export function createX(ctx: AppContext): X`.
  */
 export type ServiceFactory<T> = (ctx: AppContext) => T;

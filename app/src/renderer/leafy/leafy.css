@@ -86,10 +86,6 @@ body {
   gap: 4px;
   padding: 4px;
   border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  box-shadow:
-    0 0 0 1px var(--hairline-strong),
-    var(--shadow-lifted);
   pointer-events: auto;
   transform-origin: 50% 100%;
   transition:
@@ -139,25 +135,30 @@ body {
   transform: scale(0.96);
 }
 
+.lf-tool svg,
+.lf-tool canvas {
+  transition: transform 260ms var(--ease);
+}
+
 .lf-tool--mic {
-  background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--accent-deep);
 }
 
 .lf-tool--mic[data-state='busy'] {
-  background: var(--surface-4);
-  color: var(--ink);
+  color: var(--ink-on-glass);
 }
 
 @media (hover: hover) {
   .lf-tool:hover {
-    background: var(--ghost-fill-hover);
     color: var(--ink);
   }
 
+  .lf-tool:hover svg {
+    transform: translateY(-1px) scale(1.1);
+  }
+
   .lf-tool--mic:hover {
-    background: var(--accent-strong);
-    color: var(--accent-ink);
+    color: var(--accent-deep);
   }
 }
 
@@ -308,4 +309,9 @@ body {
   to {
     opacity: 1;
   }
+}
+
+/* A button's name shows above the speech bubble, not behind it. */
+.lf-toolbar:has(.rt-tooltip) {
+  z-index: 4;
 }

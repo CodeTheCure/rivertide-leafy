@@ -3,7 +3,7 @@
  * routes main → renderer events. Overlays, palette and engine are created in `start()`; the
  * dashboard is created on first use.
  */
-import { app, type BrowserWindow } from 'electron';
+import { app, screen, type BrowserWindow } from 'electron';
 import type { EngineCommand, EventPayload } from '../../shared/ipc';
 import type { EventChannel } from '../../shared/ipc-channels';
 import type { Toast } from '../../shared/types';
@@ -12,6 +12,8 @@ import type { AppContext, WindowKind, WindowsService } from '../services';
 import { sendIfLoaded, sendWhenLoaded, type WindowEnv } from './common';
 import { createDashboard, type DashboardController } from './dashboard';
 import { createEngine, type EngineController } from './engine';
+import { containsPoint } from './geometry';
+import { createGuide, type GuideController } from './guide';
 import { createIsland, type IslandController } from './island';
 import { createLeafy, LEAFY_STORE, validateLeafyFile, type LeafyController, type LeafyFile } from './leafy';
 import { leafyMenuTemplate, type LeafyMenuActions } from './leafy-menu';
@@ -41,6 +43,7 @@ export function createWindowsService(ctx: AppContext, options: WindowsServiceOpt
   const kinds = new Map<number, WindowKind>();
   let overlays: Overlays | null = null;
   let dashboardCtl: DashboardController | null = null;
+  let guideCtl: GuideController | null = null;
   let quitting = false;
   let earlyToasts: readonly Toast[] = [];
   let earlyEngine: readonly EngineCommand[] = [];
@@ -66,6 +69,23 @@ export function createWindowsService(ctx: AppContext, options: WindowsServiceOpt
     return dashboardCtl;
   };
 
+  /** Created on first use: most people never turn Leafy Guide on. */
+  const guide = (): GuideController => {
+    guideCtl ??= createGuide(env());
+    return guideCtl;
+  };
+
+  // The island and Leafy sit in larger see-through windows: only their visible parts take clicks.
+  const interactive = { island: false, leafy: false };
+  const isOverLeafy = (): boolean => {
+    if ((interactive.island && windowOf('island')?.isVisible()) || (interactive.leafy && windowOf('leafy')?.isVisible())) return true;
+    const point = screen.getCursorScreenPoint();
+    return (['dashboard', 'palette'] as const).some((kind) => {
+      const win = windowOf(kind);
+      return win !== null && win.isVisible() && containsPoint(win.getBounds(), point);
+    });
+  };
+
   const requireOverlays = (what: string): Overlays | null => {
     if (!overlays) log().warn('window used before windows.start()', { what });
     return overlays;
@@ -73,6 +93,7 @@ export function createWindowsService(ctx: AppContext, options: WindowsServiceOpt
 
   const windowOf = (kind: WindowKind): BrowserWindow | null => {
     if (kind === 'dashboard') return dashboardCtl?.current() ?? null;
+    if (kind === 'guide') return guideCtl?.current() ?? null;
     return overlays?.[kind].current() ?? null;
   };
 
@@ -148,18 +169,31 @@ export function createWindowsService(ctx: AppContext, options: WindowsServiceOpt
     island: {
       show: () => requireOverlays('island.show')?.island.show(),
       hide: () => overlays?.island.hide(),
-      setInteractive: (interactive) => overlays?.island.setInteractive(interactive),
+      setInteractive: (isInteractive) => {
+        interactive.island = isInteractive;
+        overlays?.island.setInteractive(isInteractive);
+      },
     },
     leafy: {
       show: () => requireOverlays('leafy.show')?.leafy.show(),
       hide: () => overlays?.leafy.hide(),
       isVisible: () => overlays?.leafy.isVisible() ?? false,
-      setInteractive: (interactive) => overlays?.leafy.setInteractive(interactive),
+      setInteractive: (isInteractive) => {
+        interactive.leafy = isInteractive;
+        overlays?.leafy.setInteractive(isInteractive);
+      },
       moveTo: (x, y) => overlays?.leafy.moveTo(x, y),
       persistPosition: () => overlays?.leafy.persistPosition(),
       position: () => overlays?.leafy.position() ?? { x: 0, y: 0, corner: 'right' },
       popupMenu: () => overlays?.leafy.popupMenu(),
       applySize: (size) => overlays?.leafy.applySize(size),
+    },
+    guide: {
+      show: (scene) => guide().show(scene),
+      hide: () => guideCtl?.hide(),
+      view: () => guideCtl?.view() ?? { kind: 'hidden', seq: 0 },
+      painted: (seq) => guideCtl?.painted(seq),
+      isOverLeafy,
     },
     engine: {
       send(command) {
@@ -177,6 +211,7 @@ export function createWindowsService(ctx: AppContext, options: WindowsServiceOpt
       overlays?.leafy.destroy();
       overlays?.palette.destroy();
       overlays?.engine.destroy();
+      guideCtl?.destroy();
       dashboardCtl?.destroy();
     },
   };

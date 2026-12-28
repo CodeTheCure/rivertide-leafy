@@ -14,12 +14,14 @@ import { executeCall, type ExecutorDeps } from './executor';
 import { newId } from './ids';
 import { runAgentLoop, type LoopLimits } from './loop';
 import { effectivePolicy } from './policy';
-import { parseIntent, type Intent } from './router';
-import { availableTools, createAllTools, toToolSpecs, type AnyTool } from './tools';
-import type { ToolContext } from './tools/types';
+import { parseIntent, parseOfferAnswer, type Intent } from './router';
+import { availableTools, createAllTools, modelTools, toToolSpecs, type AnyTool } from './tools';
+import { EPHEMERAL_NOTE, type ToolContext, type ToolOffer } from './tools/types';
 
 export const CONFIRM_TIMEOUT_MS = 60_000;
 export const TOOL_TIMEOUT_MS = 15_000;
+/** How long a plain "yes" still answers something Leafy offered. */
+export const OFFER_TTL_MS = 2 * 60_000;
 const CANCELLED = { reply: 'Okay, I stopped.', ok: false, actions: [] } as const;
 
 /** Resolves with the cancelled outcome as soon as the run's signal aborts. */
@@ -43,12 +45,14 @@ interface RunState {
   readonly pending: Map<Id, (approved: boolean) => void>;
 }
 
-export type RunResult = { readonly runId: Id; readonly reply: string; readonly ok: boolean; readonly actions: readonly AgentActionSummary[] };
+export type RunResult = { readonly runId: Id; readonly reply: string; readonly ok: boolean; readonly actions: readonly AgentActionSummary[]; readonly ephemeral?: boolean };
+type Initiator = NonNullable<ToolContext['initiator']>;
 
 export function createAgentService(ctx: AppContext, options: AgentServiceOptions = {}): AgentService {
   const runs = new Map<Id, RunState>();
   const now = options.now ?? (() => new Date());
   const memory: ConversationMemory = createConversationMemory(() => now().getTime());
+  let offer: (ToolOffer & { readonly at: number }) | null = null;
   let registry: ProviderRegistry | null = options.registry ?? null;
   let allTools: readonly AnyTool[] | null = options.tools ?? null;
   const providers = () => (registry ??= createProviderRegistry(ctx));
@@ -72,20 +76,36 @@ export function createAgentService(ctx: AppContext, options: AgentServiceOptions
     });
   }
 
-  function executorFor(runId: Id, state: RunState, source: AgentRunSource, enabled: readonly AnyTool[]): Omit<ExecutorDeps, 'signal'> {
+  function executorFor(runId: Id, state: RunState, source: AgentRunSource, enabled: readonly AnyTool[], initiator: Initiator): Omit<ExecutorDeps, 'signal'> {
     const toolContext = (signal: AbortSignal): ToolContext => ({
-      app: ctx, os: osExtras(ctx.os), now, signal, source, remember: (items) => memory.remember(items),
+      app: ctx, os: osExtras(ctx.os), now, signal, source, initiator, remember: (items) => memory.remember(items),
+      offer: (made) => { offer = { ...made, at: now().getTime() }; },
     });
     return {
       runId,
       tools: new Map(enabled.map((tool) => [tool.name, tool])),
-      policyFor: (tool, tainted) => effectivePolicy(tool, ctx.settings.get().agent.toolPolicy, tainted),
+      policyFor: (tool, tainted, mustConfirm) => effectivePolicy(tool, ctx.settings.get().agent.toolPolicy, tainted, mustConfirm),
       emit: (event) => ctx.bus.emit('agent:event', event),
       confirm: (confirmation, signal) => waitForConfirmation(state, confirmation, signal),
       toolContext,
       toolTimeoutMs: TOOL_TIMEOUT_MS,
       newId: () => newId(),
     };
+  }
+
+  /** What the next run may know about this one. Screen and trail answers are left out. */
+  function keep(text: string, reply: string, ephemeral: boolean): void {
+    memory.commit([{ role: 'user', text }, { role: 'assistant', text: ephemeral ? EPHEMERAL_NOTE : reply, toolCalls: [], native: null }]);
+  }
+
+  /** "yes" / "no" right after Leafy offered something. An offer is good for one request only. */
+  function resolveOffer(text: string): Extract<Intent, { kind: 'tool' }> | 'declined' | null {
+    const made = offer;
+    offer = null;
+    if (!made || now().getTime() - made.at > OFFER_TTL_MS) return null;
+    const accepted = parseOfferAnswer(text);
+    if (accepted === null) return null;
+    return accepted ? { kind: 'tool', tool: made.tool, input: made.input } : 'declined';
   }
 
   /** "open the second one" → a concrete tool intent from the last remembered list. */
@@ -101,35 +121,48 @@ export function createAgentService(ctx: AppContext, options: AgentServiceOptions
 
   async function runIntent(runId: Id, state: RunState, text: string, intent: Extract<Intent, { kind: 'tool' }>, source: AgentRunSource): Promise<Omit<RunResult, 'runId'>> {
     const enabled = availableTools(tools(), ctx.settings.get());
-    const executor = executorFor(runId, state, source, enabled);
+    const executor = executorFor(runId, state, source, enabled, 'person');
     const call = { id: newId(), name: intent.tool, input: intent.input };
     const result = await executeCall({ ...executor, signal: state.controller.signal }, call, false);
     if (state.controller.signal.aborted) return CANCELLED;
     const reply = result.outcome?.summary ?? (result.action ? 'Okay, I didn’t do it.' : 'That’s switched off in Settings.');
-    memory.commit([{ role: 'user', text }, { role: 'assistant', text: reply, toolCalls: [], native: null }]);
-    return { reply, ok: result.outcome?.ok ?? false, actions: result.action ? [result.action] : [] };
+    keep(text, reply, result.ephemeral);
+    return { reply, ok: result.outcome?.ok ?? false, actions: result.action ? [result.action] : [], ephemeral: result.ephemeral };
   }
 
   async function runLlm(runId: Id, state: RunState, text: string, source: AgentRunSource): Promise<Omit<RunResult, 'runId'>> {
     if (!providers().isRoleConfigured('agent')) return { reply: OFFLINE_CAPABILITIES, ok: false, actions: [] };
     const resolved = providers().resolve('agent');
     const settings = ctx.settings.get();
-    const enabled = availableTools(tools(), settings);
+    const enabled = modelTools(tools(), settings);
     const frontmost = await ctx.os.frontmostApp().catch(() => null);
     const result = await runAgentLoop({
       provider: resolved.provider, model: resolved.model, system: AGENT_SYSTEM_PROMPT,
       history: memory.get().messages, userText: text,
       contextText: buildAgentContext({ now: now(), platform: ctx.platform, userName: settings.profile.name, frontmostApp: frontmost?.name ?? null, source }),
-      toolSpecs: toToolSpecs(enabled), executor: executorFor(runId, state, source, enabled), signal: state.controller.signal,
+      toolSpecs: toToolSpecs(enabled), executor: executorFor(runId, state, source, enabled, 'model'), signal: state.controller.signal,
       onText: (delta) => ctx.bus.emit('agent:event', { type: 'text', runId, delta }), limits: options.limits,
     });
-    if (result.stop === 'done' || result.stop === 'max-rounds') memory.commit(result.transcript);
+    if (result.stop === 'done' || result.stop === 'max-rounds') {
+      if (result.ephemeral) keep(text, result.reply, true);
+      else memory.commit(result.transcript);
+    }
     log().info('agent run finished', { runId, stop: result.stop, actions: result.actions.length, providerId: resolved.providerId });
-    return { reply: result.reply, ok: result.ok, actions: result.actions };
+    return { reply: result.reply, ok: result.ok, actions: result.actions, ephemeral: result.ephemeral };
   }
 
   async function route(runId: Id, state: RunState, text: string, source: AgentRunSource): Promise<Omit<RunResult, 'runId'>> {
-    const intent = parseIntent(text, { now: now(), resolveApp: (name) => ctx.os.apps.find(name)?.name ?? null });
+    const answered = resolveOffer(text);
+    if (answered === 'declined') return { reply: 'Okay.', ok: true, actions: [] };
+    if (answered) return runIntent(runId, state, text, answered, source);
+    const intent = parseIntent(text, {
+      now: now(), resolveApp: (name) => ctx.os.apps.find(name)?.name ?? null,
+      guide: { isOn: ctx.settings.get().guide.enabled, hasStep: ctx.guide.hasStep() },
+    });
+    if (intent?.kind === 'guide-stop') {
+      ctx.guide.dismiss('asked');
+      return { reply: 'Okay.', ok: true, actions: [] };
+    }
     const resolved = intent?.kind === 'follow-up' ? resolveFollowUp(intent) : intent;
     if (typeof resolved === 'string') return { reply: resolved, ok: false, actions: [] };
     if (resolved?.kind === 'tool') return runIntent(runId, state, text, resolved, source);
@@ -149,6 +182,7 @@ export function createAgentService(ctx: AppContext, options: AgentServiceOptions
       log().error('agent run failed', { runId, error: error instanceof Error ? error.message : String(error) });
     } finally {
       runs.delete(runId);
+      if (offer && !outcome.reply.includes(offer.mention)) offer = null; // never offered out loud
       ctx.bus.emit('agent:event', { type: 'run-end', runId, text: outcome.reply, ok: outcome.ok });
     }
     return { runId, ...outcome };

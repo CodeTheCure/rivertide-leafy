@@ -19,6 +19,7 @@ import { createHelperHost, helperBinaryPath, type HelperHost } from './native';
 import { createNotifier } from './notify';
 import { electronClipboard } from './clipboard';
 import { createPaster, type Paster } from './paste';
+import { createScreenAccess, readFrontmostWindow } from './screen';
 import { createShortcutsControls } from './shortcuts';
 import { createSystemControls } from './system';
 
@@ -132,6 +133,8 @@ function buildParts(ctx: AppContext): Parts {
     readTextFile: (path) => readFile(path, 'utf8').catch(() => null),
   });
   const extras: OsExtras = {
+    frontmostWindow: async () => (native && helper.isReady() ? readFrontmostWindow(native).catch(() => null) : null),
+    screen: native ? createScreenAccess(native, () => helper.isReady()) : null,
     system,
     media: createMediaControls({ platform: ctx.platform, exec: runFile, helper: readyHelper }),
     shortcuts: createShortcutsControls({ platform: ctx.platform, exec: runFile }),

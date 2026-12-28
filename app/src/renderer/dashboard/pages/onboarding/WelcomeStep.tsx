@@ -1,25 +1,24 @@
 import { useState } from 'react';
-import { ArrowRight, ExternalLink, MessageCircleQuestionMark, Mic, Sprout, type LucideIcon } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { invoke } from '../../../lib/ipc';
-import { Button, Field, ICON_STROKE, TextInput } from '../../../ui/components';
+import { Button, Field, TextInput } from '../../../ui/components';
+import { ArrowIcon } from '../../../ui/icons';
+import { usePresentation } from '../../app-context';
 import { currentOs, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
 import { useSettings, useUpdateSettings } from '../../state/settings-store';
 import { InlineError, StepFooter, StepHeader, useStepNav } from './step-frame';
-import { StepLeafy } from './StepLeafy';
+import { SpeechDemo } from './SpeechDemo';
+import { Stage } from './Stage';
 import { useAsyncAction } from './use-async-action';
 
 const NAME_MAX = 80;
 const PRIVACY_URL = 'https://codethecure.app/privacy';
 
-interface Point {
-  readonly icon: LucideIcon;
-  readonly text: string;
-}
-
 export function WelcomeStep() {
   const settings = useSettings();
   const update = useUpdateSettings();
   const { goNext } = useStepNav();
+  const { reduceMotion } = usePresentation();
   const [name, setName] = useState(settings.profile.name);
   const save = useAsyncAction();
   const privacy = useAsyncAction();
@@ -27,18 +26,15 @@ export function WelcomeStep() {
   const useFn = usesFnKey(settings.hotkeys, os);
   const dictate = formattedDictateShortcut(settings.hotkeys, os);
 
-  const points: readonly Point[] = [
-    {
-      icon: Mic,
-      text: useFn
-        ? 'Hold fn and talk. Clear text appears where your cursor is.'
-        : dictate
-          ? `Press ${dictate} and talk. Clear text appears where your cursor is.`
-          : 'Start dictation and talk. Clear text appears where your cursor is.',
-    },
-    { icon: MessageCircleQuestionMark, text: 'Ask a question out loud and get a short answer.' },
-    { icon: Sprout, text: 'Leafy can do small things for you, like set a reminder.' },
-  ];
+  const captions = {
+    write: useFn
+      ? 'Hold fn and talk. Clear text appears where your cursor is.'
+      : dictate
+        ? `Press ${dictate} and talk. Clear text appears where your cursor is.`
+        : 'Start dictation and talk. Clear text appears where your cursor is.',
+    do: 'Leafy can do small things for you, like set a reminder.',
+    ask: 'Ask a question out loud and get a short answer.',
+  };
 
   const onContinue = async () => {
     if (save.pending) return;
@@ -62,18 +58,7 @@ export function WelcomeStep() {
 
   return (
     <>
-      <StepHeader leading={<StepLeafy mood="greeting" label="Leafy waving hello" />} />
-
-      <ul className="onb-points">
-        {points.map(({ icon: Icon, text }) => (
-          <li key={text} className="onb-points__item">
-            <span className="onb-chip" aria-hidden>
-              <Icon size={18} strokeWidth={ICON_STROKE} />
-            </span>
-            <span>{text}</span>
-          </li>
-        ))}
-      </ul>
+      <StepHeader lede="Pauses, false starts and lost words are fine. Leafy tidies them up." />
 
       <Field label="What should Leafy call you?" optional help="Leafy uses it to greet you. You can change it later.">
         <TextInput
@@ -104,11 +89,14 @@ export function WelcomeStep() {
           </Button>
         )}
         primary={(
-          <Button variant="accent" size="lg" iconEnd={ArrowRight} loading={save.pending} onClick={() => void onContinue()}>
+          <Button variant="accent" size="lg" iconEnd={ArrowIcon} loading={save.pending} onClick={() => void onContinue()}>
             Get started
           </Button>
         )}
       />
+      <Stage label="What Leafy does">
+        <SpeechDemo reducedMotion={reduceMotion ?? false} captions={captions} />
+      </Stage>
     </>
   );
 }
