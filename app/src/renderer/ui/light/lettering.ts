@@ -51,7 +51,7 @@ export function letteringCanvas(cell = 40): HTMLCanvasElement | null {
     b.globalCompositeOperation = 'lighter';
     b.drawImage(tint, 0, 0);
   };
-  layer(cell * 0.24, '#f00');
-  layer(cell * 0.52, '#0f0');
+  layer(cell * 0.1, '#f00');
+  layer(cell * 0.3, '#0f0');
   return out;
 }

@@ -1,6 +1,6 @@
 /**
  * First-run setup, shown full-window without the sidebar until `settings.onboarded` is true.
- * Six calm steps, one job each. The current step lives in state and is mirrored to the route
+ * Six calm steps, one job each: words and controls on the left, a lit scene on the right. The current step lives in state and is mirrored to the route
  * (`/onboarding/permissions`) and persisted to `settings.onboardingStep` so a reload or restart
  * lands on the same step.
  */
@@ -12,14 +12,19 @@ import type { PageComponentProps } from "../../shell/Page";
 import { useSettings, useUpdateSettings } from "../../state/settings-store";
 import { AiStep } from "./AiStep";
 import { DoneStep } from "./DoneStep";
+import { Growth } from "./Growth";
 import { LeafyStep } from "./LeafyStep";
 import { OnboardingBrand } from "./OnboardingBrand";
 import { OnboardingHero } from "./OnboardingHero";
 import { OnboardingMusic } from "./OnboardingMusic";
 import { PermissionsStep } from "./PermissionsStep";
+import { LightField } from "../../../ui/light/LightField";
+import { usePresentation } from "../../app-context";
+import { useVoiceSnapshot } from "../../hooks/useVoice";
+import { StageProvider } from "./Stage";
 import { StepNavProvider, type StepNav } from "./step-frame";
 import {
-  STEP_COUNT, nextStep, previousStep, progressFraction, progressLabel, stepFromSection, stepNumber, stepSection,
+  nextStep, previousStep, progressFraction, stepFromSection, stepSection,
   type StepId,
 } from "./steps";
 import { TryStep } from "./TryStep";
@@ -37,33 +42,16 @@ const STEP_COMPONENTS: Readonly<Record<StepId, ComponentType>> = {
   done: DoneStep,
 };
 
-function Progress({ step }: { readonly step: StepId }) {
-  const label = progressLabel(step);
-  return (
-    <div className="onb-progress">
-      <p className="onb-progress__label">{label}</p>
-      <div
-        className="onb-progress__track"
-        role="progressbar"
-        aria-label="Setup progress"
-        aria-valuemin={1}
-        aria-valuemax={STEP_COUNT}
-        aria-valuenow={stepNumber(step)}
-        aria-valuetext={label}
-      >
-        <span className="onb-progress__fill" style={{ transform: `scaleX(${progressFraction(step)})` }} />
-      </div>
-    </div>
-  );
-}
-
 export function OnboardingPage({ route }: PageComponentProps) {
   const settings = useSettings();
   const updateSettings = useUpdateSettings();
   const initialStep = route.section ? stepFromSection(route.section) : stepFromSection(onboardingResumeStep(settings.onboardingStep));
   const [step, setStep] = useState<StepId>(initialStep);
   const [moved, setMoved] = useState(false);
-  /** The clouds-and-carousel curtain plays once, before the first step, unless already viewed or skipped. */
+  const [stage, setStage] = useState<HTMLElement | null>(null);
+  const { reduceMotion } = usePresentation();
+  const voice = useVoiceSnapshot();
+  /** The opening plays once, before the first step, unless already viewed or skipped. */
   const [intro, setIntro] = useState(
     () => route.section === null && !settings.skipOnboardingIntro && !settings.onboardingStep,
   );
@@ -108,20 +96,26 @@ export function OnboardingPage({ route }: PageComponentProps) {
 
   const StepComponent = STEP_COMPONENTS[step];
   return (
-    <div className="onb">
+    <div className="onb" data-step={step}>
       <div className="onb__strip drag-region" />
       <OnboardingBrand />
       <OnboardingMusic />
       <main id="main" className="onb__scroll scroll-y" tabIndex={-1}>
         <div className="onb__column">
-          <Progress step={step} />
-          <StepNavProvider value={nav}>
-            <div key={step} className="onb-step">
-              <StepComponent />
-            </div>
-          </StepNavProvider>
+          <Growth step={step} />
+          <StageProvider value={stage}>
+            <StepNavProvider value={nav}>
+              <div key={step} className="onb-step">
+                <StepComponent />
+              </div>
+            </StepNavProvider>
+          </StageProvider>
         </div>
       </main>
+      <div className="onb-stage">
+        <LightField className="onb-stage__light" quiet dawn={progressFraction(step)} listening={voice?.phase === "listening"} reducedMotion={reduceMotion} />
+        <div ref={setStage} className="onb-stage__scene" />
+      </div>
     </div>
   );
 }

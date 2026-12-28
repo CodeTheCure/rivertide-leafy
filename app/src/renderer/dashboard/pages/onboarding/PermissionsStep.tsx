@@ -1,13 +1,15 @@
 import { useState } from "react";
-import {
-  Accessibility, ArrowRight, Ban, CircleCheck, CircleDashed, ExternalLink, KeyRound, Keyboard, Mic, type LucideIcon,
-} from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import type { PermissionStatus } from "@shared/types";
 import { invoke } from "../../../lib/ipc";
-import { Button, ICON_STROKE, Skeleton, cx } from "../../../ui/components";
+import { Button, Skeleton, cx } from "../../../ui/components";
+import { ArrowIcon, CheckIcon, KeyIcon, MicIcon, KeyboardIcon, type AppIcon } from "../../../ui/icons";
 import { useSettings, useUpdateSettings } from "../../state/settings-store";
 import { GRANT_LABEL, accessibilityState, allGranted, keyringState, microphoneState, type GrantState } from "./permissions";
+import { PermissionStage } from "./PermissionStage";
+import { Stage } from "./Stage";
 import { InlineError, StepFooter, StepHeader, useStepNav } from "./step-frame";
+import { StepLeafy } from "./StepLeafy";
 import { useAsyncAction } from "./use-async-action";
 import { usePermissionStatus } from "./use-permission-status";
 
@@ -15,7 +17,7 @@ type PermissionKind = "microphone" | "accessibility";
 
 interface PermissionSpec {
   readonly kind: PermissionKind;
-  readonly icon: LucideIcon;
+  readonly icon: AppIcon;
   readonly title: string;
   readonly why: string;
   readonly note?: string;
@@ -25,14 +27,14 @@ interface PermissionSpec {
 const MAC_PERMISSIONS: readonly PermissionSpec[] = [
   {
     kind: "microphone",
-    icon: Mic,
+    icon: MicIcon,
     title: "Microphone",
     why: "So Leafy can hear you while you hold fn.",
     state: (status) => microphoneState(status.microphone),
   },
   {
     kind: "accessibility",
-    icon: Accessibility,
+    icon: KeyboardIcon,
     title: "Accessibility",
     why: "So Leafy can type into other apps and notice the fn key.",
     note: "macOS may also ask for Input Monitoring. Allow that too, so the fn key works in every app.",
@@ -42,7 +44,7 @@ const MAC_PERMISSIONS: readonly PermissionSpec[] = [
 
 const LINUX_MICROPHONE: PermissionSpec = {
   kind: "microphone",
-  icon: Mic,
+  icon: MicIcon,
   title: "Microphone",
   why: "Checks whether a capture device or audio daemon is accessible on this computer.",
   state: (status) => microphoneState(status.microphone),
@@ -50,24 +52,17 @@ const LINUX_MICROPHONE: PermissionSpec = {
 
 const WINDOWS_MICROPHONE: PermissionSpec = {
   kind: "microphone",
-  icon: Mic,
+  icon: MicIcon,
   title: "Microphone",
   why: "So Leafy can hear you when you dictate or use voice commands.",
   state: (status) => microphoneState(status.microphone),
 };
 
-const STATE_ICON: Readonly<Record<GrantState, LucideIcon>> = {
-  granted: CircleCheck,
-  "not-yet": CircleDashed,
-  blocked: Ban,
-};
-
 function GrantStatus({ state }: { readonly state: GrantState | null }) {
   if (!state) return <Skeleton width={96} height={24} radius={999} />;
-  const Icon = STATE_ICON[state];
   return (
     <span className={cx("onb-grant", `onb-grant--${state}`)}>
-      <Icon size={18} strokeWidth={ICON_STROKE} aria-hidden />
+      {state === "granted" ? <CheckIcon size={18} /> : <span className="onb-grant__ring" aria-hidden />}
       {GRANT_LABEL[state]}
     </span>
   );
@@ -78,9 +73,12 @@ interface PermissionRowProps {
   readonly status: PermissionStatus | null;
   readonly onStatus: (status: PermissionStatus) => void;
   readonly os: PermissionStatus["platform"];
+  readonly active?: boolean;
+  /** Pointer or focus reached this one, so the scene can show it. */
+  readonly onLook?: () => void;
 }
 
-function PermissionRow({ spec, status, onStatus, os }: PermissionRowProps) {
+function PermissionRow({ spec, status, onStatus, os, active, onLook }: PermissionRowProps) {
   const allow = useAsyncAction();
   const open = useAsyncAction();
   const [opened, setOpened] = useState(false);
@@ -107,9 +105,9 @@ function PermissionRow({ spec, status, onStatus, os }: PermissionRowProps) {
   };
 
   return (
-    <li className="onb-perm">
-      <span className="onb-chip" aria-hidden>
-        <Icon size={18} strokeWidth={ICON_STROKE} />
+    <li className="onb-perm lit" data-state={state ?? undefined} data-active={active || undefined} onPointerEnter={onLook} onFocus={onLook}>
+      <span className="onb-perm__icon" aria-hidden>
+        <Icon size={24} />
       </span>
       <div className="onb-perm__body">
         <div className="onb-perm__top">
@@ -124,7 +122,7 @@ function PermissionRow({ spec, status, onStatus, os }: PermissionRowProps) {
         {state && state !== "granted" ? (
           <div className="onb-perm__actions">
             {!isWin && state === "not-yet" ? (
-              <Button variant="ghost" loading={allow.pending} onClick={() => void request()}>
+              <Button variant="primary" loading={allow.pending} onClick={() => void request()}>
                 {isLinux ? "Check audio access" : "Allow"}
               </Button>
             ) : null}
@@ -170,9 +168,9 @@ function LinuxKeyringRow({ status, onStatus }: { readonly status: PermissionStat
   };
 
   return (
-    <li className="onb-perm">
-      <span className="onb-chip" aria-hidden>
-        <KeyRound size={18} strokeWidth={ICON_STROKE} />
+    <li className="onb-perm lit" data-state={state ?? undefined}>
+      <span className="onb-perm__icon" aria-hidden>
+        <KeyIcon size={24} />
       </span>
       <div className="onb-perm__body">
         <div className="onb-perm__top">
@@ -204,11 +202,15 @@ function LinuxKeyringRow({ status, onStatus }: { readonly status: PermissionStat
 export function PermissionsStep() {
   const { goNext } = useStepNav();
   const { status, error, receive } = usePermissionStatus();
+  const [looked, setLooked] = useState<PermissionKind | null>(null);
   const os = status?.platform ?? "darwin";
   const isLinux = os === "linux";
   const isWin = os === "win32";
   const ready = status !== null && allGranted(status);
   const specs = isLinux ? [LINUX_MICROPHONE] : isWin ? [WINDOWS_MICROPHONE] : MAC_PERMISSIONS;
+  const stateOf = (kind: PermissionKind) => (status ? specs.find((spec) => spec.kind === kind)?.state(status) ?? null : null);
+  // Until someone points at one, show whichever still needs doing.
+  const scene: PermissionKind = looked ?? (stateOf("microphone") === "granted" && specs.length > 1 ? "accessibility" : "microphone");
   const lede = isLinux
     ? "Leafy checks that your microphone and encrypted key storage are ready on Linux."
     : isWin
@@ -221,15 +223,21 @@ export function PermissionsStep() {
       {error && !status ? <InlineError>{`Leafy couldn’t check permissions. ${error} It will keep trying.`}</InlineError> : null}
       <ul className="onb-perms">
         {specs.map((spec) => (
-          <PermissionRow key={spec.kind} spec={spec} status={status} onStatus={receive} os={os} />
+          <PermissionRow
+            key={spec.kind}
+            spec={spec}
+            status={status}
+            onStatus={receive}
+            os={os}
+            active={specs.length > 1 && scene === spec.kind}
+            onLook={() => setLooked(spec.kind)}
+          />
         ))}
         {isLinux ? <LinuxKeyringRow status={status} onStatus={receive} /> : null}
       </ul>
       {!isLinux && !isWin ? (
         <aside className="onb-tip" aria-label="Tip">
-          <span className="onb-chip" aria-hidden>
-            <Keyboard size={18} strokeWidth={ICON_STROKE} />
-          </span>
+          <kbd className="rt-kbd" aria-hidden>fn</kbd>
           <p>
             In System Settings → Keyboard, set “Press fn key to” → “Do Nothing” so the fn (globe) key is free for Leafy.
           </p>
@@ -238,11 +246,18 @@ export function PermissionsStep() {
       <StepFooter
         note={ready ? null : <p className="onb-foot__hint">You can do this later in Settings.</p>}
         primary={(
-          <Button variant="accent" size="lg" iconEnd={ArrowRight} onClick={goNext}>
+          <Button variant="accent" size="lg" iconEnd={ArrowIcon} onClick={goNext}>
             Continue
           </Button>
         )}
       />
+      <Stage>
+        {isLinux || isWin ? (
+          <div className="onb-scene__leafy"><StepLeafy mood={ready ? "success" : "listening"} label="Leafy" scale={8} /></div>
+        ) : (
+          <PermissionStage scene={scene} state={stateOf(scene)} />
+        )}
+      </Stage>
     </>
   );
 }

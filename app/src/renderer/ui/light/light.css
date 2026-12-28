@@ -31,3 +31,18 @@
     radial-gradient(120% 60% at 70% 30%, color-mix(in srgb, var(--sun) 40%, transparent), transparent 60%),
     linear-gradient(150deg, var(--leaf-deep), var(--accent-deep));
 }
+
+/* Rows lit by the pointer (see pointer-light.ts). */
+.lit,
+.history-row,
+.note-row,
+.doc-row,
+.chat-session,
+.knowledge-fact,
+.reminder-row {
+  --lit: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.08), transparent 70%);
+}
+
+:root[data-theme='light'] :is(.lit, .history-row, .note-row, .doc-row, .chat-session, .knowledge-fact, .reminder-row) {
+  --lit: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.9), transparent 70%);
+}

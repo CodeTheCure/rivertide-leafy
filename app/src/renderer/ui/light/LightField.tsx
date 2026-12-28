@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useAudioLevel } from '../../lib/hooks/useAudioLevel';
 import { createPainter } from './gl';
 import { LIGHT_FRAGMENT } from './light-shader';
 import { LETTER_COLUMNS, LETTER_MARGIN, LETTER_ROWS, letteringCanvas } from './lettering';
@@ -10,6 +11,8 @@ export interface LightFieldProps {
   readonly quiet?: boolean;
   /** 0 before sunrise, 1 full morning. */
   readonly dawn?: number;
+  /** Someone is talking: the light swells with their voice. */
+  readonly listening?: boolean;
   readonly reducedMotion?: boolean;
   readonly className?: string;
 }
@@ -18,11 +21,12 @@ const FPS = 30;
 const REVEAL_MS = 1500;
 
 /** Full-bleed leaf light. Decorative. Falls back to a still CSS gradient without WebGL. */
-export function LightField({ letters, quiet = false, dawn = 0, reducedMotion = false, className }: LightFieldProps) {
+export function LightField({ letters, quiet = false, dawn = 0, listening = false, reducedMotion = false, className }: LightFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [plain, setPlain] = useState(false);
   const dawnRef = useRef(dawn);
   dawnRef.current = dawn;
+  const levelRef = useAudioLevel(listening);
   const letterWidth = letters?.width ?? 0;
   const letterY = letters?.y ?? 0;
 
@@ -46,6 +50,7 @@ export function LightField({ letters, quiet = false, dawn = 0, reducedMotion = f
     const cap = letterWidth > 0 ? 2 : 1;
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let day = dawnRef.current;
+    let voice = 0;
     let raf = 0;
     let last = 0;
     const started = performance.now();
@@ -59,6 +64,7 @@ export function LightField({ letters, quiet = false, dawn = 0, reducedMotion = f
       pointer.x += (pointer.tx - pointer.x) * 0.06;
       pointer.y += (pointer.ty - pointer.y) * 0.06;
       day += (dawnRef.current - day) * (reducedMotion ? 1 : 0.05);
+      voice += (Math.min(1, levelRef.current.level) - voice) * 0.22;
       const boxW = canvas.width * letterWidth;
       const boxH = (boxW * (LETTER_ROWS + LETTER_MARGIN * 2)) / (LETTER_COLUMNS + LETTER_MARGIN * 2);
       gl.uniform2f(uniform('uSize'), canvas.width, canvas.height);
@@ -67,8 +73,7 @@ export function LightField({ letters, quiet = false, dawn = 0, reducedMotion = f
       const t = Math.min(1, (now - started) / REVEAL_MS);
       gl.uniform1f(uniform('uReveal'), reducedMotion ? 1 : 1 - (1 - t) ** 3);
       gl.uniform1f(uniform('uQuiet'), quiet ? 1 : 0);
-      gl.uniform1f(uniform('uDawn'), day);
-      gl.uniform1f(uniform('uPaper'), quiet && document.documentElement.dataset.theme === 'light' ? 1 : 0);
+      gl.uniform1f(uniform('uDawn'), reducedMotion ? day : day + voice * 0.7);
       gl.uniform1f(uniform('uLetters'), word ? 1 : 0);
       gl.uniform4f(uniform('uBox'), (canvas.width - boxW) / 2, canvas.height * (1 - letterY) - boxH / 2, boxW, boxH);
       painter.draw();
@@ -94,7 +99,7 @@ export function LightField({ letters, quiet = false, dawn = 0, reducedMotion = f
       window.removeEventListener('pointermove', onMove);
       painter.dispose();
     };
-  }, [letterWidth, letterY, quiet, reducedMotion]);
+  }, [letterWidth, letterY, levelRef, quiet, reducedMotion]);
 
   if (plain) return <div className={`light-plain ${className ?? ''}`} aria-hidden />;
   return <canvas ref={canvasRef} className={`light-canvas ${className ?? ''}`} aria-hidden />;

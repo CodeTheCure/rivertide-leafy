@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { ArrowRight, CircleCheck, Mic, Square } from 'lucide-react';
+import { Square } from 'lucide-react';
 import type { VoiceSnapshot } from '@shared/types';
 import { invoke, isElectron } from '../../../lib/ipc';
-import { Button, Field, ICON_STROKE, TextArea } from '../../../ui/components';
+import { useAudioLevel } from '../../../lib/hooks/useAudioLevel';
+import { acceleratorToKeys } from '../../../lib/format';
+import { Button, Field, TextArea } from '../../../ui/components';
+import { ArrowIcon, CheckIcon, MicIcon } from '../../../ui/icons';
+import { usePresentation } from '../../app-context';
 import { useIpcEvent } from '../../hooks/useIpc';
 import { moodForPhase, phaseLabel, useVoiceSnapshot } from '../../hooks/useVoice';
 import { currentOs, formattedDictateShortcut, usesFnKey } from '../../lib/shortcuts';
 import { useSettings } from '../../state/settings-store';
 import { InlineError, StepFooter, StepHeader, useStepNav } from './step-frame';
+import { Stage } from './Stage';
 import { StepLeafy } from './StepLeafy';
+import { TalkKey } from './TalkKey';
 import { useAsyncAction } from './use-async-action';
 
 /**
@@ -18,6 +24,9 @@ import { useAsyncAction } from './use-async-action';
 function shouldSimulatePaste(snapshot: VoiceSnapshot, text: string): boolean {
   return !isElectron() && snapshot.phase === 'done' && snapshot.mode === 'dictate' && snapshot.output.length > 0 && text.trim() === '';
 }
+
+/** Something real to say, so nobody has to think of a sentence. */
+const PROMPTS = ['I slept well, and the tea is still warm.', 'I’d like to go for a short walk after lunch.', 'Thank you for driving me on Tuesday.'] as const;
 
 function statusWords(snapshot: VoiceSnapshot | null): string {
   if (snapshot?.phase === 'error' && snapshot.error) return snapshot.error.message;
@@ -34,6 +43,7 @@ function useCancelOnLeave(listeningHere: RefObject<boolean>): void {
 
 export function TryStep() {
   const { goNext } = useStepNav();
+  const { reduceMotion } = usePresentation();
   const settings = useSettings();
   const os = currentOs();
   const useFn = usesFnKey(settings.hotkeys, os);
@@ -71,13 +81,16 @@ export function TryStep() {
   };
 
   const succeeded = sawSession && text.trim().length > 0;
+  const [prompt, setPrompt] = useState(0);
+  const heardAnywhere = snapshot?.phase === 'listening';
+  const levelRef = useAudioLevel(heardAnywhere);
+  const keyLabels = useFn ? ['fn'] : dictate ? acceleratorToKeys(settings.hotkeys.dictate, os) : [];
   const listening = snapshot?.phase === 'listening' && snapshot.source === 'dashboard';
   const error = start.error ?? stop.error;
 
   return (
     <>
       <StepHeader
-        leading={<StepLeafy mood={succeeded ? 'success' : moodForPhase(snapshot?.phase)} label="Leafy" />}
         lede={
           useFn
             ? "Click in the box below, then hold fn and say something. Let go when you’re done."
@@ -86,8 +99,12 @@ export function TryStep() {
               : "Click in the box below, then use the button below and say something."
         }
       />
+      <div className="onb-prompt">
+        <p>Not sure what to say? Try <q key={prompt}>{PROMPTS[prompt]}</q></p>
+        <button type="button" className="onb-prompt__next" onClick={() => setPrompt((n) => (n + 1) % PROMPTS.length)}>Show another</button>
+      </div>
       <Field label="Practice here">
-        <TextArea ref={area} rows={4} value={text} onChange={(event) => setText(event.target.value)} />
+        <TextArea className="onb-note" ref={area} rows={4} value={text} onChange={(event) => setText(event.target.value)} />
       </Field>
       <div className="onb-try">
         {listening ? (
@@ -95,7 +112,7 @@ export function TryStep() {
             I’m done talking
           </Button>
         ) : (
-          <Button variant="ghost" icon={Mic} loading={start.pending} onClick={() => void practice()}>
+          <Button variant="ghost" icon={MicIcon} loading={start.pending} onClick={() => void practice()}>
             {useFn ? 'Practice without fn' : 'Practice with mic'}
           </Button>
         )}
@@ -107,18 +124,35 @@ export function TryStep() {
       <p className="onb-try__success" role="status">
         {succeeded ? (
           <>
-            <CircleCheck size={18} strokeWidth={ICON_STROKE} aria-hidden />
+            <CheckIcon size={18} />
             That worked. Leafy wrote down what you said.
           </>
         ) : null}
       </p>
       <StepFooter
         primary={(
-          <Button variant="accent" size="lg" iconEnd={ArrowRight} onClick={goNext}>
+          <Button variant="accent" size="lg" iconEnd={ArrowIcon} onClick={goNext}>
             {succeeded ? 'Continue' : 'Skip for now'}
           </Button>
         )}
       />
+      <Stage label="Your talk key">
+        <div className="onb-talk" data-phase={snapshot?.phase ?? 'idle'}>
+          <StepLeafy mood={succeeded ? 'success' : moodForPhase(snapshot?.phase)} label="Leafy" scale={6} />
+          <TalkKey
+            keys={keyLabels.length > 0 ? keyLabels : ['Talk']}
+            pressed={heardAnywhere}
+            levelRef={levelRef}
+            reducedMotion={reduceMotion ?? false}
+            busy={start.pending || stop.pending}
+            label={listening ? 'Let go of the talk key' : 'Press the talk key'}
+            onClick={() => (listening ? finish() : void practice())}
+          />
+          <p className="onb-talk__words" aria-hidden>
+            {heardAnywhere ? 'I’m listening' : succeeded ? 'Got it' : useFn ? 'Hold it on your keyboard, or press it here' : 'Press it on your keyboard, or here'}
+          </p>
+        </div>
+      </Stage>
     </>
   );
 }

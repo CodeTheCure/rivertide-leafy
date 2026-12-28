@@ -3,6 +3,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { ChevronDown, CircleAlert, type LucideIcon } from 'lucide-react';
+import type { AppIcon } from '../icons';
 import { ICON_STROKE } from './Button';
 import { cx } from './cx';
 
@@ -70,7 +71,7 @@ function controlProps(field: FieldControl | null, own: { id?: string; 'aria-desc
 }
 
 export interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
-  readonly leadingIcon?: LucideIcon;
+  readonly leadingIcon?: LucideIcon | AppIcon;
   /** Right-edge slot: a clear button, a spinner, or a status icon. */
   readonly trailing?: ReactNode;
 }

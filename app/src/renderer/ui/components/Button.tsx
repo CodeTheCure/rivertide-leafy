@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '../icons';
 import { cx } from './cx';
 import { Tooltip } from './Tooltip';
 
@@ -13,8 +14,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly size?: ButtonSize;
   /** Shows a spinner in place of the icon and blocks clicks; the label stays readable. */
   readonly loading?: boolean;
-  readonly icon?: LucideIcon;
-  readonly iconEnd?: LucideIcon;
+  readonly icon?: LucideIcon | AppIcon;
+  readonly iconEnd?: LucideIcon | AppIcon;
   readonly block?: boolean;
 }
 
@@ -46,7 +47,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> {
   /** Required: the accessible name, also shown as a tooltip. */
   readonly label: string;
-  readonly icon: LucideIcon;
+  readonly icon: LucideIcon | AppIcon;
   readonly size?: 'sm' | 'md';
   readonly variant?: 'ghost' | 'plain' | 'danger';
   readonly tooltip?: boolean;

@@ -1,66 +1,124 @@
-/* Onboarding frame: full window, drag strip, centered column, progress, step header and footer. */
+/* Setup frame: words and controls on the left, a lit scene on the right. The last step is all light. */
 
 .onb {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(440px, 1fr) minmax(0, 1.16fr);
+  grid-template-rows: minmax(0, 1fr);
   height: 100%;
   background: var(--bg);
   color: var(--ink);
 }
 
+.onb--intro {
+  display: block;
+}
+
 /* Room for the macOS traffic lights; the whole strip drags the window. */
 .onb__strip {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
   height: 52px;
-  flex-shrink: 0;
 }
 
 .onb__scroll {
-  flex: 1;
   min-height: 0;
+  margin-top: 52px;
   outline: none;
 }
 
 .onb__column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
   width: 100%;
-  max-width: 640px;
+  max-width: 600px;
   min-height: 100%;
   margin: 0 auto;
-  padding: var(--space-2) var(--space-6) var(--space-10);
+  padding: var(--space-4) clamp(24px, 3.4vw, 52px) 0;
 }
 
-/* ---------- Progress ---------- */
-.onb-progress {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.onb-progress__label {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.12em;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.onb-progress__track {
+/* ---------- Stage ---------- */
+.onb-stage {
   position: relative;
-  height: 4px;
+  margin: 10px 10px 10px 0;
   overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--track-fill);
+  border-radius: 26px;
+  background: var(--accent-deep);
+  color: var(--ink-on-glass);
 }
 
-.onb-progress__fill {
+.onb-stage__light,
+.onb-stage__scene {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+}
+
+/* Keeps words readable wherever the light happens to fall. */
+.onb-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(90% 70% at 50% 48%, rgb(3 14 7 / 0.5), rgb(3 14 7 / 0.08) 75%);
+  pointer-events: none;
+}
+
+.onb-stage__scene {
+  z-index: 1;
+}
+
+.onb-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 56px);
+  animation: onb-fade 420ms var(--ease) both;
+}
+
+/* ---------- Progress: Leafy growing ---------- */
+.onb-growth {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  height: 60px;
+}
+
+.onb-growth__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.onb-growth__cell {
+  display: grid;
+  place-items: end center;
+  min-width: 10px;
+}
+
+.onb-growth__cell[data-state='now'] {
+  min-width: 50px;
+}
+
+.onb-growth__dot {
+  width: 8px;
+  height: 8px;
+  margin-bottom: 4px;
+  background: var(--surface-4);
+}
+
+.onb-growth__cell[data-state='past'] .onb-growth__dot {
   background: var(--accent);
-  transform-origin: left center;
-  transition: transform var(--dur-panel) var(--ease);
+}
+
+.onb-growth__label {
+  margin: 0 0 -2px;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Step ---------- */
@@ -68,14 +126,14 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  animation: onb-reveal 700ms var(--ease) both;
+  gap: var(--space-6);
+  animation: onb-reveal 420ms var(--ease) both;
 }
 
 @keyframes onb-reveal {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateX(14px);
   }
 }
 
@@ -89,25 +147,18 @@
   .onb-step {
     animation: onb-fade 150ms linear both;
   }
-  .onb-progress__fill {
-    transition: none;
-  }
 }
 
 :root[data-reduce-motion='on'] .onb-step {
   animation: onb-fade 150ms linear both;
 }
 
-:root[data-reduce-motion='on'] .onb-progress__fill {
-  transition: none;
-}
-
 /* ---------- Header ---------- */
 .onb-head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding-top: var(--space-6);
+  gap: var(--space-3);
+  padding-top: clamp(20px, 5vh, 52px);
 }
 
 .onb-head__leading {
@@ -117,10 +168,10 @@
 
 .onb-head__title {
   font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.08;
+  font-size: clamp(2.25rem, 3.5vw, 3.25rem);
+  font-weight: 640;
+  letter-spacing: -0.046em;
+  line-height: 1;
   text-wrap: balance;
 }
 
@@ -134,7 +185,7 @@
 
 .onb-head__beat {
   display: block;
-  color: var(--ink-faint);
+  color: var(--accent);
 }
 
 .onb-head__lede {
@@ -151,8 +202,16 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-top: auto;
-  padding-top: var(--space-6);
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: auto calc(var(--space-3) * -1) 0;
+  padding: var(--space-5) var(--space-3) var(--space-6);
+  background: linear-gradient(to top, var(--bg) 78%, transparent);
+}
+
+.onb[data-step='done'] .onb-foot {
+  background: none;
 }
 
 .onb-foot__note {
@@ -224,12 +283,90 @@
   gap: var(--space-3);
 }
 
-@media (max-width: 560px) {
-  .onb__column {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
+/* ---------- Last step: the light takes the whole window ---------- */
+.onb[data-step='done'] .onb-stage {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: 0;
+}
+
+.onb[data-step='done'] .onb-stage::after {
+  background: linear-gradient(90deg, rgb(3 14 7 / 0.9), rgb(3 14 7 / 0.62) 42%, transparent 72%);
+}
+
+.onb[data-step='done'] .onb__scroll,
+.onb[data-step='done'] .onb-brand,
+.onb[data-step='done'] .onb-music {
+  z-index: 4;
+  color: var(--ink-on-glass);
+}
+
+.onb[data-step='done'] .onb__scroll {
+  --ink: #f2f4f1;
+  --ink-muted: rgb(242 244 241 / 0.8);
+  position: relative;
+}
+
+.onb[data-step='done'] .onb-head__title {
+  font-size: clamp(3rem, 6vw, 5.5rem);
+}
+
+.onb[data-step='done'] .onb-scene {
+  left: 46%;
+}
+
+/* ---------- Narrow windows: the scene goes above ---------- */
+@media (max-width: 940px) {
+  .onb {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(200px, 32%, 300px) minmax(0, 1fr);
   }
-  .onb-head__title {
-    font-size: var(--text-2xl);
+  .onb--intro {
+    grid-template-rows: none;
   }
+  .onb-stage {
+    grid-row: 1;
+    margin: 52px 10px 0;
+  }
+  .onb__scroll {
+    grid-row: 2;
+    margin-top: 0;
+  }
+  .onb-scene {
+    padding: 12px;
+    zoom: 0.5;
+  }
+  .onb-growth {
+    height: 44px;
+  }
+  .onb-head {
+    padding-top: var(--space-3);
+  }
+  .onb-step {
+    gap: var(--space-4);
+  }
+  .onb[data-step='done'] {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .onb[data-step='done'] .onb-stage::after {
+    background: linear-gradient(90deg, rgb(3 14 7 / 0.92) 40%, rgb(3 14 7 / 0.5));
+  }
+  .onb[data-step='done'] .onb__scroll {
+    grid-row: 1;
+    margin-top: 52px;
+  }
+}
+
+/* The middle steps are for reading, so the light steps back. */
+.onb:is([data-step='permissions'], [data-step='ai'], [data-step='leafy']) .onb-stage::after {
+  background: rgb(3 14 7 / 0.66);
+}
+
+/* It sits on the light, whatever the theme. */
+.onb .onb-music {
+  top: 18px;
+  right: 22px;
+  color: var(--ink-on-glass);
+  text-shadow: 0 1px 10px rgb(3 14 7 / 0.9);
 }

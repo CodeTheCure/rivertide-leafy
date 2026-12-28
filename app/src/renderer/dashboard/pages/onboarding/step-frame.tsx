@@ -3,7 +3,8 @@
  * (focused when the step changes so screen readers hear where they are), and the Back / Next footer.
  */
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
-import { ArrowLeft, CircleAlert } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
+import { BackIcon } from '../../../ui/icons';
 import { Button, ICON_STROKE } from '../../../ui/components';
 import { PAGE_TITLE_ID } from '../../shell/Page';
 import { STEP_TITLES, previousStep, type StepId } from './steps';
@@ -71,7 +72,7 @@ export function StepFooter({ primary, note }: StepFooterProps) {
       <div className="onb-foot__note">{note}</div>
       <div className="onb-foot__actions">
         {canGoBack ? (
-          <Button variant="quiet" size="lg" icon={ArrowLeft} onClick={goBack}>
+          <Button variant="quiet" size="lg" icon={BackIcon} onClick={goBack}>
             Back
           </Button>
         ) : null}

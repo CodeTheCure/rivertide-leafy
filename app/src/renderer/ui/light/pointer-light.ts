@@ -1,5 +1,5 @@
 /** Tells the lit control under the pointer where the light is (`--mx`, `--my`, in px). One listener for the window. */
-const LIT = '.rt-btn, .rt-icon-btn, .lit';
+const LIT = '.rt-btn, .rt-icon-btn, .lit, .history-row, .note-row, .doc-row, .chat-session, .knowledge-fact, .reminder-row';
 
 export function installPointerLight(target: Window = window): () => void {
   const onMove = (event: PointerEvent) => {

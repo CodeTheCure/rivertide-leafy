@@ -68,7 +68,6 @@
 }
 
 .rt-btn--danger {
-  background: var(--danger-soft);
   color: var(--danger);
 }
 
@@ -88,9 +87,6 @@
   .rt-btn--quiet:hover:not(:disabled):not([aria-busy='true']) {
     background: var(--ghost-fill-hover);
     color: var(--ink);
-  }
-  .rt-btn--danger:hover:not(:disabled):not([aria-busy='true']) {
-    background: color-mix(in srgb, var(--danger) 24%, transparent);
   }
   .rt-btn--danger-solid:hover:not(:disabled):not([aria-busy='true']) {
     background: color-mix(in srgb, var(--danger) 86%, var(--ink));
@@ -162,9 +158,7 @@
   color: var(--ink-muted);
 }
 
-.rt-icon-btn--danger {
-  color: var(--danger);
-}
+
 
 .rt-icon-btn[aria-pressed='true'] {
   background: var(--accent-soft);
@@ -189,6 +183,7 @@
 .rt-btn--primary,
 .rt-btn--accent,
 .rt-btn--ghost,
+.rt-btn--danger,
 .rt-btn--danger-solid {
   --key-face: var(--surface-3);
   --key-edge: color-mix(in srgb, var(--key-face) 55%, black);
@@ -215,7 +210,8 @@
   --key-face: var(--danger);
 }
 
-:root[data-theme='light'] .rt-btn--ghost {
+:root[data-theme='light'] .rt-btn--ghost,
+:root[data-theme='light'] .rt-btn--danger {
   --key-face: var(--surface-1);
   --key-edge: var(--surface-4);
 }

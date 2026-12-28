@@ -15,7 +15,7 @@
   --surface-4: #2c2f2d;
   --ink: #f2f4f1;
   --ink-muted: rgb(242 244 241 / 0.64);
-  --ink-faint: rgb(242 244 241 / 0.42);
+  --ink-faint: rgb(242 244 241 / 0.56);
   --ink-ghost: rgb(242 244 241 / 0.24);
   --hairline: rgb(255 255 255 / 0.08);
   --hairline-strong: rgb(255 255 255 / 0.14);
@@ -70,17 +70,19 @@
   --surface-4: #d9d9d2;
   --ink: #111311;
   --ink-muted: #5c605c;
-  --ink-faint: #7a7e7a;
+  --ink-faint: #666a66;
   --ink-ghost: rgb(17 19 17 / 0.28);
   --hairline: rgb(17 19 17 / 0.1);
   --hairline-strong: rgb(17 19 17 / 0.18);
   --ghost-fill: rgb(17 19 17 / 0.05);
   --ghost-fill-hover: rgb(17 19 17 / 0.09);
-  --accent: #3f8f35;
-  --accent-strong: #2e7a26;
+  --accent: #2f7427;
+  --accent-strong: #265f1f;
   --accent-ink: #ffffff;
   --accent-soft: rgb(63 143 53 / 0.12);
   --focus: #2e7a26;
+  --ask: #a8480c;
+  --warn: #8a5a00;
   --shadow-window: 0 0 0 1px rgb(17 19 17 / 0.08), 0 24px 60px -12px rgb(0 0 0 / 0.25);
 }
 

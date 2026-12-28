@@ -310,3 +310,8 @@ body {
     opacity: 1;
   }
 }
+
+/* A button's name shows above the speech bubble, not behind it. */
+.lf-toolbar:has(.rt-tooltip) {
+  z-index: 4;
+}

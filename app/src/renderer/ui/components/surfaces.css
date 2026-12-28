@@ -76,7 +76,7 @@
   background: var(--ghost-fill);
   color: var(--ink-muted);
   font-family: var(--font-display);
-  font-size: var(--text-xs);
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
 }

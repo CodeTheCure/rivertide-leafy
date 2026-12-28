@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../ui/tokens.css';
 import '../ui/base.css';
+import '../ui/light/light.css';
 import './styles/index';
 import { isElectron } from '../lib/ipc';
 import { installDevMock } from '../lib/mock-bridge';

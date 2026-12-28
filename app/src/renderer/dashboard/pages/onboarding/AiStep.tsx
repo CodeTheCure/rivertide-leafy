@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { ArrowRight, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { invoke } from '../../../lib/ipc';
 import { Button, SegmentedControl, type SegmentOption } from '../../../ui/components';
+import { ArrowIcon } from '../../../ui/icons';
 import { useIpcQuery } from '../../hooks/useIpc';
 import { useSettings, useUpdateSettings } from '../../state/settings-store';
 import { choiceFromSettings, presetPatch, providersFor, type AiChoice, type PrivateSpeech } from './ai-presets';
+import { AiRoute } from './AiRoute';
 import { PresetCards } from './PresetCards';
 import { ProviderRow } from './ProviderRow';
+import { Stage } from './Stage';
 import { InlineError, StepFooter, StepHeader, useStepNav } from './step-frame';
 import { useAsyncAction } from './use-async-action';
 
@@ -71,11 +74,14 @@ export function AiStep() {
       <StepFooter
         note={save.error ? <InlineError>{save.error}</InlineError> : <p className="onb-foot__hint">You can add keys later in Settings.</p>}
         primary={(
-          <Button variant="accent" size="lg" iconEnd={ArrowRight} loading={save.pending} onClick={() => void onContinue()}>
+          <Button variant="accent" size="lg" iconEnd={ArrowIcon} loading={save.pending} onClick={() => void onContinue()}>
             Continue
           </Button>
         )}
       />
+      <Stage label="Where your words go">
+        <AiRoute choice={choice} />
+      </Stage>
     </>
   );
 }

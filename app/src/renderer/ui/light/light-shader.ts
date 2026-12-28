@@ -5,7 +5,7 @@
 export const LIGHT_FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uSize; uniform float uTime; uniform vec2 uPointer; uniform float uReveal;
-uniform float uQuiet; uniform float uDawn; uniform float uPaper;
+uniform float uQuiet; uniform float uDawn;
 uniform sampler2D uMask; uniform float uLetters; uniform vec4 uBox;
 out vec4 outColor;
 
@@ -52,10 +52,10 @@ void main() {
       float cut = m.r - 0.5;
       float aa = max(fwidth(cut), 1e-4);
       float shape = smoothstep(-aa, aa, cut);
-      vec2 k = px * 3.0;
+      vec2 k = px * 2.0;
       vec2 g = vec2(texture(uMask, uv + vec2(k.x, 0)).g - texture(uMask, uv - vec2(k.x, 0)).g,
                     texture(uMask, uv - vec2(0, k.y)).g - texture(uMask, uv + vec2(0, k.y)).g);
-      vec3 n = normalize(vec3(-g * 7.0, 1.0));
+      vec3 n = normalize(vec3(-g * 5.0, 1.0));
       float wipe = smoothstep(0.0, 0.35, uReveal * 1.35 - uv.x);
       shape *= wipe;
       // Dew bends what is behind it, and the bend differs a little for each colour.
@@ -65,18 +65,19 @@ void main() {
       seen.b = light(p * 0.92 - n.xy * 0.54).b;
       vec3 l1 = normalize(vec3(-0.5 + uPointer.x * 0.5, 0.75 + uPointer.y * 0.3, 0.55));
       float spec = pow(max(dot(n, normalize(l1 + vec3(0, 0, 1))), 0.0), 38.0);
-      float rim = pow(1.0 - n.z, 1.4);
-      vec3 body = mix(seen * 1.15 + 0.10, vec3(0.985, 1.0, 0.95), 0.70);
-      body = mix(body, vec3(0.70, 0.90, 0.50) * (0.55 + seen), rim * smoothstep(0.1, -0.6, n.y) * 0.85);
-      body += spec * 0.75 + rim * smoothstep(0.0, 0.7, n.y) * 0.5;
+      float rim = (1.0 - n.z);
+      // Bright, flat faces; the light only bends at the edges, the way it does in a thick sheet of glass.
+      float edgeLit = smoothstep(0.02, 0.55, rim);
+      vec3 face = vec3(0.985, 0.995, 0.955) + (seen - 0.45) * 0.10;
+      vec3 body = mix(face, seen * 1.25 + vec3(0.06, 0.12, 0.05), edgeLit * 0.86);
+      body += spec * 0.9 * edgeLit + edgeLit * smoothstep(0.1, 0.8, n.y) * 0.55;
       float shade = texture(uMask, uv - vec2(0.004, 0.022)).g * (1.0 - shape) * wipe;
-      col *= 1.0 - 0.50 * shade;
+      col *= 1.0 - 0.62 * shade;
       col = mix(col, body, shape);
     }
   }
   float edge = smoothstep(1.9, 0.5, length(p * vec2(0.62, 0.86)));
   col *= mix(0.55, 1.0, edge);
-  col = mix(col, mix(vec3(0.94, 0.955, 0.92), col * 0.5 + 0.56, 0.60), uPaper);
-  col += (hash(frag + fract(uTime)) - 0.5) * 0.045;
+  col += (hash(frag + fract(uTime)) - 0.5) * 0.034;
   outColor = vec4(col, 1.0);
 }`;
