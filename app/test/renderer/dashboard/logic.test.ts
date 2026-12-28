@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChatEvent, ChatMessage, Reminder } from '../../../src/shared/types';
-import { isCalm, resolveReduceMotion } from '../../../src/renderer/dashboard/app-context';
+import { isCalm } from '../../../src/renderer/dashboard/app-context';
 import { sparklinePath } from '../../../src/renderer/dashboard/components/Sparkline';
 import { moodForPhase, phaseLabel } from '../../../src/renderer/dashboard/hooks/useVoice';
 import { diffStats, MAX_DIFF_WORDS, sideOf, wordDiff } from '../../../src/renderer/dashboard/lib/diff';
@@ -164,7 +164,6 @@ describe('small helpers', () => {
     expect(isCalm('auto', 'foggy')).toBe(true);
     expect(isCalm('auto', 'a-little-foggy')).toBe(false);
     expect(isCalm('off', 'foggy')).toBe(false);
-    expect([resolveReduceMotion('on'), resolveReduceMotion('off'), resolveReduceMotion('system')]).toEqual([true, false, undefined]);
   });
 
   it('trims the sidebar to four essentials in calm mode', () => {

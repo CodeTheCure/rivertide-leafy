@@ -1003,6 +1003,14 @@
   transform: rotate(45deg);
 }
 
+@media (max-height: 760px) {
+  .onb-corner__bubble {
+    margin-bottom: 18px;
+    padding: 12px 18px 14px;
+    font-size: 20px;
+  }
+}
+
 .onb-corner__bar {
   position: relative;
   display: grid;

@@ -374,6 +374,6 @@
 .onb .onb-music {
   top: 18px;
   right: 22px;
+  background: rgb(3 14 7 / 0.55);
   color: var(--ink-on-glass);
-  text-shadow: 0 1px 10px rgb(3 14 7 / 0.9);
 }
