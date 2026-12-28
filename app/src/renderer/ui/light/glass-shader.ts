@@ -1,4 +1,4 @@
-/** Glass bar with a drop of dew in it. Units are CSS px, origin at the centre, y up. */
+/** Glass bar with a satin button in it. Units are CSS px, origin at the centre, y up. */
 export const GLASS_FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uSize; uniform float uDpr; uniform vec2 uBar; uniform float uRadius;
@@ -29,7 +29,7 @@ float dropDist(vec2 p) {
 }
 float heightAt(vec2 p) {
   float drop = circ(-dropDist(p) / uRadius) * uRadius * 0.92;
-  float ring = sin(length(p) * 0.62 - uTime * 9.0) * listening() * uLevel * 1.5;
+  float ring = sin(length(p) * 0.62 - uTime * 9.0) * listening() * uLevel * 0.7;
   drop += ring * step(0.0, -dropDist(p));
   float bar = circ(-barDist(p) / 13.0) * 9.0;
   return smax(bar, drop, 6.0);
@@ -39,13 +39,6 @@ vec3 room(vec3 r, float warm) {
   vec3 ground = mix(vec3(0.015, 0.05, 0.03), vec3(0.10, 0.24, 0.10), smoothstep(-0.9, 0.6, r.y));
   ground += vec3(0.16, 0.30, 0.10) * noise(r.xy * 3.0 + uTime * 0.15) * 0.5;
   return ground + mix(vec3(0.9, 1.0, 0.82), vec3(1.0, 0.86, 0.55), warm) * pow(max(r.y, 0.0), 3.0) * 0.5;
-}
-// A tall sash window: one upright, one bar near the top. Soft at the edges, as in a curved surface.
-float paneMask(vec2 q) {
-  vec2 e = smoothstep(vec2(1.0), vec2(0.72), abs(q));
-  float upright = smoothstep(0.05, 0.24, abs(q.x));
-  float transom = smoothstep(0.03, 0.15, abs(q.y - 0.34));
-  return e.x * e.y * mix(0.45, 1.0, upright * transom);
 }
 void main() {
   vec2 p = (gl_FragCoord.xy - uSize * 0.5) / uDpr;
@@ -71,27 +64,16 @@ void main() {
   leaf = mix(leaf, vec3(0.55, 0.62, 0.56), b * 0.75);
   barCol += leaf * spill * 0.34;
 
-  // Drop: light enters at the window and gathers on the far side, as it does in dew.
+  // Button: satin in its own colour, lit softly from the upper left. Nothing is reflected in it.
   vec2 q = p / uRadius;
-  vec2 bend = q - n.xy * 0.55;
-  float swirl = noise(bend * 2.4 + vec2(uTime * 0.25, -uTime * 0.18)) * 0.6 + noise(bend * 5.0 - uTime * (0.3 + l * 1.2)) * 0.4;
-  vec3 deep = mix(vec3(0.05, 0.25, 0.07), vec3(0.20, 0.23, 0.21), b * 0.8);
-  vec3 dropCol = mix(deep, leaf, clamp(0.44 + swirl * 0.42 + 0.20 * (1.0 - length(q)), 0.0, 1.0));
-  float gather = exp(-pow(length(q - vec2(0.30, -0.52)) / 0.46, 2.0));
-  dropCol += mix(vec3(0.72, 0.95, 0.42), vec3(1.0, 0.90, 0.52), l) * gather * (0.62 + uLevel * 0.6) * (1.0 - b * 0.7);
+  float lamp = smoothstep(-0.45, 1.0, dot(n, normalize(vec3(-0.42, 0.72, 0.68))));
+  vec3 satin = mix(leaf, vec3(dot(leaf, vec3(0.333))), 0.12) * 0.94;
+  vec3 dropCol = mix(satin * satin * 0.42, satin, lamp) * (1.0 + 0.14 * uLevel * l);
   float turn = uTime * 3.2; float orbit = exp(-pow(length(q - vec2(cos(turn), sin(turn)) * 0.72) / 0.34, 2.0));
-  dropCol += vec3(0.80, 1.0, 0.72) * orbit * b * 0.8;
-  dropCol *= 1.0 - 0.62 * smoothstep(0.66, 1.0, length(q)) * (0.6 + 0.4 * q.y);
+  dropCol += vec3(0.80, 1.0, 0.72) * orbit * b * 0.5;
 
   vec3 col = mix(barCol, dropCol, inDrop);
   float alpha = mix(barA, 0.985, inDrop);
-
-  // Reflected window. It slides a little as the pointer moves.
-  vec2 slide = uPointer.xy / uRadius * 0.05 * uPointer.z;
-  vec2 w = q - vec2(-0.42, 0.40) - slide;
-  w.x += w.y * 0.62 + w.y * w.y * 0.9;
-  float pane = paneMask(w / vec2(0.19, 0.36)) * inDrop;
-  col = mix(col, vec3(1.0, 1.0, 0.95), pane * (0.62 + 0.25 * smoothstep(-0.3, 0.3, w.y)));
 
   // Rim light: strongest up and left, a second one opposite, with a hair of colour split.
   vec2 rimDir = normalize(-g + 1e-4);
@@ -100,10 +82,10 @@ void main() {
   float back = pow(max(dot(rimDir, normalize(vec2(0.6, -0.8))), 0.0), 3.0);
   float near = exp(-pow(length(p - uPointer.xy) / 30.0, 2.0)) * uPointer.z;
   vec3 split = vec3(1.0) + 0.16 * vec3(sin(p.x * 0.10), 0.2, -sin(p.x * 0.10));
-  col += split * band * (0.16 + key * 0.80 + back * 0.42 + near * 0.95) * mix(1.0, 0.35, uPaper);
+  col += split * band * (0.16 + key * 0.80 + back * 0.42 + near * 0.95) * mix(1.0, 0.35, uPaper) * (1.0 - inDrop * 0.88);
   float seam = exp(-pow((dDrop - 0.4) / 0.9, 2.0)) * step(d, -0.5) * step(1.0, uBar.x);
-  col += vec3(0.80, 1.0, 0.70) * seam * (0.16 + 0.55 * key + near * 0.5);
-  col += vec3(0.80, 1.0, 0.74) * near * 0.10 + vec3(1.0) * fres * 0.05;
+  col += vec3(0.80, 1.0, 0.70) * seam * (0.08 + 0.16 * key + near * 0.2);
+  col += vec3(0.80, 1.0, 0.74) * near * 0.10 * (1.0 - inDrop) + vec3(1.0) * fres * 0.05;
 
   // Outside: contact shadow, plus the drop's glow while it listens.
   float shadow = pow(smoothstep(17.0, 0.0, smin(barDist(p + vec2(0.0, 5.0)), dropDist(p + vec2(0.0, 5.0)), 9.0)), 1.8) * mix(0.36, 0.18, uPaper);

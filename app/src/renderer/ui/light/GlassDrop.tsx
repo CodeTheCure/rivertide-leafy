@@ -23,7 +23,7 @@ const STATE_VALUE: Readonly<Record<GlassState, number>> = { ready: 0, listening:
 const FRAME_MS = 1000 / 60;
 
 /**
- * A drop of dew, lit by a window. It leans toward the pointer and ripples with the voice level.
+ * A satin button, softly lit. It leans toward the pointer and ripples with the voice level.
  * Decorative: the control on top carries the name and state in words.
  */
 export function GlassDrop({ width, height, dropRadius, bar = false, state, levelRef, active = true, reducedMotion = false, bleed = 22 }: GlassDropProps) {

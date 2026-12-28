@@ -1,4 +1,4 @@
-/** The one thing Home is for: a drop of dew you press and talk to. */
+/** The one thing Home is for: a button you press and talk to. */
 import { useState } from 'react';
 import type { VoiceSnapshot } from '@shared/types';
 import { useAudioLevel } from '../../../lib/hooks/useAudioLevel';
